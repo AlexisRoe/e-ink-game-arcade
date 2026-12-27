@@ -25,8 +25,11 @@ export const FIND_KINDS = ["trap", "scroll", "voucher"] as const;
 /** Kind of a find. */
 export type FindKind = (typeof FIND_KINDS)[number];
 
-/** Finds per mountain, their distance from the floor, and the level of a found trap. */
-export const FINDS = { count: 3, distance: 3, trapLevel: 2 } as const;
+/**
+ * Finds per mountain, the tiles to dig from the floor to one, itself included, the level of a found
+ * trap, and the gold for a voucher while another one is still unused.
+ */
+export const FINDS = { count: 3, distance: 3, trapLevel: 2, spareVoucher: 8 } as const;
 
 /** Size of the mountain. */
 export const MAP = { cols: 14, rows: 10 } as const;
