@@ -128,6 +128,9 @@
   font-size: 14px;
   line-height: 1.15;
 }
+.dungeon-side .heroes b {
+  white-space: nowrap;
+}
 .dungeon-side .tool-choice {
   margin: 0;
   padding: 0;

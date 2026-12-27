@@ -4,6 +4,30 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-27
+
+### Added
+- **Dungeon Master:** eight scenarios with their own dungeon, waves, buildings and goal. Each one teaches an idea.
+- **Dungeon Master:** rounds with 8 waves, or without end; an endless round counts the waves you beat.
+- **Dungeon Master:** choose a master. The Necromancer has cheaper undead, but lightning only from an altar. The Warlord has tougher minions, but dearer traps.
+- **Dungeon Master:** two new kinds of dungeon, a fork with separate ways to the treasure and to you, and a wide cavern.
+- **Dungeon Master:** every mountain hides a trap, a scroll with more lightning and a voucher for a free building; the Necromancer finds a second voucher instead of the scroll.
+- **Dungeon Master:** new traps: a ballista, a flame vent, a trapdoor and a door.
+- **Dungeon Master:** the bomber, a minion that explodes when it falls.
+- **Dungeon Master:** new rooms: a workshop that makes traps stronger, a prison whose heroes bring gold or life, and an altar that turns minions into lightning.
+- **Dungeon Master:** new heroes: paladins ignore gold chests and ice, and archers shoot minions up to two tiles away, also beside the way.
+- **Dungeon Master:** a golem or a king leads the last wave. Weak hits bounce off the golem, and heroes beside the king take his damage.
+- **Dungeon Master:** lightning and the power of your master have pictures in the panel, and a tap explains lightning.
+- **History:** the rounds of a game can be filtered by their settings, so that best values are compared fairly.
+
+### Changed
+- **Dungeon Master:** the last wave is now the strongest. On Hard, heroes are also tougher from the eighth wave on.
+- **Dungeon Master:** on Hard, the gate cannot be closed during a wave.
+- **Dungeon Master:** a round starts with 38 gold instead of 22, and every wave brings 5 instead of 8.
+- **Dungeon Master:** every further dark wizard costs more than the one before.
+- **Dungeon Master:** traps, minions and rooms have their own tabs, and the guide explains everything new in pictures.
+- An open round of Dungeon Master cannot be continued, because its rules have changed. The history is kept.
+
 ## [0.7.0] - 2026-12-27
 
 ### Added

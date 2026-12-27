@@ -1,6 +1,6 @@
 {
   "name": "e-ink-game-arcade",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Offline-first arcade of puzzle games for e-ink tablets, as a PWA",
   "keywords": [
     "react",

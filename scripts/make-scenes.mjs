@@ -44,26 +44,50 @@ const HISTORY = [
 const watershed = WINS.watershed(4);
 const stones = watershed.actions.findIndex(({ type }) => type === "rain");
 
-/** Dungeon Master in the middle of its sixth wave: the gate opens once, then a skip per wave. */
-const dungeon = storageOf("dungeon-master", undefined, 6);
-const skips = dungeon["arcade_game_dungeon-master_v1"].actions.flatMap(({ type }, i) =>
-  type === "finish" ? [i] : [],
+/**
+ * Dungeon Master in the middle of the sixth wave of its last scenario, played with the stored
+ * solution. A scenario never changes by chance, so neither do the pictures.
+ */
+const SCENARIO = "kings-visit";
+const { decode } = await server.ssrLoadModule("/src/test/dungeon-scenario-solver.utils.ts");
+const { puzzleOf } = await server.ssrLoadModule(
+  "/src/games/dungeon-master/dungeon-scenarios.utils.ts",
 );
-dungeon["arcade_game_dungeon-master_v1"].actions = [
-  ...dungeon["arcade_game_dungeon-master_v1"].actions.slice(0, skips[5]),
-  ...Array.from({ length: 18 }, () => ({ type: "step" })),
-];
+const { apply, start } = await server.ssrLoadModule("/src/games/dungeon-master/dungeon.utils.ts");
+const { default: solutions } = await server.ssrLoadModule("/src/test/dungeon-solutions.json");
 
-/** The same dungeon with two veins dug, and an arena that helps two goblins. */
-const ARENA = 89;
-const dungeonPlan = storageOf("dungeon-master", 0, 6);
-dungeonPlan["arcade_game_dungeon-master_v1"].actions = [
-  ...[58, 59].map((cell) => ({ type: "dig", cell })),
-  { type: "build", kind: "arena", cell: ARENA },
-  ...[74, 76].map((cell) => ({ type: "build", kind: "goblin", cell })),
-  { type: "build", kind: "spikes", cell: 72 },
-  { type: "build", kind: "crossbow", cell: 61 },
-];
+/** The scenario after the first actions of its solution, as soon as `isReached` says so. */
+const dungeonAt = (isReached) => {
+  const puzzle = puzzleOf(SCENARIO);
+  const actions = [];
+  let state = start(puzzle);
+
+  for (const action of decode(solutions[SCENARIO])) {
+    if (isReached(state)) break;
+
+    state = apply(state, action);
+    actions.push(action);
+  }
+
+  return {
+    state,
+    storage: {
+      "arcade_game_dungeon-master_v1": {
+        options: { level: "easy", scenario: SCENARIO },
+        puzzle,
+        actions,
+        playedMs: 0,
+        status: "playing",
+        entry: null,
+      },
+      arcade_active_v1: "dungeon-master",
+      arcade_settings_v1: { options: {}, ...LIGHT },
+    },
+  };
+};
+const { storage: dungeon } = dungeonAt(({ beaten, heroes }) => beaten === 5 && heroes.length > 6);
+const plan = dungeonAt(({ beaten, isWave }) => beaten === 6 && !isWave);
+const kitchen = plan.state.built.findIndex((item) => item?.kind === "kitchen");
 
 /** Tally in the middle of a round, with every kind of mark. */
 const tally = storageOf("tally", 4, 4);
@@ -81,8 +105,9 @@ const scenes = [
   scene("start", { ...storageOf("sonar", 4), arcade_active_v1: null }),
   scene("tally", tally),
   scene("dungeon-master", dungeon),
-  scene("dungeon-master-plan", dungeonPlan, [
-    { eval: `document.querySelectorAll('.dungeon button')[${ARENA}].click()` },
+  scene("dungeon-master-plan", plan.storage, [
+    { click: "Rooms" },
+    { eval: `document.querySelectorAll('.dungeon button')[${kitchen}].click()` },
   ]),
   scene("dungeon-master-help", dungeon, [{ click: "Help", wait: 400 }]),
   scene("watershed", storageOf("watershed", 2, 4)),

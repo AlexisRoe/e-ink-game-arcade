@@ -1,6 +1,6 @@
 # Implementation plan: Dungeon Master 0.8.0
 
-Date: 2026-12-27 · Status: approved
+Date: 2026-12-27 · Status: built
 
 One release from the integration branch `AlexisRoe/Dungeon-Master-improvements`, so that open rounds are dropped only once. All numbers marked "start value" are guesses that package 8 tunes by simulation.
 
