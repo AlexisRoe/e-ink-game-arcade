@@ -1146,181 +1146,24 @@
     "steps": []
   },
   {
-    "name": "siege",
+    "name": "secret-word",
     "width": 1280,
     "height": 800,
     "storage": {
-      "arcade_game_siege_v1": {
+      "arcade_game_secret-word_v1": {
         "options": {
-          "level": "easy"
+          "found": "free"
         },
         "puzzle": {
-          "level": "easy",
-          "road": [
-            50, 51, 41, 31, 21, 11, 1, 2, 3, 13, 23, 33, 43, 44, 45, 35, 25, 15, 5, 6, 7, 17, 27,
-            37, 47, 57, 67, 68, 69
-          ]
+          "word": "union",
+          "isStrict": false
         },
-        "actions": [
-          {
-            "type": "build",
-            "cell": 34,
-            "kind": "ballista"
-          },
-          {
-            "type": "horn"
-          },
-          {
-            "type": "finish"
-          },
-          {
-            "type": "upgrade",
-            "cell": 34
-          },
-          {
-            "type": "horn"
-          },
-          {
-            "type": "finish"
-          },
-          {
-            "type": "upgrade",
-            "cell": 34
-          },
-          {
-            "type": "build",
-            "cell": 24,
-            "kind": "archers"
-          },
-          {
-            "type": "horn"
-          },
-          {
-            "type": "finish"
-          },
-          {
-            "type": "build",
-            "cell": 14,
-            "kind": "ballista"
-          },
-          {
-            "type": "upgrade",
-            "cell": 24
-          },
-          {
-            "type": "upgrade",
-            "cell": 24
-          },
-          {
-            "type": "horn"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          }
-        ],
+        "actions": ["crane", "moist", "bulge"],
         "playedMs": 60000,
         "status": "playing",
         "entry": null
       },
-      "arcade_active_v1": "siege",
-      "arcade_settings_v1": {
-        "options": {},
-        "undo": true,
-        "theme": "light",
-        "lastName": "ALEX"
-      }
-    },
-    "steps": []
-  },
-  {
-    "name": "siege-plan",
-    "width": 1280,
-    "height": 800,
-    "storage": {
-      "arcade_game_siege_v1": {
-        "options": {
-          "level": "easy"
-        },
-        "puzzle": {
-          "level": "easy",
-          "road": [
-            50, 51, 41, 31, 21, 11, 1, 2, 3, 13, 23, 33, 43, 44, 45, 35, 25, 15, 5, 6, 7, 17, 27,
-            37, 47, 57, 67, 68, 69
-          ]
-        },
-        "actions": [
-          {
-            "type": "build",
-            "cell": 34,
-            "kind": "ballista"
-          },
-          {
-            "type": "horn"
-          },
-          {
-            "type": "finish"
-          },
-          {
-            "type": "upgrade",
-            "cell": 34
-          },
-          {
-            "type": "horn"
-          },
-          {
-            "type": "finish"
-          },
-          {
-            "type": "upgrade",
-            "cell": 34
-          },
-          {
-            "type": "build",
-            "cell": 24,
-            "kind": "archers"
-          }
-        ],
-        "playedMs": 60000,
-        "status": "playing",
-        "entry": null
-      },
-      "arcade_active_v1": "siege",
+      "arcade_active_v1": "secret-word",
       "arcade_settings_v1": {
         "options": {},
         "undo": true,
@@ -1330,7 +1173,10 @@
     },
     "steps": [
       {
-        "eval": "document.querySelector('.siege .tower').click()"
+        "eval": "document.querySelectorAll('.secret-word .keys button')[6].click()"
+      },
+      {
+        "eval": "document.querySelectorAll('.secret-word .keys button')[24].click()"
       }
     ]
   },

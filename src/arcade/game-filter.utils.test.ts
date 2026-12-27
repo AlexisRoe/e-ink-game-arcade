@@ -23,7 +23,7 @@ describe("the filter of games", () => {
 
   it("narrows down by category, tag and favourites, and by all together", () => {
     expect(found({ category: "board" })).toEqual(["reversi", "mill", "tic-tac-toe"]);
-    expect(found({ tag: "defence" })).toEqual(["defender", "dungeon-master", "siege"]);
+    expect(found({ tag: "defence" })).toEqual(["defender", "dungeon-master"]);
     expect(found({ onlyFavourites: true })).toEqual([]);
     expect(found({ onlyFavourites: true }, ["mill", "sonar"])).toEqual(["sonar", "mill"]);
     expect(

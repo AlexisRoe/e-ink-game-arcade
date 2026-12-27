@@ -44,16 +44,6 @@ const HISTORY = [
 const watershed = WINS.watershed(4);
 const stones = watershed.actions.findIndex(({ type }) => type === "rain");
 
-/** Siege in the middle of its fourth wave. */
-const siege = storageOf("siege", undefined, 3);
-const horns = siege.arcade_game_siege_v1.actions.flatMap(({ type }, i) =>
-  type === "horn" ? [i] : [],
-);
-siege.arcade_game_siege_v1.actions = [
-  ...siege.arcade_game_siege_v1.actions.slice(0, horns[3] + 1),
-  ...Array.from({ length: 13 }, () => ({ type: "step" })),
-];
-
 /** Dungeon Master in the middle of its sixth raid. */
 const dungeon = storageOf("dungeon-master", undefined, 6);
 const gates = dungeon["arcade_game_dungeon-master_v1"].actions.flatMap(({ type }, i) =>
@@ -85,9 +75,9 @@ const scenes = [
   scene("dungeon-master-help", dungeon, [{ click: "Help", wait: 400 }]),
   scene("watershed", storageOf("watershed", 2, 4)),
   scene("watershed-rain", storageOf("watershed", stones + 5, 4)),
-  scene("siege", siege),
-  scene("siege-plan", storageOf("siege", horns[2], 3), [
-    { eval: "document.querySelector('.siege .tower').click()" },
+  scene("secret-word", storageOf("secret-word", 3, 4), [
+    { eval: "document.querySelectorAll('.secret-word .keys button')[6].click()" },
+    { eval: "document.querySelectorAll('.secret-word .keys button')[24].click()" },
   ]),
   scene("lair", storageOf("lair", 9, 5)),
   scene("reversi", storageOf("reversi", 14, 3)),

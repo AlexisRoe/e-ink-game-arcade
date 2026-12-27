@@ -52,8 +52,8 @@ import {
   start as startReversi,
 } from "@/games/reversi/reversi.utils";
 import { respond as respondReversi } from "@/games/reversi/reversi-ai.utils";
-import siege from "@/games/siege/siege.game";
-import { autoPlay, create as createSiege } from "@/games/siege/siege-create.utils";
+import secretWord from "@/games/secret-word/secret-word.game";
+import { create as createSecretWord } from "@/games/secret-word/secret-word.utils";
 import sonar from "@/games/sonar/sonar.game";
 import { solve } from "@/games/sonar/sonar.utils";
 import target from "@/games/target/target.game";
@@ -73,7 +73,7 @@ export const GAMES: Readonly<Record<GameId, AnyGame>> = {
   defender,
   "dungeon-master": dungeonMaster,
   watershed,
-  siege,
+  "secret-word": secretWord,
   lair,
   "harvest-king": harvestKing,
   whodunit,
@@ -151,6 +151,9 @@ function winDefender(seed: number): Win {
   }
 }
 
+/** First guesses in Secret Word. */
+const SECRET_WORD_OPENERS = ["crane", "moist", "bulge"];
+
 /** One won round per game. */
 export const WINS: Readonly<Record<GameId, (seed: number) => Win>> = {
   defender: winDefender,
@@ -172,10 +175,10 @@ export const WINS: Readonly<Record<GameId, (seed: number) => Win>> = {
 
     return { puzzle, actions: [...solution, { type: "rain" }, ...flows] };
   },
-  siege: (seed) => {
-    const puzzle = createSiege("easy", seededRandom(seed));
+  "secret-word": (seed) => {
+    const puzzle = createSecretWord(false, seededRandom(seed));
 
-    return { puzzle, actions: autoPlay(puzzle).actions };
+    return { puzzle, actions: [...SECRET_WORD_OPENERS, puzzle.word] };
   },
   lair: (seed) => {
     const puzzle = createLair("knight", "easy", seededRandom(seed));

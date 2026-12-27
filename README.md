@@ -11,7 +11,7 @@ Eighteen games for e-ink tablets, in pure black and white: no colours, no fades,
 | **Defender** | The arcade classic, step by step: fly from left to right over a round planet, shoot the invaders that come towards you and catch the people they carry away. In turns, slow or fast. |
 | **Dungeon Master** | Tower defense from the other side: dig and fill the dungeon to lead the heroes astray, set traps, lure heroes away with a gold chest, station minions, and give them a kitchen, an arena or a crypt. Help explains it in pictures. |
 | **Watershed** | Dig ways and raise dams with five stones, then let it rain and watch the water spread step by step to everything that is not higher. Water every field, but not the village. A failed plan can be changed. |
-| **Siege** | Medieval tower defense in turns: see the next wave, place and improve towers along the road, then sound the horn and watch step by step. |
+| **Secret Word** | Find an English word with five letters in six guesses. Black boxes, rings and lines show how close each guess was. Found letters can be made binding. |
 | **Lair** | A mini dungeon crawler: every room and every cost is visible. Find the order of fights that leaves you strong enough for the dragon. |
 | **Harvest King** | Rule for ten years: feed your people, hold off raids and finish the cathedral. The almanac shows what is coming. |
 | **Whodunit** | Murder at the manor: combine the clues in a grid of notes, then accuse the culprit. |
@@ -27,7 +27,7 @@ Eighteen games for e-ink tablets, in pure black and white: no colours, no fades,
 | **Memory** | 12, 20 or 30 cards. A wrong pair stays open until your next tap. |
 | **Tic-Tac-Toe** | Against the tablet at three strengths, or for two. |
 
-Every Dungeon Master, Watershed, Siege, Lair, Harvest King, Whodunit, Target, Allotments, Turncoat, Blackout and Bridges round is random and can always be won; Whodunit never needs guessing. Each game keeps its own open round, explains its rules, and has options. Games can be marked as favourites, searched by name, and filtered by category and tag. The history keeps results and statistics.
+Every Dungeon Master, Watershed, Lair, Harvest King, Whodunit, Target, Allotments, Turncoat, Blackout and Bridges round is random and can always be won; Whodunit never needs guessing. Each game keeps its own open round, explains its rules, and has options. Games can be marked as favourites, searched by name, and filtered by category and tag. The history keeps results and statistics.
 
 ## Screenshots
 
@@ -35,7 +35,7 @@ Every Dungeon Master, Watershed, Siege, Lair, Harvest King, Whodunit, Target, Al
 | --- | --- |
 | ![Defender](screenshots/defender.png) **Defender** | ![Dungeon Master](screenshots/dungeon-master.png) **Dungeon Master** |
 | ![Watershed](screenshots/watershed-rain.png) **Watershed:** it rains | ![Turncoat](screenshots/turncoat.png) **Turncoat** |
-| ![Siege](screenshots/siege.png) **Siege** | ![Whodunit](screenshots/whodunit.png) **Whodunit** |
+| ![Secret Word](screenshots/secret-word.png) **Secret Word** | ![Whodunit](screenshots/whodunit.png) **Whodunit** |
 | ![Lair](screenshots/lair.png) **Lair** | ![Mill](screenshots/mill.png) **Mill** |
 | ![Target](screenshots/target.png) **Target** | ![Reversi](screenshots/reversi.png) **Reversi** |
 | ![Allotments](screenshots/allotments.png) **Allotments** | ![Harvest King](screenshots/harvest-king.png) **Harvest King** |

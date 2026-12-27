@@ -4,6 +4,17 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-27
+
+### Added
+- **Secret Word:** find a word with five letters in six guesses, with hints for every letter. Optionally, found letters must be used again.
+
+### Changed
+- **Ideas:** Word Desk no longer lists the guessing game that is now Secret Word.
+
+### Removed
+- **Siege**, with its open round and its entries in the history. Secret Word takes its place.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added
