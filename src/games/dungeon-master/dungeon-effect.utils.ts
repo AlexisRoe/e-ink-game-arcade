@@ -1,64 +1,67 @@
 import {
   ARENA_DAMAGE,
+  type Building,
   COOLDOWNS,
   FIGHTERS,
   MINE_GOLD,
-  type Minion,
   ROOM_REACH,
-  type Room,
   SKELETON,
   SKELETONS_MOST,
   SPELL,
 } from "./dungeon.constants";
 import type { DungeonState } from "./dungeon.types";
-import { isRoom } from "./dungeon.utils";
-import { distancesTo, reachBetween, wayTo } from "./dungeon-map.utils";
-import { BUILDING_NAMES } from "./dungeon-names.constants";
-import { damageOf } from "./dungeon-raid.utils";
-import { isMinion, restOf } from "./dungeon-rooms.utils";
+import { damageOf } from "./dungeon-damage.utils";
+import type { Effect, EffectOf } from "./dungeon-effect.types";
+import { floorWithin, inWords, partnersOf, withHelpers } from "./dungeon-effect-parts.utils";
+import { SUPPORT_EFFECTS } from "./dungeon-effect-support.utils";
+import { TRAP_EFFECTS } from "./dungeon-effect-traps.utils";
+import { distancesTo, wayTo } from "./dungeon-map.utils";
+import { restOf } from "./dungeon-rooms.utils";
 
-/** What something built has an effect on. */
-export interface Effect {
-  /** Tiles on which it hurts, holds or lures heroes, or helps minions. */
-  readonly tiles: readonly number[];
-  /** Tiles of the minions a room helps now, or of the rooms that help a minion. */
-  readonly partners: readonly number[];
-  /** The same in words. */
-  readonly text: string;
-}
+/** Something that strikes heroes in reach. */
+const fighter =
+  (kind: keyof typeof FIGHTERS, textOf: (damage: number) => string): EffectOf =>
+  (state, cell) => {
+    const partners = partnersOf(state, cell);
 
-/** True when a room does something for a minion. A necromancer does not fight, so no arena helps. */
-const helps = (room: Room, minion: Minion): boolean =>
-  room !== "mine" && !(room === "arena" && minion === "necromancer");
-
-/** Works out what the building on `cell` affects; null when there is none. */
-export function effectOf(state: DungeonState, cell: number): Effect | null {
-  const { grounds, built, entrance, treasure, throne } = state;
-  const kind = built[cell]?.kind;
-
-  if (!kind) return null;
-
-  const damage = damageOf(state, cell);
-  const floorWithin = (reach: number) =>
-    grounds.flatMap((ground, at) =>
-      ground === "floor" && at !== cell && at !== throne && reachBetween(at, cell) <= reach
-        ? [at]
-        : [],
-    );
-
-  if (kind === "mine") {
     return {
-      tiles: [],
-      partners: [],
-      text: `Brings ${MINE_GOLD.least} to ${MINE_GOLD.most} gold after every wave, wherever it is. It affects no tiles.`,
+      tiles: floorWithin(state, cell, FIGHTERS[kind].reach),
+      partners,
+      text: withHelpers(state, partners, textOf(damageOf(state, cell))),
     };
-  }
+  };
 
-  if (kind === "spikes") {
-    return { tiles: [cell], partners: [], text: `${damage} damage per step to all on this tile.` };
-  }
+/** What most fighters do. */
+const strikesOne = (damage: number) => `${damage} damage per step to one hero on the marked tiles.`;
 
-  if (kind === "tar") {
+/** A room that helps the minions around it. `textOf` gets its rest in words. */
+const helper =
+  (textOf: (ready: string) => string): EffectOf =>
+  (state, cell) => {
+    const { entrance, treasure } = state;
+    const partners = partnersOf(state, cell);
+    const rest = restOf(state, cell);
+    const ready = rest > 0 ? `Rests ${rest} more ${rest === 1 ? "step" : "steps"}.` : "Ready.";
+
+    return {
+      // Nothing can be placed on the entrance and the treasure.
+      tiles: floorWithin(state, cell, ROOM_REACH).filter(
+        (at) => at !== entrance && at !== treasure,
+      ),
+      partners,
+      text: `${textOf(ready)} Helping ${partners.length} now.`,
+    };
+  };
+
+/** What every kind of building does. */
+const EFFECTS: Readonly<Record<Building, EffectOf>> = {
+  spikes: (state, cell) => {
+    const partners = partnersOf(state, cell);
+    const text = `${damageOf(state, cell)} damage per step to all on this tile.`;
+
+    return { tiles: [cell], partners, text: withHelpers(state, partners, text) };
+  },
+  tar: ({ built }, cell) => {
     const steps = built[cell]?.level ?? 1;
 
     return {
@@ -66,79 +69,53 @@ export function effectOf(state: DungeonState, cell: number): Effect | null {
       partners: [],
       text: `Holds heroes on this tile for ${steps} ${steps === 1 ? "step" : "steps"}.`,
     };
-  }
-
-  if (kind === "decoy") {
-    const tiles = wayTo(distancesTo(state, cell), entrance);
+  },
+  crossbow: fighter("crossbow", strikesOne),
+  decoy: (state, cell) => {
+    const tiles = wayTo(distancesTo(state, cell), state.entrance);
 
     return {
       tiles,
       partners: [],
       text:
         tiles.length > 0
-          ? `Lures every hero here until its ${built[cell]?.health} health are gone. Then it vanishes.`
+          ? `Lures every hero here until its ${state.built[cell]?.health} health are gone. Then it vanishes.`
           : "No hero can get here, so it lures nobody. Dig a way to it.",
     };
-  }
+  },
+  goblin: fighter("goblin", strikesOne),
+  imp: fighter("imp", strikesOne),
+  orc: fighter("orc", strikesOne),
+  wizard: fighter(
+    "wizard",
+    (damage) =>
+      `Ice (${damage} damage, holds), fire (${damage} for ${SPELL.burning} steps) or plasma (${damage * SPELL.plasma} to all on a tile).`,
+  ),
+  necromancer: (state, cell) => {
+    const partners = partnersOf(state, cell);
+    const most = SKELETONS_MOST[state.built[cell]?.level ?? 1];
+    const text = `Raises a skeleton every ${SKELETON.every} steps, up to ${most} at a time. Remains of heroes: ${state.remains}.`;
 
-  if (isRoom(kind)) {
-    const partners = built.flatMap((item, at) =>
-      item && isMinion(item.kind) && helps(kind, item.kind) && reachBetween(at, cell) <= ROOM_REACH
-        ? [at]
-        : [],
-    );
-    const rest = restOf(state, cell);
-    const ready = rest > 0 ? `Rests ${rest} more ${rest === 1 ? "step" : "steps"}.` : "Ready.";
-    const help = {
-      kitchen: `Heals minions on the marked tiles, then rests ${COOLDOWNS.kitchen} steps. ${ready}`,
-      arena: `+${ARENA_DAMAGE} damage per level for minions on the marked tiles.`,
-      crypt: `Revives a minion on the marked tiles, then rests ${COOLDOWNS.crypt} steps. ${ready}`,
-    }[kind];
+    return { tiles: [], partners, text: withHelpers(state, partners, text) };
+  },
+  kitchen: helper(
+    (ready) => `Heals minions on the marked tiles, then rests ${COOLDOWNS.kitchen} steps. ${ready}`,
+  ),
+  arena: helper(() => `+${ARENA_DAMAGE} damage per level for minions on the marked tiles.`),
+  crypt: helper(
+    (ready) =>
+      `Revives a minion on the marked tiles, then rests ${COOLDOWNS.crypt} steps. ${ready}`,
+  ),
+  mine: inWords(
+    `Brings ${MINE_GOLD.least} to ${MINE_GOLD.most} gold after every wave, wherever it is. It affects no tiles.`,
+  ),
+  ...TRAP_EFFECTS,
+  ...SUPPORT_EFFECTS,
+};
 
-    return {
-      // Nothing can be placed on the entrance and the treasure.
-      tiles: floorWithin(ROOM_REACH).filter((at) => at !== entrance && at !== treasure),
-      partners,
-      text: `${help} Helping ${partners.length} now.`,
-    };
-  }
+/** Works out what the building on `cell` affects; null when there is none. */
+export function effectOf(state: DungeonState, cell: number): Effect | null {
+  const kind = state.built[cell]?.kind;
 
-  const partners = isMinion(kind)
-    ? built.flatMap((item, at) =>
-        item && isRoom(item.kind) && helps(item.kind, kind) && reachBetween(at, cell) <= ROOM_REACH
-          ? [at]
-          : [],
-      )
-    : [];
-  const helpers = [...new Set(partners.flatMap((at) => built[at]?.kind ?? []))].map(
-    (room) => BUILDING_NAMES[room],
-  );
-
-  const helped = helpers.length > 0 && `Helped by: ${helpers.join(", ")}.`;
-
-  if (kind === "necromancer") {
-    const most = SKELETONS_MOST[built[cell]?.level ?? 1];
-
-    return {
-      tiles: [],
-      partners,
-      text: [
-        `Raises a skeleton every ${SKELETON.every} steps, up to ${most} at a time. Remains of heroes: ${state.remains}.`,
-        helped,
-      ]
-        .filter(Boolean)
-        .join(" "),
-    };
-  }
-
-  const attack =
-    kind === "wizard"
-      ? `Ice (${damage} damage, holds), fire (${damage} for ${SPELL.burning} steps) or plasma (${damage * SPELL.plasma} to all on a tile).`
-      : `${damage} damage per step to one hero on the marked tiles.`;
-
-  return {
-    tiles: floorWithin(FIGHTERS[kind].reach),
-    partners,
-    text: [attack, helped].filter(Boolean).join(" "),
-  };
+  return kind ? EFFECTS[kind](state, cell) : null;
 }

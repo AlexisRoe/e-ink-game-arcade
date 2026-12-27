@@ -1,3 +1,33 @@
+/** Version of the rules. A round of another version is dropped, because its replay would differ. */
+export const RULES = 2;
+
+/** Lengths of a round, as they are stored. */
+export const LENGTHS = ["8", "12", "endless"] as const;
+
+/** Length of a round. */
+export type Length = (typeof LENGTHS)[number];
+
+/** Shapes of the way through the mountain. */
+export const SHAPES = ["corridor", "fork", "cavern"] as const;
+
+/** Shape of the way. */
+export type Shape = (typeof SHAPES)[number];
+
+/** Dungeon masters to play as. Their powers are in `dungeon-masters.constants.ts`. */
+export const MASTERS = ["classic", "necromancer", "warlord"] as const;
+
+/** A dungeon master. */
+export type Master = (typeof MASTERS)[number];
+
+/** Things hidden in the rock: a trap, one more lightning per wave, or a building for nothing. */
+export const FIND_KINDS = ["trap", "scroll", "voucher"] as const;
+
+/** Kind of a find. */
+export type FindKind = (typeof FIND_KINDS)[number];
+
+/** Finds per mountain, their distance from the floor, and the level of a found trap. */
+export const FINDS = { count: 3, distance: 3, trapLevel: 2 } as const;
+
 /** Size of the mountain. */
 export const MAP = { cols: 14, rows: 10 } as const;
 
@@ -47,13 +77,25 @@ export const TAR_STEPS = 1;
 export const SCORES = { chest: 10, life: 5 } as const;
 
 /** Traps on the floor or in the rock. The decoy is the gold chest that lures heroes (ADR 0009). */
-export const TRAPS = ["spikes", "tar", "crossbow", "decoy"] as const;
+export const TRAPS = [
+  "spikes",
+  "tar",
+  "crossbow",
+  "decoy",
+  "ballista",
+  "vent",
+  "trapdoor",
+  "door",
+] as const;
 
 /** Minions on the floor. */
-export const MINIONS = ["goblin", "imp", "orc", "wizard", "necromancer"] as const;
+export const MINIONS = ["goblin", "imp", "orc", "wizard", "necromancer", "bomber"] as const;
 
 /** Rooms in the rock. */
-export const ROOMS = ["kitchen", "arena", "crypt", "mine"] as const;
+export const ROOMS = ["kitchen", "arena", "crypt", "mine", "workshop", "prison", "altar"] as const;
+
+/** Traps that are set into the rock beside the way. */
+export const WALL_WEAPONS = ["crossbow", "ballista", "vent"] as const satisfies readonly Trap[];
 
 /** Everything that can be built. */
 export const BUILDINGS = [...TRAPS, ...MINIONS, ...ROOMS] as const;
@@ -70,27 +112,38 @@ export type Room = (typeof ROOMS)[number];
 /** Kind of a building. */
 export type Building = Trap | Minion | Room;
 
-/** Gold for a building; traps and minions cost the same again per further level. */
+/**
+ * Gold for a building before the master and the rules of the economy change it (`priceOf`); traps
+ * and minions cost the same again per further level.
+ */
 export const COSTS: Readonly<Record<Building, number>> = {
   spikes: 4,
   tar: 3,
   crossbow: 7,
   decoy: 4,
+  ballista: 9,
+  vent: 8,
+  trapdoor: 8,
+  door: 4,
   goblin: 4,
   imp: 7,
   orc: 9,
   wizard: 10,
   necromancer: 12,
+  bomber: 5,
   kitchen: 7,
   arena: 9,
   crypt: 9,
   mine: 8,
+  workshop: 8,
+  prison: 8,
+  altar: 8,
 };
 
 /** What fights: damage per step and level, and how far it reaches. */
 export const FIGHTERS: Readonly<
   Record<
-    Exclude<Minion, "necromancer"> | "spikes" | "crossbow",
+    Exclude<Minion, "necromancer" | "bomber"> | "spikes" | "crossbow",
     { readonly damage: number; readonly reach: number }
   >
 > = {
@@ -102,6 +155,30 @@ export const FIGHTERS: Readonly<
   wizard: { damage: 1, reach: 2 },
 };
 
+/** Damage of a ballista per level to everybody in its line, and the steps from shot to shot. */
+export const BALLISTA = { damage: 2, every: 2 } as const;
+
+/** Fire of a flame vent: damage per level, how far it reaches, how long it burns, and its rest. */
+export const VENT = { damage: 1, reach: 1, burning: 3, rest: 6 } as const;
+
+/** Steps a trapdoor rests per level after somebody fell. */
+export const TRAPDOOR_REST = [0, 12, 9, 6] as const;
+
+/** Health of a door per level. */
+export const DOOR_HEALTH = 30;
+
+/** Blast of a falling bomber: damage per level, and how far it reaches. */
+export const BLAST = { damage: 8, reach: 1 } as const;
+
+/** More damage per level of a trap next to a workshop. */
+export const WORKSHOP_DAMAGE = 1;
+
+/** Heroes a prison holds, gold for each, and the prisoners that are traded for lives. */
+export const PRISON = { most: 2, ransom: 3, trade: 2, life: 1 } as const;
+
+/** Lightning per level of a sacrificed minion, the health share it needs, and the altar's rest. */
+export const ALTAR = { bolts: 1, health: 0.5, rest: 10 } as const;
+
 /** Health of a minion per level. */
 export const MINION_HEALTH: Readonly<Record<Minion, number>> = {
   goblin: 17,
@@ -109,6 +186,7 @@ export const MINION_HEALTH: Readonly<Record<Minion, number>> = {
   orc: 28,
   wizard: 12,
   necromancer: 4,
+  bomber: 4,
 };
 
 /** Spells of the dark wizard. Each one is as likely as the others. */
@@ -133,7 +211,11 @@ export const REMAINS_MOST = 9;
 export const DECOY_HEALTH = 30;
 
 /** Kinds of heroes. */
-export type HeroKind = "warrior" | "thief" | "cleric" | "knight" | "champion";
+export type HeroKind =
+  "warrior" | "thief" | "cleric" | "knight" | "champion" | "paladin" | "golem" | "king";
+
+/** Heroes that lead a last wave. They cannot be captured or dropped by a trapdoor. */
+export const BOSSES = ["golem", "king"] as const satisfies readonly HeroKind[];
 
 /** What a hero can do. */
 interface HeroPower {
@@ -156,13 +238,29 @@ export const HEROES: Readonly<Record<HeroKind, HeroPower>> = {
   cleric: { health: 7, damage: 1, speed: 1, gold: 2, goal: "treasure" },
   knight: { health: 14, damage: 2, speed: 1, gold: 3, goal: "throne" },
   champion: { health: 45, damage: 4, speed: 1, gold: 10, goal: "throne" },
+  paladin: { health: 12, damage: 2, speed: 1, gold: 3, goal: "throne" },
+  golem: { health: 40, damage: 4, speed: 1, gold: 10, goal: "throne" },
+  king: { health: 40, damage: 3, speed: 1, gold: 10, goal: "throne" },
 };
+
+/** Damage every hit on a golem loses; the master's own strikes do not. */
+export const GOLEM_ARMOUR = 2;
+
+/** Tiles within which the king's guards take his damage. */
+export const GUARD_REACH = 1;
 
 /** Health a cleric gives every other hero next to it per step. */
 export const HEALING = 1;
 
-/** Waves to beat. */
+/** Waves of an ordinary round. */
 export const WAVES = 12;
+
+/** Waves to beat per length of a round. */
+export const WAVE_COUNTS: Readonly<Record<Length, number>> = {
+  "8": 8,
+  "12": WAVES,
+  endless: Number.POSITIVE_INFINITY,
+};
 
 /** Steps between two waves while the gate is open. */
 export const WAVE_BREAK = 6;

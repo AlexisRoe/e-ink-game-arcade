@@ -1,11 +1,14 @@
-import { BOLTS, BUILDINGS, type Building, COSTS, GOLD, MAX_LEVEL } from "./dungeon.constants";
+import { type Building, GOLD, MAX_LEVEL } from "./dungeon.constants";
 import type { DungeonAction, DungeonState } from "./dungeon.types";
-import { isRoom, obstacle, refundOf } from "./dungeon.utils";
-import type { Effect } from "./dungeon-effect.utils";
+import { obstacle } from "./dungeon.utils";
+import { basePriceOf, boltsPerWave, canClose, priceOf, refundOf } from "./dungeon-economy.utils";
+import type { Effect } from "./dungeon-effect.types";
 import { BUILDING_HINTS, BUILDING_NAMES, HERO_NAMES } from "./dungeon-names.constants";
+import { OFFERED_BUILDINGS } from "./dungeon-offers.constants";
 import { Picture } from "./dungeon-pictures.component";
 import { healthOf, isRunning } from "./dungeon-raid.utils";
-import { fullHealth } from "./dungeon-rooms.utils";
+import { fullHealth, isRoom } from "./dungeon-rooms.utils";
+import { waveOf } from "./dungeon-waves.utils";
 
 /** What a tap on a free tile does. */
 export type Tool = Building | "dig";
@@ -32,7 +35,7 @@ interface PanelProps {
 
 /** The wave that is inside or comes next: who comes, with how much health, and the lightning. */
 function Wave({ state }: Pick<PanelProps, "state">) {
-  const { waves, beaten, level, isWave, isGateOpen, queue, heroes, bolts, pause } = state;
+  const { beaten, level, isWave, isGateOpen, queue, heroes, bolts, pause } = state;
   const coming = isGateOpen ? `Next wave in ${pause + 1}` : "Next wave";
 
   return (
@@ -42,7 +45,7 @@ function Wave({ state }: Pick<PanelProps, "state">) {
         {isWave && !isGateOpen && queue.length > 0 && " (waiting)"}
       </b>
       <ul className="heroes">
-        {(waves[beaten] ?? []).map(({ kind, count, strength }) => (
+        {waveOf(state, beaten).map(({ kind, count, strength }) => (
           <li key={kind}>
             <Picture name={kind} />
             <span>
@@ -55,7 +58,7 @@ function Wave({ state }: Pick<PanelProps, "state">) {
         ))}
       </ul>
       <p>
-        <b>Lightning: {isWave ? bolts : BOLTS.perWave}.</b> Tap heroes to strike.
+        <b>Lightning: {isWave ? bolts : boltsPerWave(state)}.</b> Tap heroes to strike.
       </p>
     </div>
   );
@@ -74,6 +77,7 @@ function Details({
 
   const { kind, level, health } = item;
   const canImprove = !isRoom(kind) && level < MAX_LEVEL;
+  const full = fullHealth(item, state.master);
   const problem = obstacle(state, { type: "improve", cell: selected });
 
   return (
@@ -81,12 +85,12 @@ function Details({
       <b>
         {BUILDING_NAMES[kind]}
         {!isRoom(kind) && `, level ${level}`}
-        {fullHealth(item) > 0 && `, health ${health} of ${fullHealth(item)}`}
+        {full > 0 && `, health ${health} of ${full}`}
       </b>
       <p>{effect?.text}</p>
       <div className="pair">
         <button type="button" onClick={() => onAction({ type: "remove", cell: selected })}>
-          Remove<small>+{refundOf(item)} gold</small>
+          Remove<small>+{refundOf(state, item)} gold</small>
         </button>
         {canImprove && (
           <button
@@ -94,7 +98,7 @@ function Details({
             disabled={problem !== null}
             onClick={() => onAction({ type: "improve", cell: selected })}
           >
-            Improve<small>{COSTS[kind]} gold</small>
+            Improve<small>{basePriceOf(state.master, kind)} gold</small>
           </button>
         )}
       </div>
@@ -121,7 +125,7 @@ export function DungeonPanel(props: PanelProps) {
     <aside className="side dungeon-side">
       <Wave state={state} />
       <fieldset className="palette" aria-label="Tool">
-        {(["dig", ...BUILDINGS] as const).map((name) => (
+        {(["dig", ...OFFERED_BUILDINGS] as const).map((name) => (
           <button
             key={name}
             type="button"
@@ -131,7 +135,7 @@ export function DungeonPanel(props: PanelProps) {
             <Picture name={name} />
             <span>
               {name === "dig" ? "Dig or fill" : BUILDING_NAMES[name]}
-              <small>{name === "dig" ? GOLD.dig : COSTS[name]} gold</small>
+              <small>{name === "dig" ? GOLD.dig : priceOf(state, name)} gold</small>
             </span>
           </button>
         ))}
@@ -157,6 +161,7 @@ export function DungeonPanel(props: PanelProps) {
         <button
           type="button"
           className="pri"
+          disabled={isGateOpen && !canClose(state)}
           onClick={() => onAction({ type: isGateOpen ? "close" : "open" })}
         >
           {isGateOpen ? "Close gate" : "Open gate"}

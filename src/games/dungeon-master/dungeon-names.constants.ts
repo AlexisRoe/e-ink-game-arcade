@@ -1,4 +1,4 @@
-import type { Building, HeroKind } from "./dungeon.constants";
+import type { Building, FindKind, HeroKind } from "./dungeon.constants";
 import type { Obstacle } from "./dungeon.utils";
 
 /** Display names of the buildings. */
@@ -7,15 +7,23 @@ export const BUILDING_NAMES: Readonly<Record<Building, string>> = {
   tar: "Tar",
   crossbow: "Crossbow",
   decoy: "Gold chest",
+  ballista: "Ballista",
+  vent: "Flame vent",
+  trapdoor: "Trapdoor",
+  door: "Door",
   goblin: "Goblin",
   imp: "Imp",
   orc: "Orc",
   wizard: "Wizard",
   necromancer: "Necro",
+  bomber: "Bomber",
   kitchen: "Kitchen",
   arena: "Arena",
   crypt: "Crypt",
   mine: "Mine",
+  workshop: "Workshop",
+  prison: "Prison",
+  altar: "Altar",
 };
 
 /** What the buildings do, in one sentence. */
@@ -25,16 +33,25 @@ export const BUILDING_HINTS: Readonly<Record<Building, string>> = {
   crossbow: "In the rock. Shoots two tiles far.",
   decoy:
     "On the floor. Lures all heroes away from their way until they have emptied it. Then it is gone.",
+  ballista: "In the rock. Hits every hero in a straight line, as far as no rock is in the way.",
+  vent: "In the rock. Sets all heroes next to it on fire, then has to rest.",
+  trapdoor: "On the floor. Sends a hero back to the entrance, then has to rest.",
+  door: "On the floor. Heroes have to break it down, while your dungeon strikes them.",
   goblin: "On the floor. Blocks the way and fights beside itself.",
   imp: "On the floor. Weak, but throws fire two tiles far.",
   orc: "On the floor. Blocks the way for long and hits hard.",
   wizard: "On the floor. Dark magic two tiles far: freezes, burns or throws plasma at random.",
   necromancer:
     "On the floor. Frail, but raises defeated heroes as skeletons, 3 at a time and more per level.",
+  bomber:
+    "On the floor. Does not fight, but explodes when it falls and hurts all heroes beside it.",
   kitchen: "In the rock. Heals all minions up to two tiles away, then has to rest.",
   arena: "In the rock. Minions up to two tiles away do 1 more damage per level.",
   crypt: "In the rock. Revives a fallen minion up to two tiles away, then has to rest.",
   mine: "In the rock. Brings 3 to 9 gold after every wave.",
+  workshop: "In the rock. Traps that hurt, up to two tiles away, do 1 more damage per level.",
+  prison: "In the rock. Holds two heroes that fall up to two tiles away, for gold or for life.",
+  altar: "In the rock. Takes a minion up to two tiles away for lightning, then has to rest.",
 };
 
 /** Display names of the heroes. */
@@ -44,6 +61,16 @@ export const HERO_NAMES: Readonly<Record<HeroKind, string>> = {
   cleric: "Cleric",
   knight: "Knight",
   champion: "Champion",
+  paladin: "Paladin",
+  golem: "Golem",
+  king: "King",
+};
+
+/** Display names of the finds. */
+export const FIND_NAMES: Readonly<Record<FindKind, string>> = {
+  trap: "Old trap",
+  scroll: "Scroll",
+  voucher: "Voucher",
 };
 
 /** Why a tap did nothing. */

@@ -1,11 +1,28 @@
 import "./dungeon-master.css";
 import { defineGame } from "@/arcade/game.types";
-import { CHESTS, type Level, LIFE, WAVES } from "./dungeon.constants";
+import {
+  CHESTS,
+  type Length,
+  type Level,
+  LIFE,
+  type Master,
+  type Shape,
+} from "./dungeon.constants";
 import type { DungeonState } from "./dungeon.types";
 import { apply, beforeLastWave, isAction, isPuzzle, outcome, score, start } from "./dungeon.utils";
 import { DungeonBoard } from "./dungeon-board.component";
 import { create } from "./dungeon-create.utils";
 import { DungeonGuide } from "./dungeon-guide.component";
+import { OFFERED_FIELDS } from "./dungeon-offers.constants";
+import { waveCount } from "./dungeon-waves.utils";
+
+/** The wave the player is in, and how many there are. */
+function waveText(state: DungeonState): string {
+  const count = waveCount(state);
+  const wave = Math.min(state.beaten + 1, count);
+
+  return Number.isFinite(count) ? `${wave} of ${count}` : `${wave}`;
+}
 
 /** Says how the waves ended. */
 function headline(state: DungeonState): string | null {
@@ -19,19 +36,18 @@ function headline(state: DungeonState): string | null {
 }
 
 export default defineGame({
-  options: [
-    {
-      id: "level",
-      legend: "Difficulty",
-      choices: [
-        { value: "easy", label: "Easy" },
-        { value: "normal", label: "Normal" },
-        { value: "hard", label: "Hard" },
-      ],
-      initial: "easy",
-    },
-  ],
-  create: ({ level }, randomInt) => create(level as Level, randomInt),
+  options: OFFERED_FIELDS,
+  // Settings that are not offered yet keep their usual value.
+  create: ({ level, length = "12", shape = "corridor", master = "classic" }, randomInt) =>
+    create(
+      {
+        level: level as Level,
+        length: length as Length,
+        shape: shape as Shape,
+        master: master as Master,
+      },
+      randomInt,
+    ),
   isPuzzle,
   isAction,
   start,
@@ -42,11 +58,11 @@ export default defineGame({
   canUndo: ({ newWorks }) => newWorks > 0,
   retryActions: beforeLastWave,
   moves: ({ works }) => works,
-  figures: ({ beaten, gold, chests, life }) => [
-    { label: "Wave", value: `${Math.min(beaten + 1, WAVES)} of ${WAVES}` },
-    { label: "Gold", value: gold },
-    { label: "Chests", value: `${chests} of ${CHESTS}` },
-    { label: "Life", value: `${life} of ${LIFE}` },
+  figures: (state) => [
+    { label: "Wave", value: waveText(state) },
+    { label: "Gold", value: state.gold },
+    { label: "Chests", value: `${state.chests} of ${CHESTS}` },
+    { label: "Life", value: `${state.life} of ${LIFE}` },
   ],
   Board: DungeonBoard,
   hasHelp: true,

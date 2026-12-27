@@ -1,7 +1,7 @@
 import { range } from "@/utils/grid.utils";
 import type { RandomInt } from "@/utils/random.utils";
-import { HEROES, type HeroKind, WAVES } from "./dungeon.constants";
-import type { Group } from "./dungeon.types";
+import { HEROES, type HeroKind, WAVE_COUNTS } from "./dungeon.constants";
+import type { DungeonPuzzle, Group } from "./dungeon.types";
 
 /** Number of different seeds. */
 export const SEEDS = 2 ** 31;
@@ -79,29 +79,39 @@ function heroesOf(theme: (typeof THEMES)[number], health: number, randomInt: Ran
   }
 }
 
+/** Waves to beat in a round; without end in an endless one. */
+export const waveCount = ({ length }: Pick<DungeonPuzzle, "length">): number => WAVE_COUNTS[length];
+
 /**
- * All waves of a round. They get stronger over time, but calm and hard ones take turns at random,
- * and no two in a row are alike. The last one is led by a champion.
+ * A wave of a round, counted from 0; empty after the last one. Waves get stronger over time, but
+ * calm and hard ones take turns at random, and no two in a row are alike. The last one is led by a
+ * champion. The result only depends on the puzzle, so waves can be asked for in any order.
  */
-export function wavesOf(seed: number): Group[][] {
-  const waves: Group[][] = [];
+export function waveOf(puzzle: DungeonPuzzle, index: number): readonly Group[] {
+  const { seed } = puzzle;
+  const last = waveCount(puzzle) - 1;
+
+  if (index > last) return [];
+
+  let groups: Group[] = [];
   let theme: (typeof THEMES)[number] = "crowd";
   let wasHard = false;
 
-  for (const wave of range(WAVES)) {
+  // What a wave is like depends on the ones before it.
+  for (const wave of range(index + 1)) {
     const randomInt: RandomInt = (limit) => drawAt(limit, seed, wave, draws++);
     let draws = 0;
     const first = HEALTH.first[wave];
 
     if (first !== undefined) {
-      waves.push([group("warrior", first)]);
+      groups = [group("warrior", first)];
       continue;
     }
 
     const health = HEALTH.base + HEALTH.growth * (wave - HEALTH.first.length);
 
-    if (wave === WAVES - 1) {
-      waves.push([group("champion", 0), ...heroesOf("mixed", health / 2, randomInt)]);
+    if (wave === last) {
+      groups = [group("champion", 0), ...heroesOf("mixed", health / 2, randomInt)];
       continue;
     }
 
@@ -112,8 +122,8 @@ export function wavesOf(seed: number): Group[][] {
     const others = THEMES.filter((other) => other !== theme);
     theme = others[randomInt(others.length)] ?? "mixed";
     wasHard = isHard;
-    waves.push(heroesOf(theme, health * share, randomInt));
+    groups = heroesOf(theme, health * share, randomInt);
   }
 
-  return waves;
+  return groups;
 }
