@@ -131,6 +131,19 @@ describe("game store", () => {
     });
   });
 
+  it("records endless rounds as such, and never tries them again", () => {
+    const { saved } = almostWon("watershed");
+    const endless = { ...GAMES.watershed, isEndless: () => true, canRetry: () => false };
+    openSaved("watershed", saved);
+    store().enter("watershed", endless);
+    store().giveUp();
+    expect(history()).toMatchObject([{ isEndless: true }]);
+
+    store().playAgain("A", true);
+    expect(store().round?.saved.puzzle).not.toEqual(saved.puzzle);
+    expect(store().round?.saved.actions).toEqual([]);
+  });
+
   it("lets the tablet answer, and does not record games between two people", () => {
     openSaved("tic-tac-toe", {
       ...almostWon("tic-tac-toe").saved,
@@ -257,6 +270,7 @@ describe("history", () => {
 
     expect(historyStats(entries)).toEqual({
       played: 5,
+      winnable: 5,
       won: 3,
       winRate: 60,
       bestScore: 500,
@@ -266,6 +280,21 @@ describe("history", () => {
       longestStreak: 2,
     });
     expect(historyStats([])).toMatchObject({ winRate: 0, bestTime: null });
+  });
+
+  it("counts the points of endless rounds, but not as wins or losses", () => {
+    const endless = { ...entry("lost", 9, 9, 700), isEndless: true };
+    const entries = [entry("won", 60, 80, 500), endless, { ...endless, score: null }, entry("won")];
+
+    expect(historyStats(entries)).toMatchObject({
+      played: 4,
+      winnable: 2,
+      winRate: 100,
+      bestScore: 700,
+      bestTime: 1,
+      longestStreak: 2,
+    });
+    expect(sanitizeHistory([endless, { ...endless, isEndless: "yes" }])).toEqual([endless]);
   });
 
   it("drops invalid entries", () => {

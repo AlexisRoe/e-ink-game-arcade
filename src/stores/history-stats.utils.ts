@@ -4,11 +4,13 @@ import type { HistoryEntry } from "./history.store";
 export interface HistoryStats {
   /** Recorded games. */
   played: number;
+  /** Games that could be won, which are all but the endless ones. */
+  winnable: number;
   /** Won games. */
   won: number;
-  /** Share of won games in percent, rounded. */
+  /** Share of won games among those that could be won, in percent, rounded. */
   winRate: number;
-  /** Highest score of a won game with points, or null. */
+  /** Highest score of a won or an endless game with points, or null. */
   bestScore: number | null;
   /** Shortest playing time of a won game in milliseconds, or null. */
   bestTime: number | null;
@@ -30,12 +32,14 @@ function best(values: number[], better: (...values: number[]) => number): number
 
 /** Statistics over `entries`, which are ordered oldest first. */
 export function historyStats(entries: readonly HistoryEntry[]): HistoryStats {
-  const wins = entries.filter((entry) => entry.result === "won");
-  const scores = wins.flatMap((entry) => (entry.score === null ? [] : [entry.score]));
+  const winnable = entries.filter((entry) => !entry.isEndless);
+  const wins = winnable.filter((entry) => entry.result === "won");
+  const scored = entries.filter((entry) => entry.isEndless || entry.result === "won");
+  const scores = scored.flatMap((entry) => (entry.score === null ? [] : [entry.score]));
   let currentStreak = 0;
   let longestStreak = 0;
 
-  for (const { result } of entries) {
+  for (const { result } of winnable) {
     if (result === "won") currentStreak++;
     else if (result !== "draw") currentStreak = 0;
 
@@ -44,8 +48,9 @@ export function historyStats(entries: readonly HistoryEntry[]): HistoryStats {
 
   return {
     played: entries.length,
+    winnable: winnable.length,
     won: wins.length,
-    winRate: entries.length ? Math.round((wins.length / entries.length) * PERCENT) : 0,
+    winRate: winnable.length ? Math.round((wins.length / winnable.length) * PERCENT) : 0,
     bestScore: best(scores, Math.max),
     bestTime: best(
       wins.map((entry) => entry.playedMs),

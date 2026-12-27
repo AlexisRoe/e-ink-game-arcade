@@ -17,6 +17,10 @@ export interface OptionField {
   readonly choices: readonly { readonly value: string; readonly label: string }[];
   /** Choice of a new installation. */
   readonly initial: string;
+  /** Shows the choices as a dropdown, for more of them than fit as radio buttons. */
+  readonly isDropdown?: boolean;
+  /** Any other than the initial choice replaces all other fields, e.g. a ready-made scenario. */
+  readonly isExclusive?: boolean;
 }
 
 /** A labelled value, e.g. "Mines 10". */
@@ -72,6 +76,10 @@ export interface GameModule<Puzzle, Action, State> {
   readonly canUndo?: (state: State) => boolean;
   /** Lets a lost round be tried again: the actions of it that the next try starts with. */
   readonly retryActions?: (actions: readonly Action[], puzzle: Puzzle) => readonly Action[];
+  /** False when a lost round cannot be tried again with these options, e.g. an endless one. */
+  readonly canRetry?: (options: GameOptions) => boolean;
+  /** True for rounds that only end by losing: their points count, but not as a win or a loss. */
+  readonly isEndless?: (options: GameOptions) => boolean;
   /** Heading of the result instead of the usual one. */
   readonly headline?: (state: State) => string | null;
   /** False for games that do not belong in the history, e.g. between two people. */

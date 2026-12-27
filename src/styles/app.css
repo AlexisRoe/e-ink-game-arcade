@@ -513,6 +513,10 @@ button.sm {
 .box .head h2 {
   margin: 0;
 }
+.corner {
+  display: flex;
+  gap: 8px;
+}
 .box h3 {
   margin: 18px 0 6px;
   font-size: 18px;
@@ -577,6 +581,19 @@ button.sm {
 }
 .box .stacked legend {
   flex: 1 0 100%;
+}
+/* Another option replaces this one. */
+.box fieldset:disabled {
+  opacity: 0.45;
+}
+/* An option with a dropdown, in line with the stacked radio buttons. */
+.option {
+  margin: 8px 0;
+  font-size: 16px;
+}
+.option .dropdown {
+  width: 100%;
+  margin-top: 4px;
 }
 .box ul {
   margin: 0 0 10px;
