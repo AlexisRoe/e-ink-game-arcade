@@ -4,7 +4,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-27
+## [0.4.0] - 2026-12-27
 
 ### Added
 - **Secret Word:** find a word with five letters in six guesses, with hints for every letter. Optionally, found letters must be used again.
@@ -14,6 +14,16 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ### Removed
 - **Siege**, with its open round and its entries in the history. Secret Word takes its place.
+
+## [0.3.0] - 2026-12-27
+
+### Added
+- **Favourites:** mark games with a star.
+- **Search:** a drawer that opens from the top finds games by name, and filters them by category, tag and favourites.
+- **Gold chest** in Dungeon Master: a trap that lures all heroes onto a wrong way until they have emptied it.
+
+### Fixed
+- Heroes in Dungeon Master who came from a side path next to the throne could attack the master although they wanted to go elsewhere.
 
 ## [0.2.1] - 2026-12-27
 

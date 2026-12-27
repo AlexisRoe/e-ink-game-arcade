@@ -54,7 +54,7 @@ wrist write wrong yacht yeast yield young youth zebra
 
 /**
  * Every other word that is accepted as a guess: the words with five letters of ENABLE, a list in
- * the public domain (ADR 0008). A word that was ever accepted must stay, or stored rounds
+ * the public domain (ADR 0010). A word that was ever accepted must stay, or stored rounds
  * that contain it are lost.
  */
 export const OTHER_WORDS = wordsOf(`

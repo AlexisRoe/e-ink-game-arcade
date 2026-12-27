@@ -37,8 +37,8 @@ export const TAR_STEPS = 1;
 /** Points per chest and per life left at the end: 100 for a perfect defence. */
 export const SCORES = { chest: 10, life: 5 } as const;
 
-/** Traps on the floor or in the rock. */
-export const TRAPS = ["spikes", "tar", "crossbow"] as const;
+/** Traps on the floor or in the rock. The decoy is the gold chest that lures heroes (ADR 0009). */
+export const TRAPS = ["spikes", "tar", "crossbow", "decoy"] as const;
 
 /** Minions on the floor. */
 export const MINIONS = ["goblin", "imp", "orc"] as const;
@@ -66,6 +66,7 @@ export const COSTS: Readonly<Record<Building, number>> = {
   spikes: 4,
   tar: 3,
   crossbow: 7,
+  decoy: 4,
   goblin: 4,
   imp: 7,
   orc: 9,
@@ -88,6 +89,9 @@ export const FIGHTERS: Readonly<
 
 /** Health of a minion per level. */
 export const MINION_HEALTH: Readonly<Record<Minion, number>> = { goblin: 17, imp: 6, orc: 28 };
+
+/** Health of a gold chest per level. */
+export const DECOY_HEALTH = 30;
 
 /** Kinds of heroes. */
 export type HeroKind = "warrior" | "thief" | "cleric" | "knight" | "champion";

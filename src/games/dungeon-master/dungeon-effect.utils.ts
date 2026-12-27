@@ -1,13 +1,13 @@
 import { FIGHTERS, ROOM_EFFECT, ROOM_REACH } from "./dungeon.constants";
 import type { DungeonState } from "./dungeon.types";
 import { isRoom } from "./dungeon.utils";
-import { reachBetween } from "./dungeon-map.utils";
+import { distancesTo, reachBetween, wayTo } from "./dungeon-map.utils";
 import { BUILDING_NAMES } from "./dungeon-names.constants";
 import { damageOf, isMinion } from "./dungeon-raid.utils";
 
 /** What something built has an effect on. */
 export interface Effect {
-  /** Tiles on which it hurts or holds heroes, or helps minions. */
+  /** Tiles on which it hurts, holds or lures heroes, or helps minions. */
   readonly tiles: readonly number[];
   /** Tiles of the minions a room helps now, or of the rooms that help a minion. */
   readonly partners: readonly number[];
@@ -49,6 +49,19 @@ export function effectOf(state: DungeonState, cell: number): Effect | null {
       tiles: [cell],
       partners: [],
       text: `Holds heroes on this tile for ${steps} ${steps === 1 ? "step" : "steps"}.`,
+    };
+  }
+
+  if (kind === "decoy") {
+    const tiles = wayTo(distancesTo(state, cell), entrance);
+
+    return {
+      tiles,
+      partners: [],
+      text:
+        tiles.length > 0
+          ? `Lures every hero here until its ${built[cell]?.health} health are gone. Then it vanishes.`
+          : "No hero can get here, so it lures nobody. Dig a way to it.",
     };
   }
 

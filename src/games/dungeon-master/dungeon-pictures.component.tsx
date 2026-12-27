@@ -51,6 +51,18 @@ const PICTURES: Readonly<Record<PictureName, ReactNode>> = {
       <path d="M15,11l5,-7l5,7" fill="none" />
     </>
   ),
+  decoy: (
+    <>
+      <path d="M8,19L4,8q16,-7 32,0l-4,11" fill="none" />
+      <g fill="var(--paper)">
+        <circle cx="13" cy="17" r="4" />
+        <circle cx="27" cy="17" r="4" />
+        <circle cx="20" cy="14" r="4" />
+        <path d="M5,20h30v15H5z" />
+      </g>
+      <path d="M20,24v6" fill="none" />
+    </>
+  ),
   goblin: (
     <>
       <path d="M11,15L2,10l7,14q3,9 11,9t11,-9l7,-14l-9,5q-9,-9 -18,0z" fill="var(--paper)" />

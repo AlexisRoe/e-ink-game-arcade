@@ -91,6 +91,69 @@ describe("arcade", () => {
   });
 });
 
+describe("finding games", () => {
+  const games = () =>
+    screen.queryAllByRole("region").map((game) => game.getAttribute("aria-label"));
+  const pick = async (list: string, option: string) => {
+    await userEvent.click(screen.getByRole("combobox", { name: list }));
+    await userEvent.click(screen.getByRole("option", { name: option }));
+  };
+
+  it("marks favourites and shows only them", async () => {
+    render(<App />);
+    await click("Search");
+    await click("Favourites");
+    expect(screen.getByRole("status")).toHaveTextContent("Tap the star");
+    await click("Show all games");
+    await click("Favourite", tile("mill"));
+    expect(tile("mill").getByRole("button", { name: "Favourite" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await click("Favourites");
+    expect(games()).toEqual(["Mill"]);
+    await click("Favourite", tile("mill"));
+    expect(games()).toEqual([]);
+  });
+
+  it("combines the filters, and keeps them while a game is played", async () => {
+    render(<App />);
+    await click("Search");
+    expect(screen.getByRole("button", { name: "Show all" })).toBeDisabled();
+    await pick("Category", "Classics");
+    await pick("Tag", "Deduction");
+    expect(games()).toEqual(["Sonar", "Minesweeper"]);
+    await click("Play", tile("sonar"));
+    await board("sonar");
+    await click("Menu");
+    await click("Other games");
+    expect(games()).toEqual(["Sonar", "Minesweeper"]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await click("Search (2)");
+    await click("Show all");
+    expect(games()).toHaveLength(GAME_IDS.length);
+  });
+
+  it("searches by name", async () => {
+    render(<App />);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    await click("Search");
+    expect(screen.getByRole("dialog", { name: "Find games" })).toHaveFocus();
+    const search = screen.getByRole("textbox", { name: "Name" });
+    await userEvent.type(search, "tic tac{Enter}");
+    expect(games()).toEqual(["Tic-Tac-Toe"]);
+    expect(search).not.toHaveFocus();
+    await userEvent.type(search, "x");
+    expect(screen.getByRole("status")).toHaveTextContent("No games found");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Search (0)" })).toHaveFocus();
+    await click("Search (0)");
+    await click("Done");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
+
 describe("playing", () => {
   it("gives up after asking and lists the round in the history", async () => {
     render(<App />);
@@ -104,7 +167,7 @@ describe("playing", () => {
 
     await click("History");
     expect(screen.getByRole("cell", { name: "MIA" })).toBeVisible();
-    await userEvent.click(screen.getByRole("combobox"));
+    await userEvent.click(screen.getByRole("combobox", { name: "Show" }));
     await userEvent.click(screen.getByRole("option", { name: "Memory" }));
     expect(screen.getByText("No games of Memory yet")).toBeVisible();
     await click("Clear history");
@@ -247,6 +310,10 @@ describe("playing", () => {
     await click(/^Improve/);
     expect(first).toHaveAccessibleName(/Goblin, level 2/);
     await click(/^Remove/);
+    await click(/^Gold chest/);
+    fireEvent.click(first as HTMLElement);
+    expect(first).toHaveAccessibleName(/Gold chest, level 1, health 30/);
+    await click("Undo");
     await click("Undo");
     expect(first).toHaveAccessibleName(/Goblin, level 2/);
 

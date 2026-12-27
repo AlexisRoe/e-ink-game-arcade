@@ -1,4 +1,4 @@
-# 0008. Secret Word replaces Siege and brings its own word lists
+# 0010. Secret Word replaces Siege and brings its own word lists
 
 Date: 2026-12-27 · Status: accepted
 

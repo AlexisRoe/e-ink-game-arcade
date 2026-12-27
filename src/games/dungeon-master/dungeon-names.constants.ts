@@ -6,6 +6,7 @@ export const BUILDING_NAMES: Readonly<Record<Building, string>> = {
   spikes: "Spikes",
   tar: "Tar",
   crossbow: "Crossbow",
+  decoy: "Gold chest",
   goblin: "Goblin",
   imp: "Imp",
   orc: "Orc",
@@ -20,6 +21,8 @@ export const BUILDING_HINTS: Readonly<Record<Building, string>> = {
   spikes: "On the floor. Hurt every hero on them in every step.",
   tar: "On the floor. Holds every hero for a step per level.",
   crossbow: "In the rock. Shoots two tiles far.",
+  decoy:
+    "On the floor. Lures all heroes away from their way until they have emptied it. Then it is gone.",
   goblin: "On the floor. Blocks the way and fights beside itself.",
   imp: "On the floor. Weak, but throws fire two tiles far.",
   orc: "On the floor. Blocks the way for long and hits hard.",

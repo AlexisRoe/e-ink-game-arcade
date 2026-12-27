@@ -22,6 +22,8 @@ export interface SettingsData {
   theme: Theme;
   /** Name entered after the last game. */
   lastName: string;
+  /** Games marked with a star, in catalog order. */
+  favourites: readonly GameId[];
 }
 
 /** Default settings for a new installation. */
@@ -30,6 +32,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   undo: true,
   theme: "light",
   lastName: "",
+  favourites: [],
 };
 
 /** Keeps the well-formed options of known games. Their choices are checked by the game itself. */
@@ -39,6 +42,11 @@ function sanitizeOptions(value: unknown): OptionsByGame {
   return Object.fromEntries(
     GAME_IDS.flatMap((id) => (isOptions(value[id]) ? [[id, value[id]]] : [])),
   );
+}
+
+/** Keeps known games, each once and in catalog order. */
+function sanitizeFavourites(value: unknown): readonly GameId[] {
+  return Array.isArray(value) ? GAME_IDS.filter((id) => value.includes(id)) : [];
 }
 
 /**
@@ -53,6 +61,7 @@ export function sanitizeSettings(value: unknown): SettingsData {
     undo: typeof stored.undo === "boolean" ? stored.undo : DEFAULT_SETTINGS.undo,
     theme: stored.theme === "dark" ? "dark" : "light",
     lastName: isStr(stored.lastName, NAME_MAX_LENGTH) ? stored.lastName : "",
+    favourites: sanitizeFavourites(stored.favourites),
   };
 }
 
@@ -62,6 +71,8 @@ export interface SettingsState extends SettingsData {
   save: (patch: Partial<SettingsData>) => void;
   /** Changes the rule settings of one game. */
   saveOptions: (id: GameId, options: GameOptions) => void;
+  /** Marks a game as a favourite, or takes the mark away. */
+  toggleFavourite: (id: GameId) => void;
 }
 
 /** Loads the settings from localStorage. */
@@ -78,4 +89,13 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     set(clean);
   },
   saveOptions: (id, options) => get().save({ options: { ...get().options, [id]: options } }),
+  toggleFavourite: (id) => {
+    const { favourites, save } = get();
+
+    save({
+      favourites: favourites.includes(id)
+        ? favourites.filter((other) => other !== id)
+        : [...favourites, id],
+    });
+  },
 }));

@@ -212,9 +212,23 @@ describe("settings", () => {
         undo: "no",
         theme: "pink",
         lastName: "TOOLONG",
+        favourites: ["sonar", "poker", "mill", "sonar", 3],
       }),
-    ).toEqual({ ...DEFAULT_SETTINGS, options: { sonar: { marks: "off" } } });
+    ).toEqual({
+      ...DEFAULT_SETTINGS,
+      options: { sonar: { marks: "off" } },
+      favourites: ["sonar", "mill"],
+    });
     expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it("remembers favourites after a restart", () => {
+    const { toggleFavourite } = useSettingsStore.getState();
+    toggleFavourite("mill");
+    toggleFavourite("sonar");
+    toggleFavourite("mill");
+
+    expect(loadSettings().favourites).toEqual(["sonar"]);
   });
 });
 
