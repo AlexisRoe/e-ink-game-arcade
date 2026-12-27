@@ -4,6 +4,11 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-27
+
+### Changed
+- **Dungeon Master** has a clearer picture on the start screen: a horned dungeon lord between two torches.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
