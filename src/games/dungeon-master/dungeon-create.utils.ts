@@ -19,7 +19,7 @@ import type {
 import { apply, obstacle, outcome, start } from "./dungeon.utils";
 import { basePriceOf, priceOf } from "./dungeon-economy.utils";
 import { placeFinds } from "./dungeon-finds.utils";
-import { heroWay, reachBetween } from "./dungeon-map.utils";
+import { distancesTo, heroWay, reachBetween, wayTo, withGround } from "./dungeon-map.utils";
 import { isInRock } from "./dungeon-rooms.utils";
 import { LAYOUTS } from "./dungeon-shapes.utils";
 import { SEEDS } from "./dungeon-waves.utils";
@@ -74,8 +74,47 @@ function randomMountain(
   return { ...mountain, finds: placeFinds(mountain, randomInt) };
 }
 
-/** The affordable work that covers the most of the heroes' way for its gold, or null. */
+/** Tiles that treasure hunters and those who want the throne walk on alike. */
+function sharedWay(state: Pick<DungeonState, "grounds" | "throne" | "treasure" | "entrance">) {
+  const [toTreasure, toThrone] = [state.treasure, state.throne].map((goal) =>
+    wayTo(distancesTo(state, goal), state.entrance),
+  );
+
+  return toTreasure?.filter((cell) => toThrone?.includes(cell)).length ?? 0;
+}
+
+/** The tile to fill that sends all heroes the same way for as long as possible, or null. */
+function closedBranch(state: DungeonState): WorkAction | null {
+  let best: WorkAction | null = null;
+  let longest = sharedWay(state);
+
+  for (const cell of heroWay(state)) {
+    const action: WorkAction = { type: "fill", cell };
+
+    if (obstacle(state, action)) continue;
+
+    const shared = sharedWay({ ...state, grounds: withGround(state.grounds, cell, "rock") });
+
+    if (shared > longest) {
+      best = action;
+      longest = shared;
+    }
+  }
+
+  return best;
+}
+
+/**
+ * The affordable work that covers the most of the heroes' way for its gold, or null. In a fork it
+ * closes a branch first, because there is not enough gold to defend both.
+ */
 export function bestWork(state: DungeonState): WorkAction | null {
+  if (state.shape === "fork" && state.works === 0) {
+    const fill = closedBranch(state);
+
+    if (fill) return fill;
+  }
+
   const way = heroWay(state);
   const orcs = state.built.filter((item) => item?.kind === "orc").length;
   let best: WorkAction | null = null;
@@ -112,8 +151,8 @@ export function bestWork(state: DungeonState): WorkAction | null {
 }
 
 /**
- * Plays a round with a simple plan that never digs: before every wave, spend all gold. It stops
- * after `most` waves, for rounds without end.
+ * Plays a round with a simple plan that never digs, and only fills one tile in a fork: before every
+ * wave, spend all gold. It stops after `most` waves, for rounds without end.
  */
 export function autoPlay(
   puzzle: DungeonPuzzle,

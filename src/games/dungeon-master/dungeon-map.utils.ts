@@ -31,7 +31,7 @@ export function distancesTo(
   { grounds, throne }: Pick<DungeonPuzzle, "grounds" | "throne">,
   goal: number,
 ): number[] {
-  const steps = range(TILES).map(() => NO_WAY);
+  const steps = new Array<number>(TILES).fill(NO_WAY);
   steps[goal] = 0;
   const queue = [goal];
 
