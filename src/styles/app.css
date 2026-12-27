@@ -391,6 +391,12 @@ button.sm {
   border: 3px solid var(--ink);
   border-radius: 10px;
 }
+/* The row is endless: copies of all games stand before and after it. Each set starts a new
+   column, so all sets are equally wide, also with an odd number of games. */
+.copy + .mode:not(.copy),
+.mode:not(.copy) + .copy {
+  grid-row: 1;
+}
 .mode .art {
   flex: 1 1 80px;
   min-height: 70px;
@@ -449,6 +455,13 @@ button.sm {
     grid-template: none / repeat(2, minmax(0, 1fr));
     grid-auto-rows: 1fr;
     overflow: visible;
+  }
+  /* All games are below each other, so nothing has to repeat. */
+  .modes > .copy {
+    display: none;
+  }
+  .copy + .mode:not(.copy) {
+    grid-row: auto;
   }
 }
 .dlg {
