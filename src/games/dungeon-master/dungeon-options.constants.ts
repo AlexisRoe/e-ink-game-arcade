@@ -1,4 +1,8 @@
 import type { OptionField } from "@/arcade/game.types";
+import { SCENARIOS } from "./dungeon-scenarios.constants";
+
+/** Choice of the scenario field for an ordinary round. */
+export const NO_SCENARIO = "none";
 
 /** The rule settings of a round. */
 export const FIELDS: readonly OptionField[] = [
@@ -41,5 +45,16 @@ export const FIELDS: readonly OptionField[] = [
       { value: "cavern", label: "Cavern" },
     ],
     initial: "corridor",
+  },
+  {
+    id: "scenario",
+    legend: "Scenario",
+    choices: [
+      { value: NO_SCENARIO, label: "None" },
+      ...Object.entries(SCENARIOS).map(([value, { title }]) => ({ value, label: title })),
+    ],
+    initial: NO_SCENARIO,
+    isDropdown: true,
+    isExclusive: true,
   },
 ];

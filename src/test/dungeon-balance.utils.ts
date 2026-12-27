@@ -237,8 +237,18 @@ function gateMove(state: DungeonState): DungeonAction | null {
 /** Most steps of a wave before it counts as stalled. */
 const MOST_STEPS = SKIP_STEPS;
 
-/** Plays one round. Everything is bought between waves; prisoners, altars and lightning are used. */
-export function playRound(puzzle: DungeonPuzzle, plan: Plan, mostWaves: number): RoundReport {
+/**
+ * Plays one round. Everything is bought between waves; prisoners, altars and lightning are used.
+ * `prelude` is played first, and `onAction` gets every action.
+ */
+export function playRound(
+  puzzle: DungeonPuzzle,
+  plan: Plan,
+  mostWaves: number,
+  prelude: readonly DungeonAction[] = [],
+  onAction?: (action: DungeonAction) => void,
+): RoundReport {
+  const first = [...prelude];
   const waves: { steps: number; losses: number }[] = [];
   let state = start(puzzle);
   let bought = 0;
@@ -247,14 +257,17 @@ export function playRound(puzzle: DungeonPuzzle, plan: Plan, mostWaves: number):
   let before = state.chests + state.life;
 
   while (!outcome(state) && state.beaten < mostWaves) {
-    const [work, count] = state.isWave ? [null, bought] : nextWork(state, plan, bought);
-    const action: DungeonAction = work ??
+    const isBusy = state.isWave || first.length > 0;
+    const [work, count] = isBusy ? [null, bought] : nextWork(state, plan, bought);
+    const action: DungeonAction = first.shift() ??
+      work ??
       reaction(state) ??
       (plan.isCareful ? gateMove(state) : null) ?? { type: isRunning(state) ? "step" : "open" };
     const next = apply(state, action);
 
     if (!next) throw new Error(`The plan did something illegal: ${JSON.stringify(action)}`);
 
+    onAction?.(action);
     bought = count;
     // Traded lives do not hide what a wave took.
     if (action.type === "trade") before += next.life - state.life;

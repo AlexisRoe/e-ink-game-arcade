@@ -33,6 +33,7 @@ import { unearth } from "./dungeon-finds.utils";
 import { besides, isOpen, isTaken, withGround } from "./dungeon-map.utils";
 import { isLost, isRunning, playStep, strike } from "./dungeon-raid.utils";
 import { fullHealth, isInRock, isRoom } from "./dungeon-rooms.utils";
+import { isAllowed, isFull, matchesScenario, scenarioOf } from "./dungeon-scenarios.utils";
 import { ransom, sacrifice, trade } from "./dungeon-support.utils";
 import { SEEDS, waveCount } from "./dungeon-waves.utils";
 
@@ -66,7 +67,7 @@ export function isPuzzle(value: unknown): value is DungeonPuzzle {
     !isOneOf(value.length, LENGTHS) ||
     !isOneOf(value.shape, SHAPES) ||
     !isOneOf(value.master, MASTERS) ||
-    value.scenario !== null
+    !(value.scenario === null || typeof value.scenario === "string")
   ) {
     return false;
   }
@@ -85,7 +86,8 @@ export function isPuzzle(value: unknown): value is DungeonPuzzle {
     isTile(throne) &&
     new Set([entrance, treasure, throne]).size === 3 &&
     [entrance, treasure, throne].every((cell) => grounds[cell] === "floor") &&
-    isOpen({ grounds, entrance, treasure, throne })
+    isOpen({ grounds, entrance, treasure, throne }) &&
+    matchesScenario(value as unknown as DungeonPuzzle)
   );
 }
 
@@ -131,7 +133,7 @@ export function start({
     throne,
     seed,
     built: range(TILES).map(() => null),
-    gold: GOLD.start,
+    gold: scenarioOf({ scenario })?.gold ?? GOLD.start,
     chests: CHESTS,
     life: LIFE,
     beaten: 0,
@@ -182,7 +184,9 @@ export type Obstacle =
   | "closes-way"
   | "occupied"
   | "fallen"
-  | "highest";
+  | "highest"
+  | "forbidden"
+  | "limit";
 
 /** True for the entrance, the treasure and the throne, which stay as they are. */
 const isSpecial = ({ entrance, treasure, throne }: DungeonPuzzle, cell: number): boolean =>
@@ -232,6 +236,10 @@ export function obstacle(state: DungeonState, action: WorkAction): Obstacle | nu
 
       return GOLD.fill > gold ? "gold" : null;
     case "build":
+      if (!isAllowed(state, action.kind)) return "forbidden";
+
+      if (isFull(state)) return "limit";
+
       if (isInRock(action.kind)) {
         if (ground === "floor") return "needs-rock";
 

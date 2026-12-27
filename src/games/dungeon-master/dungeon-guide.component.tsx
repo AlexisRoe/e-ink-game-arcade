@@ -274,6 +274,9 @@ export function DungeonGuide() {
           <b>Dungeon:</b> a corridor, a fork with two branches, or a cavern that you fill. The
           settings also offer 8 waves, 12 or no end.
         </p>
+        <p>
+          <b>Scenarios</b> teach one idea each. They have their own goal and buildings.
+        </p>
         <Legend
           items={[
             [

@@ -1,0 +1,10 @@
+{
+  "first-night": "b61:crossbow i61 i61 b63:crossbow o .12 i63 .20 b91:orc .22 i63 b46:crossbow .15 i46 i46 .25",
+  "long-hall": "b54:ballista i54 o .11 i54 b39:ballista .21 i39 i39 .17 b123:ballista i123 .29 i123 b66:ballista i66 i66 .33 b96:ballista i96 i96 b108:ballista i108 .39",
+  "buried-gifts": "d43 d29 d15 b77:goblin b92:wizard o .10 l63 .22 l63 .1 l63 .11 b91:wizard b57:spikes .15 l77 .3 i91 i57 i57 .18 l77 .5 i91 b58:spikes .27 i92 i92 .19 l77 .1 l77 .9",
+  "smoke-and-steel": "b48:crossbow i48 i48 b76:crossbow i76 b15:spikes o .15 i76 .22 b31:vent i15 .24 i31 i31 .22 b47:vent i47 i47 .30 b77:vent i77 i77 b93:vent i15 .19 i93 i93 .32",
+  "open-cavern": "f33 f58 f61 f91 f37 f63 b61:crossbow i61 i61 b63:crossbow i63 o .22 b35:tar i63 .39 l94 b47:crossbow i47 .26 i47 b49:crossbow i49 i49 .41 b77:crossbow i77 i77 .135",
+  "two-roads": "f45 b87:wizard i87 b60:arena b73:goblin i73 o .8 i73 b59:goblin i59 .11 i87 .19 b88:arena b80:tar b71:kitchen i59 .30 l58 l58 .68 l58 l58 .14",
+  "bone-choir": "b47:imp i47 i47 b77:imp i77 o .18 i77 b17:imp .31 i47 .51 b61:crypt b46:imp b31:bomber .19 i47 i77 b17:imp .60 b17:imp i17 i17 .60 i17 b45:imp i45 .19 i17 i45 i46 .39",
+  "kings-visit": "d121 d135 b36:wizard i36 i36 o .11 l22 .1 l22 l22 .2 b50:wizard .18 b34:kitchen b35:vent b63:bomber .17 l22 l22 l22 .6 i50 i50 .24 l22 l22 .8 b72:wizard .18 l22 l22 .3 l22 .9 i72 i72 .18 l22 l22 l22 .14 b86:wizard i86 .17 l22 l22 l22 .13 i36 i86 .41 b20:wizard i20 .14 l19 l19 .1 l19 .57"
+}
