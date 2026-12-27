@@ -5,6 +5,7 @@ import {
   type Building,
   CHESTS,
   COSTS,
+  DECOY_HEALTH,
   GOLD,
   LEVELS,
   type Level,
@@ -16,7 +17,7 @@ import {
 import type { DungeonAction, DungeonPuzzle, DungeonState, Hero } from "./dungeon.types";
 import { apply, isPuzzle, obstacle, outcome, refundOf, score, start } from "./dungeon.utils";
 import { autoPlay, create } from "./dungeon-create.utils";
-import { heroWay } from "./dungeon-map.utils";
+import { distancesTo, heroWay } from "./dungeon-map.utils";
 import { damageOf, healthOf } from "./dungeon-raid.utils";
 
 /** Row 3 is a straight corridor to the treasure and the throne at its end. */
@@ -256,6 +257,98 @@ describe("a raid", () => {
 
   it("scores 100 for a perfect defence", () => {
     expect(score(start(puzzle))).toBe(100);
+  });
+});
+
+describe("a gold chest", () => {
+  /** A side path of two tiles up from column 6, with a chest at its end. */
+  const SIDE = [ABOVE + 6, ABOVE - MAP.cols + 6] as const;
+  const CHEST = SIDE[1];
+  const lured = play(
+    rich(),
+    ...SIDE.map((cell): DungeonAction => ({ type: "dig", cell })),
+    build("decoy", CHEST),
+  );
+  const withHeroes = (heroes: Hero[], state = lured) => ({ ...state, isRaided: true, heroes });
+  const wounded = (health: number, state = lured): DungeonState => ({
+    ...state,
+    built: state.built.map((item, cell) => (cell === CHEST && item ? { ...item, health } : item)),
+  });
+
+  it.each(["warrior", "knight"] as const)("lures a %s off its way", (kind) => {
+    const state = play(withHeroes([hero({ kind, at: ROW + 6 })]), STEP, STEP);
+
+    expect(state.heroes[0]?.at).toBe(SIDE[0]);
+    expect(state.built[CHEST]?.health).toBe(DECOY_HEALTH - (kind === "knight" ? 2 : 1));
+  });
+
+  it("vanishes when it is empty, and the heroes go deeper at once", () => {
+    const heroes = [hero({ id: 1, at: SIDE[0] }), hero({ id: 2, at: SIDE[0] })];
+    const state = play(withHeroes(heroes, wounded(1)), STEP);
+
+    expect(state.built[CHEST]).toBeNull();
+    expect(state.heroes.map(({ at }) => at)).toEqual([SIDE[0], ROW + 6]);
+    expect(play(state, STEP, STEP).heroes.map(({ at }) => at)).toEqual([ROW + 7, ROW + 8]);
+  });
+
+  it("does not stop a hero who already carries a chest", () => {
+    const state = play(withHeroes([hero({ at: ROW + 6, hasChest: true })]), STEP);
+
+    expect(state.heroes[0]?.at).toBe(ROW + 5);
+  });
+
+  it("is visited in the order of distance, which the way shows", () => {
+    const state = play(lured, build("decoy", ROW + 9));
+    const way = heroWay(state);
+
+    expect(way).toContain(CHEST);
+    expect(way.indexOf(CHEST)).toBeLessThan(way.indexOf(ROW + 9));
+    expect(way).toContain(puzzle.throne);
+    expect(play(withHeroes([hero({ at: ROW + 7 })], state), STEP).heroes[0]?.at).toBe(ROW + 8);
+  });
+
+  it("lures nobody when it cannot be reached", () => {
+    const state = play(lured, { type: "fill", cell: SIDE[0] });
+
+    expect(heroWay(state)).not.toContain(CHEST);
+    expect(play(withHeroes([hero({ at: ROW + 6 })], state), STEP).heroes[0]?.at).toBe(ROW + 7);
+  });
+
+  it("keeps its damage after a raid, and gets more health when improved", () => {
+    const end = play(withHeroes([hero({ at: ROW + 8, health: 1 })], wounded(5)), {
+      type: "bolt",
+      cell: ROW + 8,
+    });
+
+    expect(end).toMatchObject({ isRaided: false });
+    expect(end.built[CHEST]).toMatchObject({ level: 1, health: 5 });
+    expect(play(end, { type: "improve", cell: CHEST }).built[CHEST]).toMatchObject({
+      level: 2,
+      health: 5 + DECOY_HEALTH,
+    });
+  });
+
+  it("plays the rest exactly like its single steps", () => {
+    const open = play(lured, build("spikes", SIDE[0]), { type: "open" });
+    let stepped = open;
+
+    while (stepped.isRaided) stepped = play(stepped, STEP);
+
+    expect(play(open, { type: "finish" })).toEqual(stepped);
+  });
+
+  it("sends nobody to the throne from a side path", () => {
+    // The tile above the throne is only joined to the corridor far away from it.
+    const loop = range(8).map((i) => ABOVE + 6 + i);
+    const grounds = puzzle.grounds.map((ground, cell) => (loop.includes(cell) ? "floor" : ground));
+    const state = { ...rich(), grounds };
+    const above = puzzle.throne - MAP.cols;
+    const target = play(state, build("decoy", ROW + 2));
+
+    expect(distancesTo(state, ROW + 2)[puzzle.throne]).toBe(Number.POSITIVE_INFINITY);
+    expect(play(withHeroes([hero({ kind: "knight", at: above })], target), STEP)).toMatchObject({
+      life: LIFE,
+    });
   });
 });
 

@@ -40,8 +40,8 @@ export function DungeonBoard({
   const effect = shown === null ? null : effectOf(state, shown);
   const { entrance, treasure, throne, level } = state;
   const way = useMemo(
-    () => new Set(heroWay({ grounds, entrance, treasure, throne, level })),
-    [grounds, entrance, treasure, throne, level],
+    () => new Set(heroWay({ grounds, built, entrance, treasure, throne, level })),
+    [grounds, built, entrance, treasure, throne, level],
   );
   const onTap = useStableCallback((cell: number) => {
     if (over) return;

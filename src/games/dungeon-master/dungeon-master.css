@@ -1,7 +1,7 @@
 .dungeon-side svg {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
 }
 .dungeon button {
   position: relative;
@@ -129,15 +129,13 @@
 .dungeon-side .palette button {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-height: 46px;
-  padding: 2px 6px;
-  font-size: 15px;
+  padding: 2px 4px;
+  font-size: 14px;
   line-height: 1.1;
   text-align: left;
-}
-.dungeon-side .palette .dig {
-  grid-column: 1 / -1;
+  white-space: nowrap;
 }
 /* The pictures use the paper colour inside, so the chosen tool gets a frame, not an inversion. */
 .dungeon-side .palette [aria-pressed="true"] {

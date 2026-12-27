@@ -1,6 +1,7 @@
 import { withItem } from "@/utils/grid.utils";
 import {
   BOLTS,
+  DECOY_HEALTH,
   FIGHTERS,
   GOLD,
   HEALING,
@@ -17,7 +18,15 @@ import {
   TAR_STEPS,
 } from "./dungeon.constants";
 import type { Built, DungeonState, Hero } from "./dungeon.types";
-import { distancesTo, hasRoom, nextTile, reachBetween } from "./dungeon-map.utils";
+import {
+  type DecoyWays,
+  decoyWays,
+  distancesTo,
+  hasRoom,
+  nearestDecoy,
+  nextTile,
+  reachBetween,
+} from "./dungeon-map.utils";
 
 /** True for something that blocks the way and fights. */
 export const isMinion = (kind: string): kind is Minion =>
@@ -27,9 +36,12 @@ export const isMinion = (kind: string): kind is Minion =>
 export const healthOf = (kind: HeroKind, level: Level): number =>
   Math.round(HEROES[kind].health * LEVELS[level]);
 
-/** Full health of something built; only minions have any. */
-export const fullHealth = ({ kind, level }: Pick<Built, "kind" | "level">): number =>
-  isMinion(kind) ? MINION_HEALTH[kind] * level : 0;
+/** Full health of something built; only minions and gold chests have any. */
+export function fullHealth({ kind, level }: Pick<Built, "kind" | "level">): number {
+  if (kind === "decoy") return DECOY_HEALTH * level;
+
+  return isMinion(kind) ? MINION_HEALTH[kind] * level : 0;
+}
 
 /** Damage of something built on `cell` per step, with the help of an arena; 0 when it does not fight. */
 export function damageOf(state: Pick<DungeonState, "built">, cell: number): number {
@@ -74,7 +86,7 @@ const withHero = (state: DungeonState, hero: Hero): DungeonState => ({
   heroes: state.heroes.map((other) => (other.id === hero.id ? hero : other)),
 });
 
-/** Ways to the three places heroes walk to. They do not change during a step. */
+/** Ways to the places heroes walk to. They do not change during a step. */
 interface Ways {
   /** Steps to the chests. */
   readonly treasure: readonly number[];
@@ -82,17 +94,26 @@ interface Ways {
   readonly throne: readonly number[];
   /** Steps to the exit. */
   readonly entrance: readonly number[];
+  /** Steps to every gold chest. */
+  readonly decoys: DecoyWays;
 }
 
-/** One tile of a hero's way: it walks, fights a minion in its way, takes a chest or leaves. */
-function advance(state: DungeonState, hero: Hero, ways: Ways): DungeonState {
+/** Steps to where a hero wants to go now. */
+function wayOf({ chests, built }: DungeonState, { hasChest, kind, at }: Hero, ways: Ways) {
+  if (hasChest) return ways.entrance;
+
+  const decoy = nearestDecoy(ways.decoys, built, at);
+
+  if (decoy !== null) return ways.decoys.get(decoy) ?? [];
+
   // Without a chest left, the treasure hunters turn against the master.
-  const goal = hero.hasChest
-    ? "entrance"
-    : HEROES[hero.kind].goal === "treasure" && state.chests > 0
-      ? "treasure"
-      : "throne";
-  const next = nextTile(ways[goal], hero.at);
+  return HEROES[kind].goal === "treasure" && chests > 0 ? ways.treasure : ways.throne;
+}
+
+/** One tile of a hero's way: it walks, hits what is in its way, takes a chest or leaves. */
+function advance(state: DungeonState, hero: Hero, ways: Ways): DungeonState {
+  const way = wayOf(state, hero, ways);
+  const next = nextTile(way, hero.at);
 
   if (next === null) return state;
 
@@ -105,14 +126,17 @@ function advance(state: DungeonState, hero: Hero, ways: Ways): DungeonState {
   if (guard && guard.health > 0) {
     const health = Math.max(0, guard.health - damage);
 
-    return { ...state, built: withItem(state.built, next, { ...guard, health }) };
+    // An emptied gold chest is gone for good, and the next hero already walks on.
+    const left = guard.kind === "decoy" && health === 0 ? null : { ...guard, health };
+
+    return { ...state, built: withItem(state.built, next, left) };
   }
 
-  if (goal === "entrance" && next === state.entrance) {
+  if (hero.hasChest && next === state.entrance) {
     return { ...state, heroes: state.heroes.filter(({ id }) => id !== hero.id) };
   }
 
-  const takes = goal === "treasure" && next === state.treasure;
+  const takes = way === ways.treasure && next === state.treasure;
   const stuck = guard?.kind === "tar" ? guard.level * TAR_STEPS : 0;
 
   return {
@@ -127,6 +151,7 @@ function moveHeroes(state: DungeonState): DungeonState {
     treasure: distancesTo(state, state.treasure),
     throne: distancesTo(state, state.throne),
     entrance: distancesTo(state, state.entrance),
+    decoys: decoyWays(state),
   };
   let now = state;
 

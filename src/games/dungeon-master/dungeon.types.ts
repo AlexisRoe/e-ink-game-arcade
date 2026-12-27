@@ -23,7 +23,7 @@ export interface Built {
   readonly kind: Building;
   /** From 1 to the highest level; rooms stay at 1. */
   readonly level: number;
-  /** Health of a minion; 0 when it has fallen in this raid. */
+  /** Health of a minion, 0 when it has fallen in this raid, or of a gold chest. */
   readonly health: number;
 }
 

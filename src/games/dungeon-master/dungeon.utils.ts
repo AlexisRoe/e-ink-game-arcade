@@ -20,7 +20,7 @@ import {
 } from "./dungeon.constants";
 import type { Built, DungeonAction, DungeonPuzzle, DungeonState, Ground } from "./dungeon.types";
 import { besides, isOpen, withGround } from "./dungeon-map.utils";
-import { fullHealth, isMinion, isRobbed, playStep, strike } from "./dungeon-raid.utils";
+import { fullHealth, isRobbed, playStep, strike } from "./dungeon-raid.utils";
 
 /** Everything a tile can be made of. */
 const GROUNDS: readonly Ground[] = ["floor", "rock", "vein", "granite"];
@@ -224,7 +224,7 @@ function work(
       const health = item.health + fullHealth(better) - fullHealth(item);
 
       return changed(state, {
-        built: withItem(built, cell, { ...better, health: isMinion(item.kind) ? health : 0 }),
+        built: withItem(built, cell, { ...better, health }),
         gold: gold - COSTS[item.kind],
       });
     }

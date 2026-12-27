@@ -1,4 +1,4 @@
-import { neighbours, ORTHOGONAL, range } from "@/utils/grid.utils";
+import { neighbours, ORTHOGONAL, range, withItem } from "@/utils/grid.utils";
 import { MAP, ROOM_REACH, type Room, TILES } from "./dungeon.constants";
 import type { DungeonPuzzle, DungeonState, Ground } from "./dungeon.types";
 
@@ -18,7 +18,10 @@ export function reachBetween(a: number, b: number): number {
 /** Existing tiles next to a tile. */
 export const besides = (cell: number): number[] => neighbours(MAP, cell, ORTHOGONAL);
 
-/** Steps from every tile to `goal` over the floor. Nobody walks across the throne. */
+/**
+ * Steps from every tile to `goal` over the floor. Nobody walks across the throne: unless it is the
+ * goal itself, it counts as out of reach, so that nobody is sent to it from a side path.
+ */
 export function distancesTo(
   { grounds, throne }: Pick<DungeonPuzzle, "grounds" | "throne">,
   goal: number,
@@ -37,6 +40,8 @@ export function distancesTo(
       queue.push(next);
     }
   }
+
+  if (goal !== throne) steps[throne] = NO_WAY;
 
   return steps;
 }
@@ -68,12 +73,63 @@ export function isOpen(
   );
 }
 
-/** Tiles the heroes walk on: to the treasure, and to the throne. */
-export function heroWay(state: DungeonPuzzle): number[] {
+/** Steps from every tile to each gold chest, by the tile of the chest. */
+export type DecoyWays = ReadonlyMap<number, readonly number[]>;
+
+/** Works out the ways to all gold chests. */
+export const decoyWays = (state: DungeonPuzzle & Pick<DungeonState, "built">): DecoyWays =>
+  new Map(
+    state.built.flatMap((item, cell) =>
+      item?.kind === "decoy" ? [[cell, distancesTo(state, cell)] as const] : [],
+    ),
+  );
+
+/** Tile of the closest gold chest that is still there and can be reached from `from`, or null. */
+export function nearestDecoy(
+  ways: DecoyWays,
+  built: DungeonState["built"],
+  from: number,
+): number | null {
+  let nearest: number | null = null;
+  let fewest = NO_WAY;
+
+  for (const [cell, distances] of ways) {
+    const steps = distances[from] ?? NO_WAY;
+
+    if (built[cell]?.kind === "decoy" && steps < fewest) {
+      nearest = cell;
+      fewest = steps;
+    }
+  }
+
+  return nearest;
+}
+
+/** Tiles the heroes walk on: from one gold chest to the next, then to the treasure and the throne. */
+export function heroWay(state: DungeonPuzzle & Pick<DungeonState, "built">): number[] {
   const { entrance, treasure, throne } = state;
+  const ways = decoyWays(state);
+  const way: number[] = [];
+  let { built } = state;
+  let from = entrance;
+
+  for (
+    let decoy = nearestDecoy(ways, built, from);
+    decoy !== null;
+    decoy = nearestDecoy(ways, built, from)
+  ) {
+    const part = wayTo(ways.get(decoy) ?? [], from);
+    way.push(...part);
+    // They stop in front of the chest.
+    from = part.at(-2) ?? from;
+    built = withItem(built, decoy, null);
+  }
 
   return [
-    ...new Set([treasure, throne].flatMap((goal) => wayTo(distancesTo(state, goal), entrance))),
+    ...new Set([
+      ...way,
+      ...[treasure, throne].flatMap((goal) => wayTo(distancesTo(state, goal), from)),
+    ]),
   ];
 }
 

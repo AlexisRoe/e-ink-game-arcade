@@ -1,5 +1,9 @@
-import { CATALOG, GAME_IDS, type GameId } from "@/arcade/catalog.constants";
-import { GameArt } from "./game-art.component";
+import type { GameId } from "@/arcade/catalog.constants";
+import { isFiltering } from "@/arcade/game-filter.utils";
+import { useDrawer } from "./drawer.hook";
+import { FilterDrawer } from "./filter-drawer.component";
+import { GameCard } from "./game-card.component";
+import { useFilteredGames } from "./game-filter.hook";
 
 /** Props of {@link StartScreen}. */
 interface StartScreenProps {
@@ -29,10 +33,25 @@ export function StartScreen({
   onSettings,
   onHistory,
 }: StartScreenProps) {
+  const { ids, favourites, filter, onChange, onReset, onFavourite, rowRef } = useFilteredGames();
+  const { isOpen, open, close, onKeyDown, buttonRef, drawerRef } = useDrawer();
+  const isFiltered = isFiltering(filter);
+
   return (
     <main className="start">
-      <header>
+      {/* The open drawer covers the header. */}
+      <header inert={isOpen}>
         <h1>Game Arcade</h1>
+        <button
+          type="button"
+          ref={buttonRef}
+          className={isFiltered ? "pri" : undefined}
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
+          onClick={open}
+        >
+          {isFiltered ? `Search (${ids.length})` : "Search"}
+        </button>
         <button type="button" onClick={onIdeas}>
           Ideas
         </button>
@@ -43,26 +62,45 @@ export function StartScreen({
           Settings
         </button>
       </header>
-      <div className="modes">
-        {GAME_IDS.map((id) => (
-          <section key={id} className="mode" aria-label={CATALOG[id].name}>
-            <GameArt id={id} />
-            <h2>{CATALOG[id].name}</h2>
-            <p>{CATALOG[id].description}</p>
-            <button type="button" className="pri" onClick={() => onPlay(id)}>
-              {savedIds.includes(id) ? "Continue" : "Play"}
-            </button>
-            <div className="row">
-              <button type="button" className="sm" onClick={() => onRules(id)}>
-                Rules
-              </button>
-              <button type="button" className="sm" onClick={() => onOptions(id)}>
-                Options
-              </button>
-            </div>
-          </section>
-        ))}
-      </div>
+      {isOpen && (
+        <FilterDrawer
+          filter={filter}
+          onChange={onChange}
+          onReset={onReset}
+          count={ids.length}
+          onClose={close}
+          onKeyDown={onKeyDown}
+          drawerRef={drawerRef}
+        />
+      )}
+      {ids.length > 0 ? (
+        <div className="modes" ref={rowRef}>
+          {ids.map((id) => (
+            <GameCard
+              key={id}
+              id={id}
+              isSaved={savedIds.includes(id)}
+              isFavourite={favourites.includes(id)}
+              onPlay={onPlay}
+              onRules={onRules}
+              onOptions={onOptions}
+              onFavourite={onFavourite}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="empty" role="status">
+          <b>No games found</b>
+          <p>
+            {filter.onlyFavourites && favourites.length === 0
+              ? "Tap the star of a game to make it a favourite."
+              : "No game matches the search and all filters."}
+          </p>
+          <button type="button" className="pri" onClick={onReset}>
+            Show all games
+          </button>
+        </div>
+      )}
     </main>
   );
 }
