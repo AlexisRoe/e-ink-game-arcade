@@ -513,7 +513,7 @@ button.sm {
 .box .head h2 {
   margin: 0;
 }
-.corner {
+.head .corner {
   display: flex;
   gap: 8px;
 }
