@@ -1,0 +1,172 @@
+.dungeon-side svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+.dungeon button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dotted var(--mid);
+  background: var(--paper);
+  color: var(--ink);
+}
+.dungeon svg {
+  width: 66%;
+  height: 66%;
+}
+/* Rock is grey with a solid edge, so that the corridors stand out as white paper. */
+.dungeon .rock {
+  border: 1px solid var(--mid);
+  background: var(--soft);
+}
+/* A room or a crossbow in the rock. */
+.dungeon .set {
+  border: 3px double var(--ink);
+}
+.dungeon span,
+.dungeon em,
+.dungeon b {
+  position: absolute;
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: calc(var(--cell) * 0.2);
+  font-style: normal;
+}
+/* Health. */
+.dungeon span {
+  right: 2px;
+  bottom: 2px;
+  background: var(--paper);
+}
+/* Level. */
+.dungeon em {
+  left: 2px;
+  top: 2px;
+}
+/* Several heroes on one tile, and a stolen chest. */
+.dungeon b {
+  top: 2px;
+  right: 2px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--paper);
+}
+.dungeon b svg {
+  width: calc(var(--cell) * 0.28);
+  height: calc(var(--cell) * 0.28);
+}
+/* Granite and diamonds fill the whole tile. */
+.dungeon .rock:not(.set) svg {
+  width: 100%;
+  height: 100%;
+  color: var(--mid);
+}
+/* The way of the heroes, or a fallen minion. */
+.dungeon i {
+  font-size: calc(var(--cell) * 0.4);
+  font-style: normal;
+}
+.dungeon .selected {
+  border: 4px solid var(--ink);
+}
+/* Tiles the shown building affects: hatched, so that they are also clear on e-ink. */
+.dungeon .covered {
+  outline: 3px dashed var(--ink);
+  outline-offset: -5px;
+  background: repeating-linear-gradient(-45deg, var(--paper) 0 7px, var(--mid) 7px 9px);
+}
+/* A minion that a room helps, or a room that helps the shown minion. */
+.dungeon .partner {
+  outline: 4px solid var(--ink);
+  outline-offset: -4px;
+}
+.dungeon u {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(var(--cell) * 0.32);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: calc(var(--cell) * 0.32);
+  line-height: 1;
+  text-decoration: none;
+}
+.dungeon-side {
+  width: 264px;
+  gap: 10px;
+  padding: 8px 12px;
+}
+.dungeon-side small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.dungeon-side .heroes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dungeon-side .heroes li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1.15;
+}
+.dungeon-side .palette {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.dungeon-side .palette button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 2px 6px;
+  font-size: 15px;
+  line-height: 1.1;
+  text-align: left;
+}
+.dungeon-side .palette .dig {
+  grid-column: 1 / -1;
+}
+/* The pictures use the paper colour inside, so the chosen tool gets a frame, not an inversion. */
+.dungeon-side .palette [aria-pressed="true"] {
+  outline: 3px solid var(--ink);
+  outline-offset: -1px;
+  background: var(--soft);
+  color: var(--ink);
+}
+/* Always as high as the largest content, so that the tools never move under a tap. */
+.dungeon-side .details {
+  height: 148px;
+  font-size: 15px;
+}
+.dungeon-side .pair {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.dungeon-side .pair button {
+  min-height: 46px;
+  padding: 2px;
+  line-height: 1.1;
+}
+.dungeon-side .gate {
+  min-height: 56px;
+  border-width: 4px;
+  font-size: 18px;
+}
+/* The dungeon is large: it gets nearly all of the space. */
+.board-area:has(.dungeon) {
+  margin: 6px;
+}

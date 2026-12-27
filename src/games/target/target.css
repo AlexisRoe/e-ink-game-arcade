@@ -1,0 +1,67 @@
+.sums {
+  --tile: min(24cqw, 24cqh, 170px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--tile) * 0.16);
+}
+.sums p {
+  margin: 0;
+}
+.sums .goal {
+  font-size: calc(var(--tile) * 0.24);
+}
+.sums .goal b {
+  margin-left: 8px;
+  font-size: calc(var(--tile) * 0.62);
+  line-height: 1;
+}
+.sums .tiles {
+  display: grid;
+  grid-template-columns: repeat(3, var(--tile));
+  gap: 12px;
+  justify-content: center;
+}
+.sums .tiles button {
+  height: var(--tile);
+  padding: 0;
+  border-width: 3px;
+  font-size: calc(var(--tile) * 0.36);
+}
+/* The place of a used number stays empty, so the others do not move. */
+.sums .tiles .used {
+  border-width: 2px;
+}
+.sums .operators {
+  display: flex;
+  gap: 12px;
+}
+.sums .operators button {
+  width: calc(var(--tile) * 0.7);
+  height: calc(var(--tile) * 0.5);
+  padding: 0;
+  font-size: calc(var(--tile) * 0.32);
+  line-height: 1;
+}
+.sums [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.sums .next {
+  font-size: 18px;
+}
+.log {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 18px;
+  font-weight: 700;
+}
+.log + p,
+.side button small {
+  font-weight: 400;
+}
+.side button small {
+  display: block;
+  font-size: 13px;
+}

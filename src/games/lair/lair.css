@@ -1,0 +1,99 @@
+.grid.lair {
+  --cell: min(calc(100cqw / var(--cols)), calc(100cqh / var(--rows)), 180px);
+}
+.lair button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  place-self: center;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+  border: 2px dotted var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: clamp(13px, calc(var(--cell) * 0.1), 17px);
+}
+/* Passages to the right and below. */
+.lair .right::before,
+.lair .below::after {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+}
+.lair .right::before {
+  top: calc(50% - 6px);
+  left: 100%;
+  width: 24px;
+  height: 12px;
+}
+.lair .below::after {
+  top: 100%;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 24px;
+}
+/* Rooms that can be reached have a frame; deadly and locked ones a dashed one. */
+.lair .open {
+  border: 5px solid var(--ink);
+}
+.lair .deadly,
+.lair .shut {
+  border: 4px dashed var(--ink);
+}
+.lair .cleared {
+  border: 2px solid var(--ink);
+  background: var(--soft);
+}
+.lair svg {
+  width: calc(var(--cell) * 0.32);
+  height: calc(var(--cell) * 0.32);
+}
+.lair span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-transform: capitalize;
+}
+.lair small {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: inherit;
+}
+.lair small svg,
+.lair-side li svg {
+  width: 14px;
+  height: 14px;
+}
+.lair b {
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.lair .open b {
+  background: var(--ink);
+  color: var(--paper);
+}
+.lair i {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+}
+.lair i svg {
+  width: 22px;
+  height: 22px;
+}
+.lair-side ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+.lair-side li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

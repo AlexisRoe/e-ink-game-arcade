@@ -1,0 +1,10 @@
+.minesweeper button {
+  font-size: calc(var(--cell) * 0.6);
+}
+/* Closed ground is grey, dug ground is blank. */
+.minesweeper .closed {
+  background: var(--soft);
+}
+.minesweeper .open {
+  border-color: var(--mid);
+}

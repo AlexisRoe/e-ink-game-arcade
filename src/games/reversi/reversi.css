@@ -1,0 +1,10 @@
+.reversi button {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+}
+/* A thick frame shows where the last disc was played. */
+.reversi .last {
+  outline: 4px solid var(--ink);
+  outline-offset: -5px;
+}

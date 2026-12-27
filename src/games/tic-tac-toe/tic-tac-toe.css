@@ -1,0 +1,6 @@
+.grid.tic-tac-toe {
+  --cell: min(calc(100cqw / var(--cols)), calc(100cqh / var(--rows)), 220px);
+}
+.tic-tac-toe button {
+  border-width: 3px;
+}

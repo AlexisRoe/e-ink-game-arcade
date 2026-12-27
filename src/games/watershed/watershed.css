@@ -1,0 +1,83 @@
+/* Ground of the same height looks like one area: only a drop has a strong line, drawn on
+   the higher tile. Higher ground is darker, and the small number says it exactly. */
+.watershed button {
+  --ground: var(--paper);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dotted var(--mid);
+  background: var(--ground);
+  color: var(--ink);
+}
+.watershed .height-1 {
+  --ground: color-mix(in srgb, var(--ink) 13%, var(--paper));
+}
+.watershed .height-2 {
+  --ground: color-mix(in srgb, var(--ink) 28%, var(--paper));
+}
+.watershed .height-3 {
+  --ground: color-mix(in srgb, var(--ink) 46%, var(--paper));
+}
+.watershed .top {
+  border-top: 4px solid var(--ink);
+}
+.watershed .right {
+  border-right: 4px solid var(--ink);
+}
+.watershed .bottom {
+  border-bottom: 4px solid var(--ink);
+}
+.watershed .left {
+  border-left: 4px solid var(--ink);
+}
+.watershed svg {
+  width: 66%;
+  height: 66%;
+}
+.watershed span {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  font-size: calc(var(--cell) * 0.17);
+}
+/* A stone lies here. */
+.watershed b {
+  padding: 4px 8px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: calc(var(--cell) * 0.28);
+}
+/* Water is solid ink with waves. */
+.watershed button.wet {
+  border-color: var(--paper);
+  background: var(--ink);
+  color: var(--paper);
+}
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+/* Set apart from the tools: it ends the planning. */
+.side .rain {
+  min-height: 76px;
+  margin-top: 16px;
+  border-width: 4px;
+  font-size: 20px;
+}

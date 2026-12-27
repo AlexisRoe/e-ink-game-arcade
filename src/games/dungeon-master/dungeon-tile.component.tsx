@@ -1,0 +1,101 @@
+import { memo } from "react";
+import { cellName } from "@/utils/grid.utils";
+import { type Building, type HeroKind, MAP } from "./dungeon.constants";
+import type { Ground } from "./dungeon.types";
+import { isRoom } from "./dungeon.utils";
+import { BUILDING_NAMES, HERO_NAMES } from "./dungeon-names.constants";
+import { Picture, type PictureName } from "./dungeon-pictures.component";
+
+/** Levels as they are written on a building. */
+const NUMERALS = ["", "I", "II", "III"];
+
+/** Props of {@link Tile}. All of them are plain values, so unchanged tiles are not drawn again. */
+export interface TileProps {
+  /** Position in the mountain. */
+  cell: number;
+  /** What it is made of. */
+  ground: Ground;
+  /** Entrance, treasure or throne. */
+  place: "entrance" | "treasure" | "throne" | undefined;
+  /** What is built on it. */
+  building: Building | undefined;
+  /** Its level. */
+  level: number;
+  /** Health of the minion; 0 when it has fallen. */
+  health: number;
+  /** Full health of the minion; 0 when it is not a minion. */
+  fullHealth: number;
+  /** Most important hero on it. */
+  hero: HeroKind | undefined;
+  /** Health of that hero. */
+  heroHealth: number;
+  /** Number of heroes on it. */
+  heroCount: number;
+  /** One of them carries a chest. */
+  hasChest: boolean;
+  /** The heroes walk over it. */
+  isOnWay: boolean;
+  /** Its details are shown. */
+  isSelected: boolean;
+  /** The shown building has an effect on it. */
+  isCovered: boolean;
+  /** It helps the shown building, or is helped by it. */
+  isPartner: boolean;
+  /** Uses the chosen tool, or shows details. */
+  onTap: (cell: number) => void;
+}
+
+/** One tile of the dungeon. */
+export const Tile = memo(function Tile(props: TileProps) {
+  const { cell, ground, place, building, level, health, fullHealth, isOnWay, onTap } = props;
+  const { hero, heroHealth, heroCount, hasChest, isSelected, isCovered, isPartner } = props;
+  const isMinion = fullHealth > 0;
+  const isFallen = isMinion && health === 0;
+  const isRock = ground !== "floor";
+  const material: PictureName | undefined =
+    ground === "vein" || ground === "granite" ? ground : undefined;
+  const picture = hero ?? (isFallen ? undefined : building) ?? place ?? material;
+  const words = [
+    place,
+    building && `${BUILDING_NAMES[building]}, level ${level}`,
+    isMinion && (isFallen ? "fallen" : `health ${health}`),
+    hero && `${HERO_NAMES[hero]}, health ${heroHealth}`,
+    heroCount > 1 && `${heroCount} heroes`,
+    hasChest && "with a chest",
+    isOnWay && "on the way of the heroes",
+    isCovered && "affected",
+    isPartner && "helped or helping",
+  ].filter(Boolean);
+  const classes = [
+    isRock ? "rock" : "floor",
+    building && isRock && "set",
+    isSelected && "selected",
+    isCovered && "covered",
+    isPartner && "partner",
+  ];
+
+  return (
+    <button
+      type="button"
+      className={classes.filter(Boolean).join(" ")}
+      aria-label={[`${cellName(cell, MAP.cols)}: ${ground}`, ...words].join(", ")}
+      onClick={() => onTap(cell)}
+    >
+      {picture && <Picture name={picture} />}
+      {!picture && (isOnWay || isFallen) && <i>{isFallen ? "×" : "•"}</i>}
+      {hero ? (
+        <span>{heroHealth}</span>
+      ) : (
+        building && !isFallen && isMinion && <span>{health}</span>
+      )}
+      {!hero && building && !isRoom(building) && !isFallen && <em>{NUMERALS[level]}</em>}
+      {isPartner && <u>+</u>}
+      {(heroCount > 1 || hasChest) && (
+        <b>
+          {heroCount > 1 && `×${heroCount}`}
+          {hasChest && <Picture name="treasure" />}
+        </b>
+      )}
+    </button>
+  );
+});

@@ -1,0 +1,40 @@
+.bridges svg {
+  grid-area: 1 / 1 / -1 / -1;
+}
+/* The whole cell can be tapped; the island itself is the circle inside. */
+.bridges button {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.bridges span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 82%;
+  height: 82%;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.bridges .complete span {
+  background: var(--ink);
+  color: var(--paper);
+}
+.bridges .too-many span {
+  text-decoration: line-through;
+}
+.bridges .selected {
+  outline: 5px solid var(--ink);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.bridges .target {
+  outline: 3px dashed var(--ink);
+  outline-offset: -1px;
+  border-radius: 8px;
+}

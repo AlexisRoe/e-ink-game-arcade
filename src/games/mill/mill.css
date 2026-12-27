@@ -1,0 +1,30 @@
+.grid.mill {
+  position: relative;
+}
+.mill .lines {
+  position: absolute;
+  inset: 0;
+}
+.mill button,
+.mill button:active {
+  position: relative;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+.mill .disc {
+  position: absolute;
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+}
+/* The chosen man has a ring. */
+.mill .chosen {
+  outline: 4px solid var(--ink);
+  outline-offset: -4px;
+  border-radius: 50%;
+}
+.mill .cross {
+  position: absolute;
+  inset: 0;
+}

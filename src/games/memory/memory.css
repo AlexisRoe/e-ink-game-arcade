@@ -1,0 +1,18 @@
+.grid.memory {
+  --cell: min(calc(100cqw / var(--cols)), calc(100cqh / var(--rows)), 200px);
+}
+.memory button {
+  place-self: center;
+  width: calc(var(--cell) - 12px);
+  height: calc(var(--cell) - 12px);
+  padding: 12%;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+}
+.memory .down {
+  background: repeating-linear-gradient(45deg, var(--ink) 0 2px, var(--paper) 2px 10px);
+}
+/* Found pairs step back without disappearing. */
+.memory .found {
+  border: 2px dashed var(--mid);
+}

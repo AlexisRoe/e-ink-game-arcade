@@ -1,0 +1,41 @@
+.allotments button {
+  --fence: 4px solid var(--ink);
+  position: relative;
+  border: 1px dotted var(--mid);
+  background: var(--paper);
+  color: var(--ink);
+}
+.allotments .right-plot {
+  background: var(--soft);
+}
+.allotments .wrong-plot {
+  --fence: 4px dashed var(--ink);
+}
+.allotments .top {
+  border-top: var(--fence);
+}
+.allotments .right {
+  border-right: var(--fence);
+}
+.allotments .bottom {
+  border-bottom: var(--fence);
+}
+.allotments .left {
+  border-left: var(--fence);
+}
+/* The first corner of a new plot. */
+.allotments .corner {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* What is wrong, in the first cell of a plot; it may run over the next cell. */
+.allotments small {
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  left: 3px;
+  padding: 1px 3px;
+  background: var(--paper);
+  font-size: clamp(11px, calc(var(--cell) * 0.17), 14px);
+  white-space: nowrap;
+}
