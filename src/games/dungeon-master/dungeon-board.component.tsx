@@ -7,6 +7,7 @@ import type { DungeonAction, DungeonState, WorkAction } from "./dungeon.types";
 import { obstacle } from "./dungeon.utils";
 import { DungeonBackdrop } from "./dungeon-backdrop.component";
 import { effectOf } from "./dungeon-effect.utils";
+import { DungeonFrame } from "./dungeon-frame.component";
 import { heroWay } from "./dungeon-map.utils";
 import { FIND_NAMES, OBSTACLE_TEXTS } from "./dungeon-names.constants";
 import { DungeonPanel, type Tool } from "./dungeon-panel.component";
@@ -105,6 +106,7 @@ export function DungeonBoard({
     <>
       <DungeonBackdrop />
       <BoardGrid cols={MAP.cols} rows={MAP.rows} label="Dungeon" className="framed dungeon">
+        <DungeonFrame />
         {grounds.map((ground, cell) => {
           const item = built[cell];
           const here = heroes

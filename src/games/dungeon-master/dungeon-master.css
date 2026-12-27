@@ -252,40 +252,27 @@
 /* The dungeon is large: it gets all of the space that its frame leaves. */
 .board-area:has(.dungeon) {
   position: relative;
-  margin: 18px;
+  margin: 2px;
 }
-/* A frame of stone: a band around the field, and a block at each corner. */
+/* The frame of stones is half a tile wide at most, on every side. */
 .grid.dungeon {
-  --block: 16px;
+  --cell: min(calc(100cqw / (var(--cols) + 1)), calc(100cqh / (var(--rows) + 1)), 132px);
   position: relative;
-  box-shadow:
-    0 0 0 6px var(--paper),
-    0 0 0 9px var(--ink);
 }
-.grid.dungeon::before,
-.grid.dungeon::after {
-  content: "";
+.dungeon .dungeon-frame {
   position: absolute;
-  inset: calc(-1 * var(--block));
-  background-image:
-    linear-gradient(var(--color), var(--color)), linear-gradient(var(--color), var(--color)),
-    linear-gradient(var(--color), var(--color)), linear-gradient(var(--color), var(--color));
-  background-position:
-    0 0,
-    100% 0,
-    0 100%,
-    100% 100%;
-  background-repeat: no-repeat;
-  background-size: var(--size) var(--size);
-  pointer-events: none;
+  inset: calc(var(--cell) * -0.5);
+  width: auto;
+  height: auto;
+  overflow: visible;
 }
-.grid.dungeon::before {
-  --color: var(--ink);
-  --size: var(--block);
+.dungeon-frame .stone {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
 }
-/* The light middle of each block. */
-.grid.dungeon::after {
-  --color: var(--paper);
-  --size: 6px;
-  inset: calc(5px - var(--block));
+.dungeon-frame .shaded {
+  fill: var(--soft);
 }
