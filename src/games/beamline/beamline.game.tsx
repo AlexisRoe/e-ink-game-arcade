@@ -2,21 +2,26 @@ import "./beamline.css";
 import { defineGame } from "@/arcade/game.types";
 import {
   apply,
+  type BeamlineState,
   isAction,
   isPuzzle,
-  type LevelId,
-  lightOf,
+  type Mode,
   outcome,
-  partsLeft,
   start,
 } from "./beamline.utils";
 import { BeamlineBoard } from "./beamline-board.component";
 import { create } from "./beamline-create.utils";
+import {
+  DarkPicture,
+  DetectorPicture,
+  PiecePicture,
+  PortalPicture,
+} from "./beamline-pictures.component";
 
-/** Names of the levels above the board. */
-const LEVEL_NAMES: Readonly<Record<LevelId, string>> = {
-  easy: "Easy",
-  normal: "Normal",
+/** Names of single rounds above the board. */
+const MODE_NAMES: Readonly<Record<Mode, string>> = {
+  journey: "Journey",
+  medium: "Medium",
   hard: "Hard",
   expert: "Expert",
 };
@@ -26,82 +31,128 @@ function Rules() {
   return (
     <>
       <p>
-        <b>Goal:</b> lead the light from its sources to <b>every detector</b>. Plan in the dark,
-        then switch the light on.
+        <b>Goal:</b> lead the light from its sources to <b>every detector</b>, and to no dark
+        sensor. Plan in the dark, then switch the light on.
       </p>
-      <ul>
+      <h3>Your parts</h3>
+      <ul className="beam-key">
         <li>
-          <b>Mirrors</b> turn light by a right angle.
+          <PiecePicture piece="mirror-up" />
+          <span>
+            <b>Mirror:</b> turns light by a right angle.
+          </span>
         </li>
         <li>
-          <b>Splitters</b> do the same with one half of the light and let the other half go straight
-          on.
+          <PiecePicture piece="splitter-up" />
+          <span>
+            <b>Splitter:</b> turns one half of the light and lets the other half go straight on.
+          </span>
         </li>
         <li>
-          <b>Prisms</b> split white light, a double line, into three: solid light goes straight on,
-          dashed light turns left and dotted light turns right, as seen along the light. Light that
-          is already split bends in the same way.
+          <PiecePicture piece="prism" />
+          <span>
+            <b>Prism:</b> splits white light, a double line, into three. Solid light goes straight
+            on, dashed light turns left and dotted light turns right, as seen along the light. Light
+            that is already split bends in the same way.
+          </span>
         </li>
         <li>
-          A detector needs the light that is drawn on it: white, solid, dashed or dotted. It turns
-          black when it gets it.
-        </li>
-        <li>Walls, sources and detectors stop light. Beams can cross each other.</li>
-        <li>Parts with marked corners were there from the start and cannot be changed.</li>
-        <li>
-          Every grid can be solved, but <b>only with all your parts</b>. Some have more than one
-          solution.
+          <PiecePicture piece="filter-dashed" />
+          <span>
+            <b>Filter:</b> lets only the light through that is drawn on it. White light contains all
+            three kinds, so only that kind is left of it.
+          </span>
         </li>
       </ul>
-      <h3>Levels</h3>
+      <h3>On the grid</h3>
+      <ul className="beam-key">
+        <li>
+          <DetectorPicture kind="solid" isReached={false} />
+          <span>
+            <b>Detector:</b> needs the light that is drawn on it, and turns black when it gets it.
+          </span>
+        </li>
+        <li>
+          <DarkPicture isTouched={false} />
+          <span>
+            <b>Dark sensor:</b> no light may touch it.
+          </span>
+        </li>
+        <li>
+          <PortalPicture />
+          <span>
+            <b>Portals:</b> light that enters one leaves the other in the same direction.
+          </span>
+        </li>
+        <li>
+          <PiecePicture piece="mirror-down" isFixed />
+          <span>
+            <b>Marked corners:</b> this part was there from the start and stays.
+          </span>
+        </li>
+      </ul>
       <p>
-        Easy grids have a splitter, normal ones a prism, hard ones both, and expert ones also a
-        second source. Choose the level under Options; it applies from the next game.
+        Walls, sources, detectors and dark sensors stop light. Beams can cross each other. Every
+        grid can be solved, and you need all your parts for it.
+      </p>
+      <h3>The journey</h3>
+      <p>
+        Every stage you win leads to the next one. The first ten bring one new part at a time, then
+        the grids get harder, and there is no last stage. Under Options you can also choose single
+        rounds; your stage is kept.
       </p>
       <h3>Playing here</h3>
       <p>
         Choose a part at the side and tap an empty cell. Tap a mirror or a splitter once to turn it
-        and once more to take it back. A prism is taken back at once. If the light misses a
-        detector, go back to planning: your parts stay where they are. You cannot lose, but try to
-        need the light only once.
+        and once more to take it back; other parts are taken back at once. If the light goes wrong,
+        go back to planning: your parts stay where they are. A hint puts one part where it belongs.
+        Show solution ends the round, and the next grid is of the same stage.
       </p>
     </>
   );
 }
 
+/** Heading for a perfect round and for a shown solution. */
+function headline(state: BeamlineState): string | null {
+  if (state.isSolved) return "This is the solution";
+
+  return outcome(state) && state.tries === 1 && state.hints === 0
+    ? "Solved at the first light"
+    : null;
+}
+
 export default defineGame({
   options: [
     {
-      id: "level",
-      legend: "Difficulty",
+      id: "mode",
+      legend: "Play",
       choices: [
-        { value: "easy", label: "Easy: with a splitter" },
-        { value: "normal", label: "Normal: with a prism" },
-        { value: "hard", label: "Hard: with both" },
-        { value: "expert", label: "Expert: two sources" },
+        { value: "journey", label: "Journey: harder with every stage" },
+        { value: "medium", label: "Single rounds: medium" },
+        { value: "hard", label: "Single rounds: hard" },
+        { value: "expert", label: "Single rounds: expert" },
       ],
-      initial: "easy",
+      initial: "journey",
     },
   ],
-  create: ({ level }, randomInt) => create(level as LevelId, randomInt),
+  create: ({ mode }, randomInt, stage) => create(mode as Mode, stage, randomInt),
   isPuzzle,
   isAction,
   start,
   apply,
   outcome,
-  headline: (state) => (outcome(state) && state.tries === 1 ? "Solved at the first light" : null),
+  headline,
+  hasHelp: true,
+  nextStage: ({ mode, stage }) => (mode === "journey" ? stage + 1 : null),
   canUndo: ({ isLit, changes }) => !isLit && changes > 0,
-  moves: ({ moves }) => moves,
+  moves: ({ moves, hints, tries }) => moves + hints + tries,
   figures: (state) => [
-    { label: "Level", value: LEVEL_NAMES[state.level] },
-    {
-      label: "Detectors",
-      value: state.isLit
-        ? `${lightOf(state).reached.length} of ${state.detectors.length}`
-        : state.detectors.length,
-    },
-    { label: "Parts left", value: Object.values(partsLeft(state)).reduce((a, b) => a + b, 0) },
+    state.mode === "journey"
+      ? { label: "Stage", value: state.stage }
+      : { label: "Level", value: MODE_NAMES[state.mode] },
+    { label: "Detectors", value: state.detectors.length },
     { label: "Tries", value: state.tries },
+    { label: "Hints", value: state.hints },
   ],
   Board: BeamlineBoard,
   Rules,

@@ -7,7 +7,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ## [0.8.0] - 2026-12-27
 
 ### Added
-- **Beamline:** place mirrors, splitters and prisms in the dark, then switch the light on to reach every detector. Four levels with random grids that can always be solved, but only with all parts.
+- **Beamline:** place mirrors, splitters, prisms and filters in the dark, then switch the light on to reach every detector but no dark sensor. A journey without a last stage brings new parts and harder random grids, which can always be solved. With hints, and single rounds in three levels.
 - **Tangram:** lay the seven classic pieces until they fill the figure. 24 figures in three levels, with hints.
 
 ### Changed

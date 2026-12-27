@@ -7,14 +7,17 @@ import {
   type BeamlinePuzzle,
   type BeamlineState,
   isPuzzle,
-  LEVEL_IDS,
+  isRight,
   lightOf,
   meet,
   outcome,
+  type Part,
+  partOf,
   start,
+  throughPortal,
   trace,
 } from "./beamline.utils";
-import { create, LEVELS, solve } from "./beamline-create.utils";
+import { create, setupOf, solve } from "./beamline-create.utils";
 import { lightLines } from "./beamline-lines.utils";
 
 /** Up, right, down and left. */
@@ -22,15 +25,19 @@ const [UP, RIGHT, DOWN, LEFT] = [0, 1, 2, 3];
 
 /** One mirror in the first row sends the light down to the detector. */
 const PUZZLE: BeamlinePuzzle = {
-  level: "easy",
+  mode: "medium",
+  stage: 0,
+  size: "small",
   sources: [{ cell: 0, dir: 1 }],
   walls: [6],
+  darks: [],
+  portals: [],
   fixed: [],
   detectors: [{ cell: 19, kind: "white" }],
   solution: [{ cell: 3, piece: "mirror-down" }],
 };
 
-const tap = (cell: number, part: "mirror" | "splitter" | "prism" = "mirror"): BeamlineAction => ({
+const tap = (cell: number, part: Part = "mirror"): BeamlineAction => ({
   type: "tap",
   cell,
   part,
@@ -167,53 +174,142 @@ describe("stored grids", () => {
     expect(isPuzzle({ ...PUZZLE, solution: [{ cell: 4, piece: "mirror-down" }] })).toBe(false);
     expect(isPuzzle({ ...PUZZLE, walls: [3] })).toBe(false);
     expect(isPuzzle({ ...PUZZLE, detectors: [] })).toBe(false);
+    expect(isPuzzle({ ...PUZZLE, portals: [40] })).toBe(false);
+    expect(isPuzzle({ ...PUZZLE, darks: [11] })).toBe(false);
     expect(isPuzzle({ ...PUZZLE, sources: [{ cell: 0, dir: 4 }] })).toBe(false);
   });
 });
 
-describe("the solver", () => {
-  it("counts solutions and finds shortcuts", () => {
-    expect(solve(PUZZLE, 9)).toEqual({ solutions: 1, hasShortcut: false, isComplete: true });
+describe("dark sensors, portals and filters", () => {
+  const light = (change: Partial<BeamlinePuzzle>, solution = PUZZLE.solution) =>
+    trace({ ...PUZZLE, ...change }, solution);
 
-    const spare = { ...PUZZLE, solution: [...PUZZLE.solution, { cell: 40, piece: "prism" }] };
+  it("a touched dark sensor stops light and spoils the round", () => {
+    expect(light({ darks: [11] })).toMatchObject({ reached: [], touched: [11] });
 
-    expect(solve(spare as BeamlinePuzzle, 9).hasShortcut).toBe(true);
-    expect(solve(PUZZLE, 9, 2).isComplete).toBe(false);
+    const splitter = [{ cell: 3, piece: "splitter-down" as const }];
+
+    expect(isRight(PUZZLE, light({}, splitter))).toBe(true);
+    expect(isRight(PUZZLE, light({ darks: [5] }, splitter))).toBe(false);
+  });
+
+  it("portals pass light on in the same direction, from both sides", () => {
+    // Down at column 4 instead of 3: in at cell 1, out at cell 9 one row below.
+    const { beams } = light({ portals: [1, 9], detectors: [] }, []);
+
+    expect(beams).toContainEqual({ cell: 9, dir: RIGHT, kind: "white" });
+    expect(beams).toContainEqual({ cell: 15, dir: RIGHT, kind: "white" });
+    expect(beams.some(({ cell }) => cell === 2)).toBe(false);
+    expect(throughPortal([1, 9], 9)).toBe(1);
+    expect(throughPortal([], 9)).toBe(9);
+  });
+
+  it("filters take their kind out of white light and stop the others", () => {
+    const beam = { cell: 0, dir: 1 };
+
+    expect(meet("filter-dashed", { ...beam, kind: "white" })).toEqual([
+      { ...beam, kind: "dashed" },
+    ]);
+    expect(meet("filter-dashed", { ...beam, kind: "dashed" })).toHaveLength(1);
+    expect(meet("filter-dashed", { ...beam, kind: "solid" })).toEqual([]);
   });
 });
 
-describe.each(LEVEL_IDS)("random grids: %s", (level) => {
-  // One test per grid: the time to make one varies.
-  it.each(Array.from({ length: 15 }, (_, seed) => seed + 1))(
-    "need the whole stock and have few solutions (%i)",
-    (seed) => {
-      const puzzle = create(level, seededRandom(seed));
-      const { solutions, hasShortcut } = solve(puzzle, LEVELS[level].mostSolutions);
+describe("help", () => {
+  it("a hint repairs a wrong part and cannot be undone", () => {
+    const hinted = stateAfter(tap(10), { type: "hint" });
 
-      expect(isPuzzle(puzzle)).toBe(true);
-      expect(puzzle.solution).toHaveLength(LEVELS[level].stock.length);
-      expect(hasShortcut).toBe(false);
-      expect(solutions).toBeGreaterThan(0);
+    expect(hinted).toMatchObject({ hints: 1, changes: 0 });
+    expect(hinted.placed[10]).toBeNull();
+    expect(hinted.placed[3]).toBe("mirror-down");
+    expect(apply(hinted, { type: "hint" })).toBeNull();
+    expect(beamline.canUndo?.(hinted)).toBe(false);
+  });
 
-      // Taking any single part away leaves a detector dark.
-      for (const part of puzzle.solution) {
-        const fewer = puzzle.solution.filter((one) => one !== part);
+  it("a hint replaces a wrong part on the right cell", () => {
+    expect(stateAfter(tap(3), { type: "hint" }).placed[3]).toBe("mirror-down");
+  });
 
-        expect(trace(puzzle, fewer).reached.length).toBeLessThan(puzzle.detectors.length);
-      }
-    },
-  );
+  it("the solution ends the round without reaching a stage", () => {
+    const solved = stateAfter({ type: "solve" });
 
-  it("can be played to the end", () => {
-    const puzzle = create(level, seededRandom(99));
+    expect(outcome(solved)).toBe("lost");
+    expect(isRight(solved, lightOf(solved))).toBe(true);
+    expect(beamline.headline?.(solved)).toBe("This is the solution");
+    expect(apply(solved, { type: "plan" })).toBeNull();
+  });
+});
+
+describe("the solver", () => {
+  it("finds another way, also with a part left over", () => {
+    expect(solve(PUZZLE)).toEqual({ other: null, isComplete: true });
+
+    const spare = { ...PUZZLE, solution: [...PUZZLE.solution, { cell: 40, piece: "prism" }] };
+
+    expect(solve(spare as BeamlinePuzzle).other).toEqual(PUZZLE.solution);
+    expect(solve(PUZZLE, 1).isComplete).toBe(false);
+  });
+
+  it("does not count another place of a filter on the same stretch", () => {
+    const filtered: BeamlinePuzzle = {
+      ...PUZZLE,
+      detectors: [{ cell: 5, kind: "solid" }],
+      solution: [{ cell: 2, piece: "filter-solid" }],
+    };
+
+    expect(solve(filtered)).toEqual({ other: null, isComplete: true });
+  });
+});
+
+/** Modes and stages to try: every first stage, every later difficulty and all single rounds. */
+const ROUNDS = [
+  ...Array.from({ length: 11 }, (_, index) => ["journey", index + 1] as const),
+  ["journey", 16],
+  ["journey", 500],
+  ["medium", 1],
+  ["hard", 1],
+  ["expert", 1],
+] as const;
+
+describe.each(ROUNDS)("random grids: %s %i", (mode, stage) => {
+  it.each([1, 2, 3, 4])("can be won by tapping, and only with every part (%i)", (seed) => {
+    const puzzle = create(mode, stage, seededRandom(seed));
+
+    expect(isPuzzle(JSON.parse(JSON.stringify(puzzle)))).toBe(true);
+    expect(puzzle.stage).toBe(mode === "journey" ? stage : 0);
+
+    for (const part of puzzle.solution) {
+      const fewer = puzzle.solution.filter((one) => one !== part);
+
+      expect(isRight(puzzle, trace(puzzle, fewer))).toBe(false);
+    }
+
     const taps = puzzle.solution.flatMap(({ cell, piece }) => {
-      const action = tap(cell, piece.split("-")[0] as "mirror");
+      const action = tap(cell, partOf(piece));
 
       return piece.endsWith("down") ? [action, action] : [action];
     });
     const { state } = playAll(beamline, puzzle, [...taps, { type: "light" }]);
 
     expect(beamline.outcome(state)).toBe("won");
-    expect(lightOf(state as BeamlineState).reached).toHaveLength(puzzle.detectors.length);
+    expect(beamline.nextStage?.(state)).toBe(mode === "journey" ? stage + 1 : null);
+  });
+});
+
+describe("the journey", () => {
+  it("brings new parts one after the other, and all of them later", () => {
+    const partsUpTo = (stage: number) =>
+      new Set(
+        Array.from({ length: stage }, (_, index) => index + 1).flatMap(
+          (one) => setupOf("journey", one, seededRandom(1)).stock,
+        ),
+      );
+
+    expect([...partsUpTo(4)]).toEqual(["mirror", "splitter"]);
+    expect([...partsUpTo(6)]).toEqual(["mirror", "splitter", "prism"]);
+    expect([...partsUpTo(10)]).toEqual(["mirror", "splitter", "prism", "filter"]);
+    expect(setupOf("journey", 6, seededRandom(1)).hasPortals).toBe(false);
+    expect(setupOf("journey", 7, seededRandom(1)).hasPortals).toBe(true);
+    expect(setupOf("journey", 26, seededRandom(1)).sources).toBe(2);
   });
 });

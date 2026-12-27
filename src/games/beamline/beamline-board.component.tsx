@@ -11,6 +11,7 @@ import {
   lightOf,
   PARTS,
   type Part,
+  PIECES,
   type Piece,
   partOf,
   partsLeft,
@@ -19,18 +20,23 @@ import {
 import { lightLines } from "./beamline-lines.utils";
 import {
   CELL,
+  DarkPicture,
   DetectorPicture,
   LightPath,
-  Picture,
   PiecePicture,
+  PortalPicture,
   SourcePicture,
 } from "./beamline-pictures.component";
+import { NEWS } from "./beamline-stages.constants";
 
 /** Names of the parts on the buttons. */
 const PART_NAMES: Readonly<Record<Part, string>> = {
   mirror: "Mirror",
   splitter: "Splitter",
   prism: "Prism",
+  "filter-solid": "Filter",
+  "filter-dashed": "Filter",
+  "filter-dotted": "Filter",
 };
 
 /** Names of the directions of a source. */
@@ -43,6 +49,9 @@ const PIECE_NAMES: Readonly<Record<Piece, string>> = {
   "splitter-up": "splitter, leaning right",
   "splitter-down": "splitter, leaning left",
   prism: "prism",
+  "filter-solid": "filter for solid light",
+  "filter-dashed": "filter for dashed light",
+  "filter-dotted": "filter for dotted light",
 };
 
 /** Props of {@link Cell}. */
@@ -57,6 +66,12 @@ interface CellProps {
   isFixed: boolean;
   /** Stops light. */
   isWall: boolean;
+  /** No light may touch it. */
+  isDark: boolean;
+  /** Light touches it although it must not. */
+  isTouched: boolean;
+  /** Light leaves the other portal. */
+  isPortal: boolean;
   /** Direction of the source on it, or null. */
   source: number | null;
   /** Light the detector on it needs, or null. */
@@ -68,8 +83,14 @@ interface CellProps {
 }
 
 /** What is on a cell, in words. */
-function contentName({ piece, isFixed, isWall, source, wanted, isReached }: CellProps): string {
+function contentName(props: CellProps): string {
+  const { piece, isFixed, isWall, isDark, isTouched, isPortal, source, wanted, isReached } = props;
+
   if (isWall) return "wall";
+
+  if (isDark) return `dark sensor${isTouched ? ", touched by light" : ""}`;
+
+  if (isPortal) return "portal";
 
   if (source !== null) return `source, shines ${DIRECTION_NAMES[source]}`;
 
@@ -81,6 +102,7 @@ function contentName({ piece, isFixed, isWall, source, wanted, isReached }: Cell
 /** One cell; it is only drawn again when something on it changes. */
 const Cell = memo(function Cell(props: CellProps) {
   const { cell, cols, piece, isFixed, isWall, source, wanted, isReached, onTap } = props;
+  const { isDark, isTouched, isPortal } = props;
 
   return (
     <button
@@ -89,6 +111,8 @@ const Cell = memo(function Cell(props: CellProps) {
       aria-label={`${cellName(cell, cols)}: ${contentName(props)}`}
       onClick={() => onTap(cell)}
     >
+      {isDark && <DarkPicture isTouched={isTouched} />}
+      {isPortal && <PortalPicture />}
       {source !== null && <SourcePicture dir={source} />}
       {wanted && <DetectorPicture kind={wanted} isReached={isReached} />}
       {piece && <PiecePicture piece={piece} isFixed={isFixed} />}
@@ -96,38 +120,30 @@ const Cell = memo(function Cell(props: CellProps) {
   );
 });
 
-/** What the parts do to light. */
-const Legend = memo(function Legend({ parts }: { parts: string }) {
+/** A part of the stock on its button. */
+const StockLabel = memo(function StockLabel({ part, left }: { part: Part; left: number }) {
   return (
-    <ul className="legend">
-      {parts.includes("mirror") && (
-        <li>
-          <PiecePicture piece="mirror-up" />
-          Turns light
-        </li>
-      )}
-      {parts.includes("splitter") && (
-        <li>
-          <PiecePicture piece="splitter-up" />
-          Turns half of it, lets half through
-        </li>
-      )}
-      {parts.includes("prism") && (
-        <li>
-          <Picture>
-            <path d="M20,40V24" strokeWidth="6" />
-            <path d="M20,40V24" stroke="var(--paper)" strokeWidth="2" />
-            <LightPath kind="solid" d="M20,20V0" />
-            <LightPath kind="dashed" d="M20,20H0" />
-            <LightPath kind="dotted" d="M20,20H40" />
-            <path d="M20,12L29,27H11z" fill="var(--paper)" strokeWidth="2.5" />
-          </Picture>
-          Splits light in three
-        </li>
-      )}
-    </ul>
+    <span className="stock">
+      <PiecePicture piece={PIECES.find((piece) => partOf(piece) === part) ?? "prism"} />
+      {PART_NAMES[part]}: {left}
+    </span>
   );
 });
+
+/** Ends the round, so it needs a second tap. Any move in between resets it. */
+function SolveButton({ onSolve }: { onSolve: () => void }) {
+  const [isAsking, setIsAsking] = useState(false);
+
+  return (
+    <button
+      type="button"
+      className="help"
+      onClick={() => (isAsking ? onSolve() : setIsAsking(true))}
+    >
+      {isAsking ? "End the round?" : "Show solution"}
+    </button>
+  );
+}
 
 /** The grid, the stock of parts and the switch for the light. */
 export function BeamlineBoard({
@@ -136,18 +152,21 @@ export function BeamlineBoard({
   onAction,
 }: BoardProps<BeamlineAction, BeamlineState>) {
   const [wanted, setTool] = useState<Part>("mirror");
-  const { level, sources, walls, fixed, detectors, solution, placed, isLit } = state;
-  const size = SIZES[level];
+  const { sources, walls, darks, portals, fixed, detectors, solution, placed, isLit } = state;
+  const size = SIZES[state.size];
   const light = useMemo(() => (isLit ? lightOf(state) : null), [state, isLit]);
   const lines = useMemo(() => {
-    const stops = new Set([...walls, ...[...sources, ...detectors].map(({ cell }) => cell)]);
+    const stops = new Set([
+      ...walls,
+      ...darks,
+      ...[...sources, ...detectors].map(({ cell }) => cell),
+    ]);
 
     return light ? lightLines(size, light.beams, stops, CELL) : [];
-  }, [light, size, walls, sources, detectors]);
+  }, [light, size, walls, darks, sources, detectors]);
   const left = partsLeft(state);
   const stock = new Set(solution.map(({ piece }) => partOf(piece)));
   const tool = stock.has(wanted) ? wanted : (PARTS.find((part) => stock.has(part)) ?? wanted);
-  const parts = [...stock, ...fixed.map(({ piece }) => partOf(piece))].toSorted().join(" ");
   const onTap = useStableCallback((cell: number) => onAction({ type: "tap", cell, part: tool }));
 
   return (
@@ -165,6 +184,9 @@ export function BeamlineBoard({
               piece={own ?? given?.piece ?? null}
               isFixed={given !== undefined}
               isWall={walls.includes(cell)}
+              isDark={darks.includes(cell)}
+              isTouched={light?.touched.includes(cell) ?? false}
+              isPortal={portals.includes(cell)}
               source={sources.find((one) => one.cell === cell)?.dir ?? null}
               wanted={detectors.find((one) => one.cell === cell)?.kind ?? null}
               isReached={light?.reached.includes(cell) ?? false}
@@ -185,13 +207,13 @@ export function BeamlineBoard({
           </svg>
         )}
       </BoardGrid>
-      <aside className="side">
-        <Legend parts={parts} />
+      <aside className="side beamline-side">
         {light ? (
           <>
             <p role="status">
               <b>
                 {light.reached.length} of {detectors.length} detectors lit
+                {light.touched.length > 0 && `, ${light.touched.length} dark touched`}
               </b>
             </p>
             {!over && (
@@ -202,11 +224,12 @@ export function BeamlineBoard({
           </>
         ) : (
           <>
+            {NEWS[state.stage] && <p>{NEWS[state.stage]}</p>}
             <ToolSwitch
               label="A tap places"
               tools={PARTS.filter((part) => stock.has(part)).map((value) => ({
                 value,
-                label: `${PART_NAMES[value]}: ${left[value]}`,
+                label: <StockLabel part={value} left={left[value]} />,
               }))}
               value={tool}
               onChange={setTool}
@@ -214,7 +237,16 @@ export function BeamlineBoard({
             <button type="button" className="switch" onClick={() => onAction({ type: "light" })}>
               Light on
             </button>
+            <button type="button" className="help" onClick={() => onAction({ type: "hint" })}>
+              Hint
+            </button>
           </>
+        )}
+        {!over && (
+          <SolveButton
+            key={state.moves + state.tries}
+            onSolve={() => onAction({ type: "solve" })}
+          />
         )}
       </aside>
     </>

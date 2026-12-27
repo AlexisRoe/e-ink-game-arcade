@@ -34,93 +34,103 @@
     "storage": {
       "arcade_game_beamline_v1": {
         "options": {
-          "level": "easy"
+          "mode": "journey"
         },
         "puzzle": {
-          "level": "expert",
+          "mode": "journey",
+          "stage": 18,
+          "size": "large",
           "sources": [
             {
-              "cell": 20,
-              "dir": 1
-            },
-            {
-              "cell": 68,
-              "dir": 0
+              "cell": 49,
+              "dir": 3
             }
           ],
-          "walls": [27, 63, 65, 13, 66, 49, 48, 40, 1, 0, 59, 15],
+          "walls": [44, 53, 15, 59, 42, 27],
+          "darks": [46, 2, 57, 43, 39, 14],
+          "portals": [],
           "fixed": [
             {
-              "cell": 5,
-              "piece": "mirror-up"
-            },
-            {
-              "cell": 55,
-              "piece": "splitter-up"
+              "cell": 8,
+              "piece": "mirror-down"
             }
           ],
           "detectors": [
             {
-              "cell": 67,
-              "kind": "dashed"
-            },
-            {
-              "cell": 37,
-              "kind": "dotted"
-            },
-            {
-              "cell": 64,
+              "cell": 58,
               "kind": "solid"
             },
             {
-              "cell": 51,
-              "kind": "white"
+              "cell": 25,
+              "kind": "dotted"
+            },
+            {
+              "cell": 65,
+              "kind": "dashed"
+            },
+            {
+              "cell": 30,
+              "kind": "solid"
             }
           ],
           "solution": [
             {
-              "cell": 24,
+              "cell": 47,
               "piece": "mirror-down"
             },
             {
-              "cell": 54,
-              "piece": "mirror-up"
-            },
-            {
-              "cell": 58,
+              "cell": 37,
               "piece": "mirror-down"
             },
             {
-              "cell": 57,
+              "cell": 35,
               "piece": "prism"
+            },
+            {
+              "cell": 33,
+              "piece": "splitter-down"
+            },
+            {
+              "cell": 3,
+              "piece": "mirror-up"
             }
           ]
         },
         "actions": [
           {
             "type": "tap",
-            "cell": 24,
+            "cell": 47,
             "part": "mirror"
           },
           {
             "type": "tap",
-            "cell": 24,
+            "cell": 47,
             "part": "mirror"
           },
           {
             "type": "tap",
-            "cell": 54,
+            "cell": 37,
             "part": "mirror"
           },
           {
             "type": "tap",
-            "cell": 58,
+            "cell": 37,
             "part": "mirror"
           },
           {
             "type": "tap",
-            "cell": 58,
-            "part": "mirror"
+            "cell": 35,
+            "part": "prism"
+          },
+          {
+            "type": "tap",
+            "cell": 33,
+            "part": "splitter"
+          },
+          {
+            "type": "tap",
+            "cell": 33,
+            "part": "splitter"
           },
           {
             "type": "light"

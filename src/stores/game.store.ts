@@ -9,7 +9,7 @@ import { ACTIVE_STORAGE_KEY, gameStorageKey } from "@/storage/storage.constants"
 import { cryptoRandomInt } from "@/utils/random.utils";
 import { type Result, useHistoryStore } from "./history.store";
 import { hasSavedGame, type Round, replay, restoreRound, type SavedGame } from "./saved-game.utils";
-import { useSettingsStore } from "./settings.store";
+import { FIRST_STAGE, useSettingsStore } from "./settings.store";
 
 /** A round whose game code is loaded. */
 export interface OpenRound extends Round {
@@ -116,9 +116,10 @@ export const useGameStore = create<GameState>()((set, get) => {
 
   /** Starts a round with `puzzle`, or with a new one made from the current settings. */
   const start = (id: GameId, game: AnyGame, again: SavedGame | null) => {
-    const options =
-      again?.options ?? cleanOptions(game, useSettingsStore.getState().options[id] ?? {});
-    const puzzle = again?.puzzle ?? game.create(options, cryptoRandomInt);
+    const settings = useSettingsStore.getState();
+    const options = again?.options ?? cleanOptions(game, settings.options[id] ?? {});
+    const puzzle =
+      again?.puzzle ?? game.create(options, cryptoRandomInt, settings.stages[id] ?? FIRST_STAGE);
     const kept = again ? (game.retryActions?.(again.actions, puzzle) ?? []) : [];
     const { state, actions } = respond(game, replay(game, puzzle, kept), kept);
     countedUntil = Date.now();
@@ -134,6 +135,10 @@ export const useGameStore = create<GameState>()((set, get) => {
   const end = (round: OpenRound, status: Result) => {
     const { id, game, state, saved } = round;
     const isRecorded = game.isRecorded?.(saved.options) ?? true;
+    const stage = status === "won" ? (game.nextStage?.(state) ?? null) : null;
+
+    if (stage !== null) useSettingsStore.getState().reachStage(id, stage);
+
     const entry = isRecorded
       ? useHistoryStore.getState().add({
           name: useSettingsStore.getState().lastName,

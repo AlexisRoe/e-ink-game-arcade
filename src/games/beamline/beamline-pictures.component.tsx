@@ -26,12 +26,25 @@ export function LightPath({ kind, d }: LightPathProps) {
   return <path d={d} className={`light ${kind}`} stroke="var(--light, var(--ink))" />;
 }
 
+/** A diamond with the only line that it lets through. */
+function FilterShape({ kind }: { kind: Kind }) {
+  return (
+    <>
+      <path d="M20,3L37,20L20,37L3,20z" fill="var(--paper)" strokeWidth="3" />
+      <LightPath kind={kind} d="M10,20H30" />
+    </>
+  );
+}
+
 /** Pictures of the parts. */
 const PIECE_PICTURES: Readonly<Record<Piece, ReactNode>> = {
   "mirror-up": <path d="M6,34L34,6" strokeWidth="6" />,
   "mirror-down": <path d="M6,6L34,34" strokeWidth="6" />,
   "splitter-up": <path d="M4,32L32,4M8,36L36,8" strokeWidth="2.5" />,
   "splitter-down": <path d="M8,4L36,32M4,8L32,36" strokeWidth="2.5" />,
+  "filter-solid": <FilterShape kind="solid" />,
+  "filter-dashed": <FilterShape kind="dashed" />,
+  "filter-dotted": <FilterShape kind="dotted" />,
   prism: <path d="M20,6L35,33H5z" fill="var(--paper)" strokeWidth="3.5" strokeLinejoin="round" />,
 };
 
@@ -94,6 +107,35 @@ export function DetectorPicture({ kind, isReached }: { kind: Kind; isReached: bo
         strokeWidth="2.5"
       />
       <LightPath kind={kind} d="M10,20H30" />
+    </Picture>
+  );
+}
+
+/** A dark sensor: a crossed square, inverted when light touches it. */
+export function DarkPicture({ isTouched }: { isTouched: boolean }) {
+  return (
+    <Picture>
+      <path
+        d="M6,6H34V34H6z"
+        fill={isTouched ? "var(--ink)" : "var(--paper)"}
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12,12L28,28M28,12L12,28"
+        stroke={isTouched ? "var(--paper)" : "var(--ink)"}
+        strokeWidth="3"
+      />
+    </Picture>
+  );
+}
+
+/** One end of a pair of portals. */
+export function PortalPicture() {
+  return (
+    <Picture>
+      <circle cx="20" cy="20" r="16" strokeWidth="2.5" />
+      <circle cx="20" cy="20" r="10" strokeWidth="2.5" strokeDasharray="5 3" />
     </Picture>
   );
 }

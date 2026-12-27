@@ -2,19 +2,24 @@ import type { Outcome } from "@/arcade/game.types";
 import { isInt, isObject, isOneOf } from "@/storage/guards.utils";
 import { cellCount, type GridSize, ORTHOGONAL, stepFrom, withItem } from "@/utils/grid.utils";
 
-/** Names of the levels, from easy to hard. */
-export const LEVEL_IDS = ["easy", "normal", "hard", "expert"] as const;
+/** Ways to play: a journey of stages, or single rounds of one difficulty. */
+export const MODES = ["journey", "medium", "hard", "expert"] as const;
 
-/** Name of a level. */
-export type LevelId = (typeof LEVEL_IDS)[number];
+/** A way to play. */
+export type Mode = (typeof MODES)[number];
 
-/** Size of the grid per level. */
-export const SIZES: Readonly<Record<LevelId, GridSize>> = {
-  easy: { cols: 8, rows: 6 },
-  normal: { cols: 9, rows: 7 },
-  hard: { cols: 10, rows: 7 },
-  expert: { cols: 10, rows: 7 },
-};
+/** Sizes of the grid. */
+export const SIZES = {
+  small: { cols: 8, rows: 6 },
+  medium: { cols: 9, rows: 7 },
+  large: { cols: 10, rows: 7 },
+} as const satisfies Record<string, GridSize>;
+
+/** Name of a size. */
+export type SizeId = keyof typeof SIZES;
+
+/** Names of all sizes. */
+const SIZE_IDS = Object.keys(SIZES) as SizeId[];
 
 /** Kinds of light: white comes from a source, the others from a prism. */
 export const KINDS = ["white", "solid", "dashed", "dotted"] as const;
@@ -23,7 +28,14 @@ export const KINDS = ["white", "solid", "dashed", "dotted"] as const;
 export type Kind = (typeof KINDS)[number];
 
 /** Parts of the stock in display order. */
-export const PARTS = ["mirror", "splitter", "prism"] as const;
+export const PARTS = [
+  "mirror",
+  "splitter",
+  "prism",
+  "filter-solid",
+  "filter-dashed",
+  "filter-dotted",
+] as const;
 
 /** A part of the stock. */
 export type Part = (typeof PARTS)[number];
@@ -35,10 +47,20 @@ export const PIECES = [
   "splitter-up",
   "splitter-down",
   "prism",
+  "filter-solid",
+  "filter-dashed",
+  "filter-dotted",
 ] as const;
 
 /** A part as it stands on the grid. */
 export type Piece = (typeof PIECES)[number];
+
+/** The light that each filter lets through. */
+export const FILTER_KINDS: Readonly<Partial<Record<Piece, Kind>>> = {
+  "filter-solid": "solid",
+  "filter-dashed": "dashed",
+  "filter-dotted": "dotted",
+};
 
 /** A piece and where it stands. */
 export interface Placed {
@@ -66,12 +88,20 @@ export interface Detector {
 
 /** What is fixed at the start of a round. */
 export interface BeamlinePuzzle {
-  /** The level, which sets the size. */
-  readonly level: LevelId;
+  /** How it is played. */
+  readonly mode: Mode;
+  /** Stage of the journey, or 0 for a single round. */
+  readonly stage: number;
+  /** Size of the grid. */
+  readonly size: SizeId;
   /** All sources. */
   readonly sources: readonly Source[];
   /** Cells that stop light. */
   readonly walls: readonly number[];
+  /** Cells that no light may touch. */
+  readonly darks: readonly number[];
+  /** Two cells: light that enters one leaves the other. Empty without portals. */
+  readonly portals: readonly number[];
   /** Parts that stand on the grid from the start. */
   readonly fixed: readonly Placed[];
   /** All detectors. */
@@ -80,11 +110,13 @@ export interface BeamlinePuzzle {
   readonly solution: readonly Placed[];
 }
 
-/** Uses a cell, switches the light on, or goes back to planning. */
+/** Uses a cell, switches the light on, goes back to planning, or asks for help. */
 export type BeamlineAction =
   | { readonly type: "tap"; readonly cell: number; readonly part: Part }
   | { readonly type: "light" }
-  | { readonly type: "plan" };
+  | { readonly type: "plan" }
+  | { readonly type: "hint" }
+  | { readonly type: "solve" };
 
 /** Position of a round. */
 export interface BeamlineState extends BeamlinePuzzle {
@@ -94,7 +126,11 @@ export interface BeamlineState extends BeamlinePuzzle {
   readonly isLit: boolean;
   /** How often the light was switched on. */
   readonly tries: number;
-  /** Changes since the light was last on. */
+  /** Hints taken. */
+  readonly hints: number;
+  /** The player asked for the solution, which ends the round. */
+  readonly isSolved: boolean;
+  /** Changes since the last light or hint, which undo must not take back. */
   readonly changes: number;
   /** Parts placed, turned or removed. */
   readonly moves: number;
@@ -117,7 +153,7 @@ const SLASH = [1, 0, 3, 2] as const;
 const BACKSLASH = [3, 2, 1, 0] as const;
 
 /** Quarter turns to the right that a prism gives to each kind of split light. */
-const PRISM_TURNS = { solid: 0, dashed: 3, dotted: 1 } as const;
+const PRISM_TURNS: Readonly<Record<Kind, number>> = { white: 0, solid: 0, dashed: 3, dotted: 1 };
 
 /** Number of directions. */
 const DIRECTIONS = ORTHOGONAL.length;
@@ -126,11 +162,21 @@ const DIRECTIONS = ORTHOGONAL.length;
 export const ORTHOGONAL_ANGLE = 90;
 
 /** Which part a piece is. */
-export const partOf = (piece: Piece): Part =>
-  piece === "prism" ? piece : piece.startsWith("mirror") ? "mirror" : "splitter";
+export function partOf(piece: Piece): Part {
+  if (piece === "mirror-up" || piece === "mirror-down") return "mirror";
+
+  if (piece === "splitter-up" || piece === "splitter-down") return "splitter";
+
+  return piece;
+}
 
 /** The light that leaves `cell` after light met the piece on it. */
 export function meet(piece: Piece, { cell, dir, kind }: Beam): Beam[] {
+  const filtered = FILTER_KINDS[piece];
+
+  // White light contains the other three.
+  if (filtered) return kind === "white" || kind === filtered ? [{ cell, dir, kind: filtered }] : [];
+
   if (piece === "prism") {
     const kinds = kind === "white" ? (["solid", "dashed", "dotted"] as const) : [kind];
 
@@ -153,18 +199,26 @@ export interface Light {
   readonly beams: readonly Beam[];
   /** Cells of the detectors that get their light. */
   readonly reached: readonly number[];
+  /** Dark sensors that are touched. */
+  readonly touched: readonly number[];
+}
+
+/** The other end of a portal, or the same cell when it is none. */
+export function throughPortal(portals: readonly number[], cell: number): number {
+  const index = portals.indexOf(cell);
+
+  return index < 0 ? cell : (portals[1 - index] ?? cell);
 }
 
 /** Follows the light of all sources through the given pieces until it is stopped. */
-export function trace(
-  { level, sources, walls, fixed, detectors }: Omit<BeamlinePuzzle, "solution">,
-  placed: readonly Placed[],
-): Light {
+export function trace(grid: Omit<BeamlinePuzzle, "solution">, placed: readonly Placed[]): Light {
+  const { sources, walls, darks, portals, fixed, detectors } = grid;
   const pieces = new Map([...fixed, ...placed].map(({ cell, piece }) => [cell, piece]));
   const wanted = new Map(detectors.map(({ cell, kind }) => [cell, kind]));
   const blocked = new Set([...walls, ...sources.map(({ cell }) => cell)]);
   const beams = new Map<number, Beam>();
   const reached = new Set<number>();
+  const touched = new Set<number>();
   const pending: Beam[] = sources.map(({ cell, dir }) => ({ cell, dir, kind: "white" }));
 
   for (let beam = pending.pop(); beam; beam = pending.pop()) {
@@ -174,9 +228,15 @@ export function trace(
 
     beams.set(key, beam);
 
-    const cell = stepFrom(SIZES[level], beam.cell, ORTHOGONAL[beam.dir] ?? [0, 0]);
+    const cell = stepFrom(SIZES[grid.size], beam.cell, ORTHOGONAL[beam.dir] ?? [0, 0]);
 
     if (cell === null || blocked.has(cell)) continue;
+
+    if (darks.includes(cell)) {
+      touched.add(cell);
+
+      continue;
+    }
 
     const kind = wanted.get(cell);
 
@@ -186,13 +246,19 @@ export function trace(
       continue;
     }
 
-    const next = { ...beam, cell };
+    const next = { ...beam, cell: throughPortal(portals, cell) };
     const piece = pieces.get(cell);
     pending.push(...(piece ? meet(piece, next) : [next]));
   }
 
-  return { beams: [...beams.values()], reached: [...reached] };
+  return { beams: [...beams.values()], reached: [...reached], touched: [...touched] };
 }
+
+/** True when every detector has its light and no dark sensor is touched. */
+export const isRight = (
+  { detectors }: Pick<BeamlinePuzzle, "detectors">,
+  { reached, touched }: Light,
+): boolean => reached.length === detectors.length && touched.length === 0;
 
 /** The pieces of the player with their cells. */
 const placedOf = ({ placed }: BeamlineState): Placed[] =>
@@ -201,9 +267,19 @@ const placedOf = ({ placed }: BeamlineState): Placed[] =>
 /** The light of a round, no matter whether it is switched on. */
 export const lightOf = (state: BeamlineState): Light => trace(state, placedOf(state));
 
+/** A count of zero for every part. */
+export const noParts = (): Record<Part, number> => ({
+  mirror: 0,
+  splitter: 0,
+  prism: 0,
+  "filter-solid": 0,
+  "filter-dashed": 0,
+  "filter-dotted": 0,
+});
+
 /** Parts of the stock that are not on the grid. */
 export function partsLeft(state: BeamlineState): Readonly<Record<Part, number>> {
-  const left = { mirror: 0, splitter: 0, prism: 0 };
+  const left = noParts();
 
   for (const { piece } of state.solution) left[partOf(piece)] += 1;
 
@@ -215,25 +291,34 @@ export function partsLeft(state: BeamlineState): Readonly<Record<Part, number>> 
 /** The empty grid in the dark. */
 export const start = (puzzle: BeamlinePuzzle): BeamlineState => ({
   ...puzzle,
-  placed: new Array<Piece | null>(cellCount(SIZES[puzzle.level])).fill(null),
+  placed: new Array<Piece | null>(cellCount(SIZES[puzzle.size])).fill(null),
   isLit: false,
   tries: 0,
+  hints: 0,
+  isSolved: false,
   changes: 0,
   moves: 0,
 });
 
-/** Won when the light is on and reaches every detector. Nobody can lose. */
-export const outcome = (state: BeamlineState): Outcome | null =>
-  state.isLit && lightOf(state).reached.length === state.detectors.length ? "won" : null;
+/** Won when the light is on and everything is right. Only asking for the solution loses. */
+export function outcome(state: BeamlineState): Outcome | null {
+  if (state.isSolved) return "lost";
+
+  return state.isLit && isRight(state, lightOf(state)) ? "won" : null;
+}
 
 /** Cells the player cannot use. */
 export const takenCells = ({
   sources,
   walls,
+  darks,
+  portals,
   fixed,
   detectors,
 }: Omit<BeamlinePuzzle, "solution">): number[] => [
   ...walls,
+  ...darks,
+  ...portals,
   ...[...sources, ...fixed, ...detectors].map(({ cell }) => cell),
 ];
 
@@ -249,18 +334,56 @@ function tapped(state: BeamlineState, cell: number, part: Part): Piece | null | 
 
   if (partsLeft(state)[part] === 0) return undefined;
 
-  return part === "prism" ? part : `${part}-up`;
+  return part === "mirror" || part === "splitter" ? `${part}-up` : part;
+}
+
+/** Puts one part where the solution has it, and takes away what is wrong there or missing. */
+function giveHint(state: BeamlineState): BeamlineState | null {
+  const missing = state.solution.find(({ cell, piece }) => state.placed[cell] !== piece);
+
+  if (!missing) return null;
+
+  const part = partOf(missing.piece);
+  const placed = [...state.placed];
+  placed[missing.cell] = null;
+
+  if (partsLeft({ ...state, placed })[part] === 0) {
+    const wrong = placed.findIndex(
+      (piece, cell) =>
+        piece !== null &&
+        partOf(piece) === part &&
+        !state.solution.some((one) => one.cell === cell && one.piece === piece),
+    );
+    placed[wrong] = null;
+  }
+
+  placed[missing.cell] = missing.piece;
+
+  return { ...state, placed, hints: state.hints + 1, changes: 0 };
+}
+
+/** The grid with the stored solution and the light on. */
+function showSolution(state: BeamlineState): BeamlineState {
+  const placed = state.placed.map(
+    (_, cell) => state.solution.find((one) => one.cell === cell)?.piece ?? null,
+  );
+
+  return { ...state, placed, isLit: true, isSolved: true };
 }
 
 /** Changes the plan while it is dark, or switches the light. */
 export function apply(state: BeamlineState, action: BeamlineAction): BeamlineState | null {
-  if (action.type === "plan") {
-    return state.isLit && !outcome(state) ? { ...state, isLit: false, changes: 0 } : null;
-  }
+  if (outcome(state)) return null;
+
+  if (action.type === "plan") return state.isLit ? { ...state, isLit: false, changes: 0 } : null;
+
+  if (action.type === "solve") return showSolution(state);
 
   if (state.isLit) return null;
 
   if (action.type === "light") return { ...state, isLit: true, tries: state.tries + 1 };
+
+  if (action.type === "hint") return giveHint(state);
 
   if (action.cell >= state.placed.length || takenCells(state).includes(action.cell)) return null;
 
@@ -284,7 +407,7 @@ export function isAction(value: unknown): value is BeamlineAction {
     return isInt(value.cell, 0, Number.MAX_SAFE_INTEGER) && isOneOf(value.part, PARTS);
   }
 
-  return value.type === "light" || value.type === "plan";
+  return isOneOf(value.type, ["light", "plan", "hint", "solve"]);
 }
 
 /** True for a list whose items pass the check. */
@@ -293,9 +416,9 @@ const isListOf = <T>(value: unknown, isItem: (item: unknown) => item is T): valu
 
 /** True for a stored grid that its solution wins. */
 export function isPuzzle(value: unknown): value is BeamlinePuzzle {
-  if (!isObject(value) || !isOneOf(value.level, LEVEL_IDS)) return false;
+  if (!isObject(value) || !isOneOf(value.size, SIZE_IDS)) return false;
 
-  const last = cellCount(SIZES[value.level]) - 1;
+  const last = cellCount(SIZES[value.size]) - 1;
   const isCell = (cell: unknown): cell is number => isInt(cell, 0, last);
   const isPlaced = (item: unknown): item is Placed =>
     isObject(item) && isCell(item.cell) && isOneOf(item.piece, PIECES);
@@ -303,9 +426,14 @@ export function isPuzzle(value: unknown): value is BeamlinePuzzle {
     isObject(item) && isCell(item.cell) && isInt(item.dir, 0, DIRECTIONS - 1);
   const isDetector = (item: unknown): item is Detector =>
     isObject(item) && isCell(item.cell) && isOneOf(item.kind, KINDS);
-  const { level, sources, walls, fixed, detectors, solution } = value;
+  const { mode, stage, size, sources, walls, darks, portals, fixed, detectors, solution } = value;
 
   if (
+    !isOneOf(mode, MODES) ||
+    !isInt(stage, 0, Number.MAX_SAFE_INTEGER) ||
+    !isListOf(darks, isCell) ||
+    !isListOf(portals, isCell) ||
+    !(portals.length === 0 || portals.length === 2) ||
     !isListOf(sources, isSource) ||
     !isListOf(walls, isCell) ||
     !isListOf(fixed, isPlaced) ||
@@ -316,12 +444,12 @@ export function isPuzzle(value: unknown): value is BeamlinePuzzle {
     return false;
   }
 
-  const puzzle = { level, sources, walls, fixed, detectors };
+  const puzzle = { mode, stage, size, sources, walls, darks, portals, fixed, detectors };
   const cells = [...takenCells(puzzle), ...solution.map(({ cell }) => cell)];
 
   return (
     new Set(cells).size === cells.length &&
-    trace(puzzle, []).reached.length < detectors.length &&
-    trace(puzzle, solution).reached.length === detectors.length
+    !isRight(puzzle, trace(puzzle, [])) &&
+    isRight(puzzle, trace(puzzle, solution))
   );
 }

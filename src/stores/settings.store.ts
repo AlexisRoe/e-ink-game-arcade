@@ -2,15 +2,21 @@ import { create } from "zustand";
 import { GAME_IDS, type GameId } from "@/arcade/catalog.constants";
 import type { GameOptions } from "@/arcade/game.types";
 import { NAME_MAX_LENGTH } from "@/config/app.config";
-import { isAnything, isObject, isOptions, isStr } from "@/storage/guards.utils";
+import { isAnything, isInt, isObject, isOptions, isStr } from "@/storage/guards.utils";
 import { readJson, writeJson } from "@/storage/local-storage.utils";
 import { SETTINGS_STORAGE_KEY } from "@/storage/storage.constants";
+
+/** Stage of a game that was not won yet. */
+export const FIRST_STAGE = 1;
 
 /** Colour theme of the app. */
 export type Theme = "light" | "dark";
 
 /** Rule settings per game; games without an entry use their initial choices. */
 export type OptionsByGame = Readonly<Partial<Record<GameId, GameOptions>>>;
+
+/** Reached stage per game; a game without an entry is at its first one. */
+export type StageByGame = Readonly<Partial<Record<GameId, number>>>;
 
 /** User preferences. */
 export interface SettingsData {
@@ -24,6 +30,8 @@ export interface SettingsData {
   lastName: string;
   /** Games marked with a star, in catalog order. */
   favourites: readonly GameId[];
+  /** Reached stages of games that have them. */
+  stages: StageByGame;
 }
 
 /** Default settings for a new installation. */
@@ -33,6 +41,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingsData> = {
   theme: "light",
   lastName: "",
   favourites: [],
+  stages: {},
 };
 
 /** Keeps the well-formed options of known games. Their choices are checked by the game itself. */
@@ -41,6 +50,17 @@ function sanitizeOptions(value: unknown): OptionsByGame {
 
   return Object.fromEntries(
     GAME_IDS.flatMap((id) => (isOptions(value[id]) ? [[id, value[id]]] : [])),
+  );
+}
+
+/** Keeps the possible stages of known games. */
+function sanitizeStages(value: unknown): StageByGame {
+  if (!isObject(value)) return {};
+
+  return Object.fromEntries(
+    GAME_IDS.flatMap((id) =>
+      isInt(value[id], FIRST_STAGE, Number.MAX_SAFE_INTEGER) ? [[id, value[id]]] : [],
+    ),
   );
 }
 
@@ -62,6 +82,7 @@ export function sanitizeSettings(value: unknown): SettingsData {
     theme: stored.theme === "dark" ? "dark" : "light",
     lastName: isStr(stored.lastName, NAME_MAX_LENGTH) ? stored.lastName : "",
     favourites: sanitizeFavourites(stored.favourites),
+    stages: sanitizeStages(stored.stages),
   };
 }
 
@@ -71,6 +92,8 @@ export interface SettingsState extends SettingsData {
   save: (patch: Partial<SettingsData>) => void;
   /** Changes the rule settings of one game. */
   saveOptions: (id: GameId, options: GameOptions) => void;
+  /** Notes a reached stage of a game; a lower one than before changes nothing. */
+  reachStage: (id: GameId, stage: number) => void;
   /** Marks a game as a favourite, or takes the mark away. */
   toggleFavourite: (id: GameId) => void;
 }
@@ -89,6 +112,11 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
     set(clean);
   },
   saveOptions: (id, options) => get().save({ options: { ...get().options, [id]: options } }),
+  reachStage: (id, stage) => {
+    const { stages, save } = get();
+
+    if (stage > (stages[id] ?? FIRST_STAGE)) save({ stages: { ...stages, [id]: stage } });
+  },
   toggleFavourite: (id) => {
     const { favourites, save } = get();
 

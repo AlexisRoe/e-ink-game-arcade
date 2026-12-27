@@ -48,8 +48,8 @@ export interface BoardProps<Action, State> {
 export interface GameModule<Puzzle, Action, State> {
   /** Rule settings; they apply to new games. */
   readonly options: readonly OptionField[];
-  /** Makes a new puzzle. */
-  readonly create: (options: GameOptions, randomInt: RandomInt) => Puzzle;
+  /** Makes a new puzzle. `stage` is the one the player has reached, from 1 on. */
+  readonly create: (options: GameOptions, randomInt: RandomInt, stage: number) => Puzzle;
   /** True for a complete, playable puzzle. Stored data is untrusted. */
   readonly isPuzzle: (value: unknown) => value is Puzzle;
   /** True for a well-formed action; whether it is legal is checked by replaying it. */
@@ -72,6 +72,8 @@ export interface GameModule<Puzzle, Action, State> {
   readonly canUndo?: (state: State) => boolean;
   /** Lets a lost round be tried again: the actions of it that the next try starts with. */
   readonly retryActions?: (actions: readonly Action[], puzzle: Puzzle) => readonly Action[];
+  /** For games with stages: the stage that a won round leads to, or null. */
+  readonly nextStage?: (state: State) => number | null;
   /** Heading of the result instead of the usual one. */
   readonly headline?: (state: State) => string | null;
   /** False for games that do not belong in the history, e.g. between two people. */

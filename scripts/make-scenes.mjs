@@ -77,18 +77,18 @@ tally.arcade_game_tally_v1.actions = [
   ...free.slice(-2).map((cell) => ({ type: "unsure", cell })),
 ];
 
-/** Beamline on the hardest level, planned and lit; made here because the won round is an easy one. */
+/** Beamline at a late stage, planned and lit. */
 const { create: createBeamline } = await server.ssrLoadModule(
   "/src/games/beamline/beamline-create.utils.ts",
 );
 const { seededRandom } = await server.ssrLoadModule("/src/test/random.utils.ts");
 const beamline = storageOf("beamline", 0, 1);
-const beamGrid = createBeamline("expert", seededRandom(8));
+const beamGrid = createBeamline("journey", 18, seededRandom(8));
 beamline.arcade_game_beamline_v1.puzzle = beamGrid;
 beamline.arcade_game_beamline_v1.actions = [
   // One part is missing, so that the round goes on.
   ...beamGrid.solution.slice(0, -1).flatMap(({ cell, piece }) => {
-    const tap = { type: "tap", cell, part: piece.split("-")[0] };
+    const tap = { type: "tap", cell, part: piece.replace(/-(up|down)$/, "") };
 
     return piece.endsWith("down") ? [tap, tap] : [tap];
   }),

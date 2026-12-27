@@ -8,7 +8,7 @@ Twenty games for e-ink tablets, in pure black and white: no colours, no fades, n
 
 | Game | What it is about |
 | --- | --- |
-| **Beamline** | Place mirrors, splitters and prisms in the dark, then switch the light on: every detector needs its kind of light. Four levels, and every part is needed. |
+| **Beamline** | Place mirrors, splitters, prisms and filters in the dark, then switch the light on: every detector needs its kind of light, and dark sensors must stay dark. An endless journey brings new parts and harder grids; single rounds have three levels. |
 | **Tangram** | Turn and lay the seven classic pieces until they fill the figure. 24 figures in three levels, with hints and no way to lose. |
 | **Tally** | Find the tokens in a grid: every row and column tells how many it contains. Mark cells as token, free or unsure. Five levels from 6 × 6 to 14 × 14, always with exactly one solution. |
 | **Dungeon Master** | Tower defense from the other side: dig and fill the dungeon to lead the heroes astray, set traps, lure heroes away with a gold chest, station minions from goblin to necromancer, and give them a kitchen, an arena or a crypt. Waves come as long as the gate is open. Help explains it in pictures. |

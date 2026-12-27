@@ -145,13 +145,13 @@ function winAsBlack<State extends { turn: 1 | 2 | null }, Action>(
 /** First guesses in Secret Word. */
 const SECRET_WORD_OPENERS = ["crane", "moist", "bulge"];
 
-/** Different grids of Beamline: they take long to make, and its own tests try more of them. */
-const BEAMLINE_GRIDS = 15;
+/** Stages of Beamline that are tried; its own tests also try the later ones. */
+const BEAMLINE_STAGES = 10;
 
 /** One won round per game. */
 export const WINS: Readonly<Record<GameId, (seed: number) => Win>> = {
   beamline: (seed) => {
-    const puzzle = createBeamline("easy", seededRandom(seed % BEAMLINE_GRIDS));
+    const puzzle = createBeamline("journey", 1 + (seed % BEAMLINE_STAGES), seededRandom(seed));
     const taps = puzzle.solution.flatMap(({ cell, piece }) => {
       const tap = { type: "tap", cell, part: partOf(piece) };
 
