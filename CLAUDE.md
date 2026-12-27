@@ -12,6 +12,7 @@ Offline-first PWA for e-ink tablets in landscape: an arcade of puzzle games. Sis
 - `npm run check:bundle`: after a build, checks that games are lazy and stored for offline use (ADR 0002)
 - `npm run security`: npm audit + signature check
 - `npm run screenshots`: README screenshots from a running `npm run preview` (needs Chrome); scenes come from `node scripts/make-scenes.mjs`
+- `npm run balance`: simulated rounds of Dungeon Master, e.g. `npm run balance -- --level normal --plan "simple simple+wizard" --rounds 200` (ADR 0017)
 - `npm run check`: lint + typecheck + tests with coverage + build + bundle check. Run before considering any change done.
 
 Use `npm ci` to install, then `npm run prepare` once for the git hooks. Node version: `.nvmrc` (`nvm use`).
