@@ -4,6 +4,19 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-27
+
+### Added
+- **Dungeon Master:** the dark wizard freezes, burns or throws plasma at random, and the necromancer raises defeated heroes as skeletons.
+- **Dungeon Master:** the gate can be closed to keep new heroes out. Once the dungeon is empty, time stands still.
+
+### Changed
+- **Dungeon Master:** 12 waves follow each other as long as the gate is open, and you can build all the time. Some waves are many and weak, some few and strong, and not every wave is stronger than the last.
+- **Dungeon Master:** a kitchen heals and a crypt revives during a wave, and then have to rest.
+- **Dungeon Master:** a mine brings 3 to 9 gold per wave instead of always 3.
+- **Dungeon Master:** removing a wounded minion or a robbed gold chest pays back less.
+- An open round of Dungeon Master cannot be continued, because its rules have changed. The history is kept.
+
 ## [0.5.0] - 2026-12-27
 
 ### Changed

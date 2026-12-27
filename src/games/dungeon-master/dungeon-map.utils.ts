@@ -69,20 +69,26 @@ export function wayTo(distances: readonly number[], from: number): number[] {
   return way;
 }
 
-/** True when heroes can reach the treasure and the throne, as they must always be able to. */
-export function isOpen(
-  puzzle: Pick<DungeonPuzzle, "grounds" | "throne" | "treasure" | "entrance">,
-): boolean {
-  return [puzzle.treasure, puzzle.throne].every((goal) =>
-    Number.isFinite(distancesTo(puzzle, goal)[puzzle.entrance]),
-  );
+/** Where everything is; the rest of a puzzle does not matter for the ways. */
+type Places = Pick<DungeonPuzzle, "grounds" | "throne" | "treasure" | "entrance">;
+
+/**
+ * True when the treasure and the throne can be reached, as they must always be: from the entrance,
+ * and from the tiles of the heroes inside.
+ */
+export function isOpen(puzzle: Places, inside: readonly number[] = []): boolean {
+  return [puzzle.treasure, puzzle.throne].every((goal) => {
+    const distances = distancesTo(puzzle, goal);
+
+    return [puzzle.entrance, ...inside].every((cell) => Number.isFinite(distances[cell]));
+  });
 }
 
 /** Steps from every tile to each gold chest, by the tile of the chest. */
 export type DecoyWays = ReadonlyMap<number, readonly number[]>;
 
 /** Works out the ways to all gold chests. */
-export const decoyWays = (state: DungeonPuzzle & Pick<DungeonState, "built">): DecoyWays =>
+export const decoyWays = (state: Places & Pick<DungeonState, "built">): DecoyWays =>
   new Map(
     state.built.flatMap((item, cell) =>
       item?.kind === "decoy" ? [[cell, distancesTo(state, cell)] as const] : [],
@@ -111,7 +117,7 @@ export function nearestDecoy(
 }
 
 /** Tiles the heroes walk on: from one gold chest to the next, then to the treasure and the throne. */
-export function heroWay(state: DungeonPuzzle & Pick<DungeonState, "built">): number[] {
+export function heroWay(state: Places & Pick<DungeonState, "built">): number[] {
   const { entrance, treasure, throne } = state;
   const ways = decoyWays(state);
   const way: number[] = [];
@@ -141,6 +147,12 @@ export function heroWay(state: DungeonPuzzle & Pick<DungeonState, "built">): num
 /** True when a room of this kind is close enough to help a minion on `cell`. */
 export const hasRoom = ({ built }: Pick<DungeonState, "built">, cell: number, room: Room) =>
   built.some((item, at) => item?.kind === room && reachBetween(at, cell) <= ROOM_REACH);
+
+/** True when a hero or a skeleton stands on a tile. */
+export const isTaken = (
+  { heroes, skeletons }: Pick<DungeonState, "heroes" | "skeletons">,
+  cell: number,
+): boolean => [...heroes, ...skeletons].some(({ at }) => at === cell);
 
 /** Copy of the grounds with one tile changed. */
 export function withGround(grounds: readonly Ground[], cell: number, ground: Ground): Ground[] {

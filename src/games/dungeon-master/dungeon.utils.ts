@@ -8,19 +8,21 @@ import {
   CHESTS,
   COSTS,
   GOLD,
-  type HeroKind,
   LEVELS,
   LIFE,
   MAX_LEVEL,
-  RAIDS,
   ROOMS,
   type Room,
   SCORES,
+  SKIP_STEPS,
   TILES,
+  WAVES,
 } from "./dungeon.constants";
 import type { Built, DungeonAction, DungeonPuzzle, DungeonState, Ground } from "./dungeon.types";
-import { besides, isOpen, withGround } from "./dungeon-map.utils";
-import { fullHealth, isRobbed, playStep, strike } from "./dungeon-raid.utils";
+import { besides, isOpen, isTaken, withGround } from "./dungeon-map.utils";
+import { isLost, isRunning, playStep, strike } from "./dungeon-raid.utils";
+import { fullHealth } from "./dungeon-rooms.utils";
+import { SEEDS, wavesOf } from "./dungeon-waves.utils";
 
 /** Everything a tile can be made of. */
 const GROUNDS: readonly Ground[] = ["floor", "rock", "vein", "granite"];
@@ -36,6 +38,7 @@ export function isPuzzle(value: unknown): value is DungeonPuzzle {
   const isTile = (cell: unknown): cell is number => isInt(cell, 0, TILES - 1);
 
   return (
+    isInt(value.seed, 0, SEEDS - 1) &&
     Array.isArray(grounds) &&
     grounds.length === TILES &&
     grounds.every((ground): ground is Ground => isOneOf(ground, GROUNDS)) &&
@@ -52,7 +55,7 @@ export function isPuzzle(value: unknown): value is DungeonPuzzle {
 export function isAction(value: unknown): value is DungeonAction {
   if (!isObject(value)) return false;
 
-  if (isOneOf(value.type, ["open", "step", "finish"])) return true;
+  if (isOneOf(value.type, ["open", "close", "step", "finish"])) return true;
 
   return (
     isInt(value.cell, 0, TILES - 1) &&
@@ -62,33 +65,47 @@ export function isAction(value: unknown): value is DungeonAction {
 }
 
 /** The mountain before the first change. */
-export function start({ level, grounds, entrance, treasure, throne }: DungeonPuzzle): DungeonState {
+export function start({
+  level,
+  grounds,
+  entrance,
+  treasure,
+  throne,
+  seed,
+}: DungeonPuzzle): DungeonState {
   return {
     level,
     grounds,
     entrance,
     treasure,
     throne,
+    seed,
+    waves: wavesOf(seed),
     built: range(TILES).map(() => null),
     gold: GOLD.start,
     chests: CHESTS,
     life: LIFE,
-    raid: 0,
-    isRaided: false,
+    beaten: 0,
+    isGateOpen: false,
+    isWave: false,
     heroes: [],
     queue: [],
+    skeletons: [],
+    remains: 0,
+    clock: 0,
     step: 0,
-    bolts: BOLTS.perRaid,
+    pause: 0,
+    bolts: BOLTS.perWave,
     works: 0,
     newWorks: 0,
   };
 }
 
-/** Lost without the master or the treasure, won when every raid is beaten back. */
+/** Lost without the master or the treasure, won when every wave is beaten back. */
 export function outcome(state: DungeonState): Outcome | null {
-  if (state.life === 0 || isRobbed(state)) return "lost";
+  if (isLost(state)) return "lost";
 
-  return state.raid === RAIDS.length ? "won" : null;
+  return state.beaten === WAVES ? "won" : null;
 }
 
 /** Points for what is left. */
@@ -101,9 +118,13 @@ export const isRoom = (kind: Building): kind is Room => isOneOf(kind, ROOMS);
 /** True for buildings that are set into the rock instead of on the floor. */
 export const isInRock = (kind: Building): boolean => isRoom(kind) || kind === "crossbow";
 
-/** Gold paid back for a removed building. */
-export const refundOf = ({ kind, level }: Pick<Built, "kind" | "level">): number =>
-  Math.floor(COSTS[kind] * level * REFUND);
+/** Gold paid back for a removed building; less for a wounded minion or a robbed gold chest. */
+export function refundOf(item: Pick<Built, "kind" | "level" | "health">): number {
+  const full = fullHealth(item);
+  const share = full === 0 ? 1 : item.health / full;
+
+  return Math.floor(COSTS[item.kind] * item.level * REFUND * share);
+}
 
 /** Why something cannot be done on a tile. */
 export type Obstacle =
@@ -115,6 +136,8 @@ export type Obstacle =
   | "needs-rock"
   | "needs-floor"
   | "closes-way"
+  | "occupied"
+  | "fallen"
   | "highest";
 
 /** True for the entrance, the treasure and the throne, which stay as they are. */
@@ -136,12 +159,16 @@ export function obstacle(
   if (action.type === "improve") {
     if (!item || isRoom(item.kind) || item.level === MAX_LEVEL) return "highest";
 
+    if (fullHealth(item) > 0 && item.health === 0) return "fallen";
+
     return COSTS[item.kind] > gold ? "gold" : null;
   }
 
   if (item) return "taken";
 
   if (ground === "granite") return "granite";
+
+  if (isTaken(state, cell)) return "occupied";
 
   switch (action.type) {
     case "dig":
@@ -153,7 +180,14 @@ export function obstacle(
     case "fill":
       if (ground !== "floor") return "needs-floor";
 
-      if (!isOpen({ ...state, grounds: withGround(grounds, cell, "rock") })) return "closes-way";
+      if (
+        !isOpen(
+          { ...state, grounds: withGround(grounds, cell, "rock") },
+          state.heroes.map(({ at }) => at),
+        )
+      ) {
+        return "closes-way";
+      }
 
       return GOLD.fill > gold ? "gold" : null;
     case "build":
@@ -179,7 +213,7 @@ const changed = (state: DungeonState, change: Partial<DungeonState>): DungeonSta
   newWorks: state.newWorks + 1,
 });
 
-/** Changes the dungeon between the raids; null when it is not possible. */
+/** Changes the dungeon; null when it is not possible. */
 function work(
   state: DungeonState,
   action: Extract<DungeonAction, { cell: number }>,
@@ -212,7 +246,7 @@ function work(
       const health = fullHealth({ kind, level: 1 });
 
       return changed(state, {
-        built: withItem(built, cell, { kind, level: 1, health }),
+        built: withItem(built, cell, { kind, level: 1, health, readyAt: 0 }),
         gold: gold - COSTS[kind],
       });
     }
@@ -231,38 +265,71 @@ function work(
   }
 }
 
-/** Changes the dungeon between the raids, and lets a raid run. */
+/** Plays to the end of the wave, or until time stands still. */
+function skip(state: DungeonState): DungeonState {
+  let next = playStep(state);
+
+  for (let steps = 1; steps < SKIP_STEPS; steps++) {
+    if (next.beaten > state.beaten || isLost(next) || !isRunning(next)) break;
+
+    next = playStep(next);
+  }
+
+  return next;
+}
+
+/** Changes the dungeon, moves the gate and lets time pass. */
 export function apply(state: DungeonState, action: DungeonAction): DungeonState | null {
   if (outcome(state)) return null;
 
+  // Only what was done since time last ran can be taken back.
+  const current = { ...state, newWorks: 0 };
+
   switch (action.type) {
     case "open":
-      return state.isRaided
-        ? null
-        : {
-            ...state,
-            isRaided: true,
-            queue: (RAIDS[state.raid] ?? []).flatMap(([kind, count]) =>
-              new Array<HeroKind>(count).fill(kind),
-            ),
-            step: 0,
-            bolts: BOLTS.perRaid,
-            newWorks: 0,
-          };
+      return state.isGateOpen ? null : { ...current, isGateOpen: true };
+    case "close":
+      return state.isGateOpen ? { ...current, isGateOpen: false } : null;
     case "step":
-      return state.isRaided ? playStep(state) : null;
-    case "finish": {
-      if (!state.isRaided) return null;
-
-      let next = playStep(state);
-
-      while (next.isRaided) next = playStep(next);
-
-      return next;
-    }
+      return isRunning(state) ? playStep(current) : null;
+    case "finish":
+      return isRunning(state) ? skip(current) : null;
     case "bolt":
-      return state.isRaided ? strike(state, action.cell) : null;
+      return strike(current, action.cell);
     default:
-      return state.isRaided ? null : work(state, action);
+      return work(state, action);
   }
+}
+
+/**
+ * Everything before the lost wave came in, with the gate closed, so that only this wave is played
+ * again and there is time to prepare for it.
+ */
+export function beforeLastWave(
+  actions: readonly DungeonAction[],
+  puzzle: DungeonPuzzle,
+): readonly DungeonAction[] {
+  let state = start(puzzle);
+  let kept = 0;
+  let isGateOpen = false;
+
+  for (const [index, action] of actions.entries()) {
+    const next = apply(state, action);
+
+    if (!next) break;
+
+    if (!state.isWave && (next.isWave || next.beaten > state.beaten || isLost(next))) {
+      kept = index;
+      isGateOpen = state.isGateOpen;
+    }
+
+    state = next;
+  }
+
+  const before = actions.slice(0, kept);
+
+  if (!isGateOpen) return before;
+
+  // Without an opening at the end, the last changes can still be taken back.
+  return before.at(-1)?.type === "open" ? before.slice(0, -1) : [...before, { type: "close" }];
 }

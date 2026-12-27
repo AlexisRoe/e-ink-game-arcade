@@ -4,15 +4,16 @@ import { BoardGrid } from "@/features/board/board-grid.component";
 import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { MAP } from "./dungeon.constants";
 import type { DungeonAction, DungeonState } from "./dungeon.types";
-import { obstacle } from "./dungeon.utils";
+import { isRoom, obstacle } from "./dungeon.utils";
 import { effectOf } from "./dungeon-effect.utils";
 import { heroWay } from "./dungeon-map.utils";
 import { OBSTACLE_TEXTS } from "./dungeon-names.constants";
 import { DungeonPanel, type Tool } from "./dungeon-panel.component";
-import { fullHealth } from "./dungeon-raid.utils";
+import { isRunning } from "./dungeon-raid.utils";
+import { fullHealth, restOf } from "./dungeon-rooms.utils";
 import { Tile, type TileProps } from "./dungeon-tile.component";
 
-/** Time between two steps of a raid in milliseconds; slow enough for an e-ink refresh. */
+/** Time between two steps in milliseconds; slow enough for an e-ink refresh. */
 export const STEP_INTERVAL_MS = 1000;
 
 /** Entrance, treasure or throne. */
@@ -24,30 +25,32 @@ function placeOf({ entrance, treasure, throne }: DungeonState, cell: number): Ti
   return cell === throne ? "throne" : undefined;
 }
 
-/** The dungeon, and beside it the tools or the raid. */
+/** The dungeon, and beside it the tools. */
 export function DungeonBoard({
   state,
   over,
   isPaused = false,
   onAction,
 }: BoardProps<DungeonAction, DungeonState>) {
-  const { grounds, built, heroes, isRaided, step } = state;
+  const { grounds, built, heroes, skeletons, clock } = state;
+  const runs = isRunning(state);
   const [tool, setTool] = useState<Tool>("dig");
   const [selected, setSelected] = useState<number | null>(null);
   const [note, setNote] = useState<string | null>(null);
   // Undo can take away the building that is shown.
   const shown = selected !== null && built[selected] ? selected : null;
   const effect = shown === null ? null : effectOf(state, shown);
-  const { entrance, treasure, throne, level } = state;
+  const { entrance, treasure, throne } = state;
   const way = useMemo(
-    () => new Set(heroWay({ grounds, built, entrance, treasure, throne, level })),
-    [grounds, built, entrance, treasure, throne, level],
+    () => new Set(heroWay({ grounds, built, entrance, treasure, throne })),
+    [grounds, built, entrance, treasure, throne],
   );
   const onTap = useStableCallback((cell: number) => {
     if (over) return;
 
-    if (isRaided && heroes.some(({ at }) => at === cell)) {
-      onAction({ type: "bolt", cell });
+    if (heroes.some(({ at }) => at === cell)) {
+      if (state.bolts > 0) onAction({ type: "bolt", cell });
+      else setNote("No lightning is left in this wave.");
 
       return;
     }
@@ -62,8 +65,6 @@ export function DungeonBoard({
 
     setSelected(null);
 
-    if (isRaided) return;
-
     const action: DungeonAction & { cell: number } =
       tool === "dig"
         ? { type: grounds[cell] === "floor" ? "fill" : "dig", cell }
@@ -76,12 +77,12 @@ export function DungeonBoard({
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: every step starts the next timer
   useEffect(() => {
-    if (!isRaided || over || isPaused) return;
+    if (!runs || over || isPaused) return;
 
     const timer = setTimeout(() => onAction({ type: "step" }), STEP_INTERVAL_MS);
 
     return () => clearTimeout(timer);
-  }, [isRaided, over, isPaused, step, onAction]);
+  }, [runs, over, isPaused, clock, onAction]);
 
   return (
     <>
@@ -103,9 +104,15 @@ export function DungeonBoard({
               level={item?.level ?? 0}
               health={item?.health ?? 0}
               fullHealth={item ? fullHealth(item) : 0}
+              isResting={
+                item !== null && item !== undefined && isRoom(item.kind) && restOf(state, cell) > 0
+              }
+              skeletonCount={skeletons.filter(({ at }) => at === cell).length}
               hero={here[0]?.kind}
               heroHealth={here[0]?.health ?? 0}
               heroCount={here.length}
+              isFrozen={here.some((hero) => hero.isFrozen)}
+              isBurning={here.some((hero) => hero.burning > 0)}
               hasChest={here.some((hero) => hero.hasChest)}
               isOnWay={way.has(cell)}
               isSelected={cell === shown}
@@ -127,12 +134,8 @@ export function DungeonBoard({
           setSelected(null);
           setNote(null);
         }}
-        onAction={(action) => {
-          // The raid starts with a clear view.
-          if (action.type === "open") setSelected(null);
-
-          onAction(action);
-        }}
+        over={over}
+        onAction={onAction}
       />
     </>
   );

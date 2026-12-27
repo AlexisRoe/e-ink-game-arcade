@@ -1,6 +1,6 @@
 import "./dungeon-guide.css";
 import type { CSSProperties, ReactNode } from "react";
-import { BOLTS, CHESTS, LIFE, RAIDS, ROOM_EFFECT } from "./dungeon.constants";
+import { ARENA_DAMAGE, BOLTS, CHESTS, LIFE, MINE_GOLD, WAVES } from "./dungeon.constants";
 import { Picture, type PictureName } from "./dungeon-pictures.component";
 
 /** Signs with which the small dungeons are written: `#` is rock, `.` the way, a space free floor. */
@@ -87,8 +87,8 @@ export function DungeonGuide() {
         />
         <h3>1. You are the master</h3>
         <p>
-          <b>Goal:</b> survive {RAIDS.length} raids. Do not lose all {CHESTS} chests, nor your{" "}
-          {LIFE} life on the throne.
+          <b>Goal:</b> survive {WAVES} waves. Do not lose all {CHESTS} chests, nor your {LIFE} life
+          on the throne.
         </p>
       </section>
       <section>
@@ -100,7 +100,7 @@ export function DungeonGuide() {
         <h3>2. Dig and fill</h3>
         <p>
           Tap rock to dig, tap free floor to fill it. Heroes take the <b>shortest way</b> (dots):
-          make it long! One way must stay open.
+          make it long! One way must always stay open.
         </p>
       </section>
       <section>
@@ -125,10 +125,12 @@ export function DungeonGuide() {
         <p>Minions block the way and fight. Rooms in the rock help all up to two tiles away:</p>
         <Legend
           items={[
-            ["kitchen", "Kitchen: heals after a raid"],
-            ["arena", `Arena: +${ROOM_EFFECT.arena} damage per level`],
-            ["crypt", "Crypt: the fallen keep their level"],
-            ["mine", `Mine: +${ROOM_EFFECT.mine} gold per raid`],
+            ["wizard", "Wizard: ice, fire, plasma"],
+            ["necromancer", "Necromancer: raises skeletons"],
+            ["kitchen", "Kitchen: heals, rests"],
+            ["arena", `Arena: +${ARENA_DAMAGE} damage`],
+            ["crypt", "Crypt: revives, rests"],
+            ["mine", `Mine: ${MINE_GOLD.least} to ${MINE_GOLD.most} gold per wave`],
           ]}
         />
       </section>
@@ -145,7 +147,7 @@ export function DungeonGuide() {
             ["thief", "Thief: steals, is fast"],
             ["cleric", "Cleric: steals, heals others"],
             ["knight", "Knight: attacks you"],
-            ["champion", "Champion: attacks you, very strong"],
+            ["champion", "Champion: attacks, strong"],
           ]}
         />
       </section>
@@ -157,9 +159,9 @@ export function DungeonGuide() {
         />
         <h3>6. Open the gate</h3>
         <p>
-          The raid runs by itself. Tap heroes to strike them with lightning: {BOLTS.damage} damage,{" "}
-          {BOLTS.perRaid} times per raid. If you lose, you can change the dungeon and try that raid
-          again.
+          Waves follow each other, and you can build all the time. <b>Close the gate</b> to keep new
+          heroes out. Tap heroes for lightning: {BOLTS.damage} damage, {BOLTS.perWave} times per
+          wave. A lost wave can be tried again.
         </p>
         <p>Score: 10 per chest and 5 per life left.</p>
       </section>

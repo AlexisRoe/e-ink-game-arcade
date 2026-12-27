@@ -1,23 +1,22 @@
 import { withItem } from "@/utils/grid.utils";
 import {
+  ARENA_DAMAGE,
   BOLTS,
-  DECOY_HEALTH,
   FIGHTERS,
   GOLD,
   HEALING,
+  HEALING_STEPS,
   HEROES,
-  type HeroKind,
   LEVELS,
   type Level,
   MASTER_DAMAGE,
-  MINION_HEALTH,
-  MINIONS,
-  type Minion,
-  REST,
-  ROOM_EFFECT,
+  REMAINS_MOST,
+  SPELL,
+  SPELLS,
   TAR_STEPS,
+  WAVE_BREAK,
 } from "./dungeon.constants";
-import type { Built, DungeonState, Hero } from "./dungeon.types";
+import type { DungeonState, Group, Hero } from "./dungeon.types";
 import {
   type DecoyWays,
   decoyWays,
@@ -27,21 +26,17 @@ import {
   nextTile,
   reachBetween,
 } from "./dungeon-map.utils";
-
-/** True for something that blocks the way and fights. */
-export const isMinion = (kind: string): kind is Minion =>
-  (MINIONS as readonly string[]).includes(kind);
+import { isMinion, minedGold, recover, runRooms } from "./dungeon-rooms.utils";
+import { moveSkeletons, raiseSkeletons } from "./dungeon-undead.utils";
+import { drawAt } from "./dungeon-waves.utils";
 
 /** Health of a new hero. */
-export const healthOf = (kind: HeroKind, level: Level): number =>
-  Math.round(HEROES[kind].health * LEVELS[level]);
+export const healthOf = ({ kind, strength }: Omit<Group, "count">, level: Level): number =>
+  Math.round(HEROES[kind].health * strength * LEVELS[level]);
 
-/** Full health of something built; only minions and gold chests have any. */
-export function fullHealth({ kind, level }: Pick<Built, "kind" | "level">): number {
-  if (kind === "decoy") return DECOY_HEALTH * level;
-
-  return isMinion(kind) ? MINION_HEALTH[kind] * level : 0;
-}
+/** Gold for defeating a hero; a strong one is worth more. */
+const goldOf = ({ kind, strength }: Omit<Group, "count">): number =>
+  Math.max(1, Math.round(HEROES[kind].gold * strength));
 
 /** Damage of something built on `cell` per step, with the help of an arena; 0 when it does not fight. */
 export function damageOf(state: Pick<DungeonState, "built">, cell: number): number {
@@ -50,7 +45,7 @@ export function damageOf(state: Pick<DungeonState, "built">, cell: number): numb
   if (!item || !(item.kind in FIGHTERS)) return 0;
 
   const { damage } = FIGHTERS[item.kind as keyof typeof FIGHTERS];
-  const training = isMinion(item.kind) && hasRoom(state, cell, "arena") ? ROOM_EFFECT.arena : 0;
+  const training = isMinion(item.kind) && hasRoom(state, cell, "arena") ? ARENA_DAMAGE : 0;
 
   return (damage + training) * item.level;
 }
@@ -66,7 +61,8 @@ function hurt(state: DungeonState, targets: readonly Hero[], damage: number): Du
   return {
     ...state,
     heroes: hit.filter(({ health }) => health > 0),
-    gold: state.gold + fallen.reduce((sum, { kind }) => sum + HEROES[kind].gold, 0),
+    gold: state.gold + fallen.reduce((sum, { gold }) => sum + gold, 0),
+    remains: Math.min(REMAINS_MOST, state.remains + fallen.length),
     chests: state.chests + fallen.filter(({ hasChest }) => hasChest).length,
   };
 }
@@ -121,6 +117,21 @@ function advance(state: DungeonState, hero: Hero, ways: Ways): DungeonState {
 
   if (next === state.throne) return { ...state, life: Math.max(0, state.life - damage) };
 
+  const foe = state.skeletons.find(({ at }) => at === next);
+
+  if (foe) {
+    const health = foe.health - damage;
+
+    return {
+      ...state,
+      skeletons: state.skeletons.flatMap((other) => {
+        if (other.id !== foe.id) return [other];
+
+        return health > 0 ? [{ ...foe, health }] : [];
+      }),
+    };
+  }
+
   const guard = state.built[next];
 
   if (guard && guard.health > 0) {
@@ -145,7 +156,7 @@ function advance(state: DungeonState, hero: Hero, ways: Ways): DungeonState {
   };
 }
 
-/** Moves every hero by its speed. A fight, tar and the end of the way stop it. */
+/** Moves every hero by its speed. A fight, tar, ice and the end of the way stop it. */
 function moveHeroes(state: DungeonState): DungeonState {
   const ways: Ways = {
     treasure: distancesTo(state, state.treasure),
@@ -162,7 +173,11 @@ function moveHeroes(state: DungeonState): DungeonState {
       if (!hero) break;
 
       if (hero.stuck > 0) {
-        now = withHero(now, { ...hero, stuck: hero.stuck - 1 });
+        now = withHero(now, {
+          ...hero,
+          stuck: hero.stuck - 1,
+          isFrozen: hero.isFrozen && hero.stuck > 1,
+        });
         break;
       }
 
@@ -175,20 +190,59 @@ function moveHeroes(state: DungeonState): DungeonState {
   return now;
 }
 
+/** Lets a dark wizard throw a random spell at a hero. */
+function castSpell(state: DungeonState, cell: number, target: Hero, damage: number): DungeonState {
+  const spell = SPELLS[drawAt(SPELLS.length, state.seed, state.clock, cell)];
+
+  if (spell === "plasma") {
+    const targets = state.heroes.filter(({ at }) => at === target.at);
+
+    return hurt(state, targets, damage * SPELL.plasma);
+  }
+
+  if (spell === "freeze" && target.thawedAt <= state.clock) {
+    const frozen = {
+      ...target,
+      stuck: target.stuck + SPELL.frozen,
+      isFrozen: true,
+      thawedAt: state.clock + SPELL.frozen + SPELL.thawed,
+    };
+
+    return hurt(withHero(state, frozen), [target], damage);
+  }
+
+  // Also instead of ice, as long as the hero is safe from it.
+  return withHero(state, {
+    ...target,
+    burning: SPELL.burning,
+    burnDamage: Math.max(damage, target.burning > 0 ? target.burnDamage : 0),
+  });
+}
+
+/** Lets the flames hurt every burning hero. */
+function burn(state: DungeonState): DungeonState {
+  let now = state;
+
+  for (const hero of state.heroes) {
+    if (hero.burning === 0) continue;
+
+    now = hurt(withHero(now, { ...hero, burning: hero.burning - 1 }), [hero], hero.burnDamage);
+  }
+
+  return now;
+}
+
 /** Lets traps, minions and the master strike. They aim at the hero closest to the throne. */
 function defend(state: DungeonState): DungeonState {
   const distances = distancesTo(state, state.throne);
   const urgency = ({ at, hasChest }: Hero) => (hasChest ? -1 : (distances[at] ?? 0));
   let now = state;
 
-  /** Strikes the most urgent hero in reach. */
-  const hitFirst = (cell: number, reach: number, damage: number) => {
-    const [target] = now.heroes
+  /** The most urgent hero in reach. */
+  const firstIn = (cell: number, reach: number): Hero | undefined =>
+    now.heroes
       .filter(({ at }) => reachBetween(at, cell) <= reach)
-      .sort((a, b) => urgency(a) - urgency(b));
-
-    if (target) now = hurt(now, [target], damage);
-  };
+      .sort((a, b) => urgency(a) - urgency(b))[0];
 
   for (const [cell, item] of state.built.entries()) {
     if (!item || !(item.kind in FIGHTERS) || (isMinion(item.kind) && item.health === 0)) continue;
@@ -198,21 +252,27 @@ function defend(state: DungeonState): DungeonState {
     if (item.kind === "spikes") {
       const targets = now.heroes.filter(({ at }) => at === cell);
       now = hurt(now, targets, damage);
-    } else {
-      hitFirst(cell, FIGHTERS[item.kind as keyof typeof FIGHTERS].reach, damage);
+      continue;
     }
+
+    const target = firstIn(cell, FIGHTERS[item.kind as keyof typeof FIGHTERS].reach);
+
+    if (!target) continue;
+
+    now =
+      item.kind === "wizard" ? castSpell(now, cell, target, damage) : hurt(now, [target], damage);
   }
 
-  hitFirst(state.throne, 1, MASTER_DAMAGE);
+  const target = firstIn(state.throne, 1);
 
-  return now;
+  return target ? hurt(now, [target], MASTER_DAMAGE) : now;
 }
 
-/** Lets clerics heal the other heroes next to them. */
+/** Lets clerics heal the other heroes next to them, until they are tired. */
 function heal(state: DungeonState): DungeonState {
   const clerics = state.heroes.filter(({ kind }) => kind === "cleric");
 
-  if (clerics.length === 0) return state;
+  if (clerics.length === 0 || state.step > HEALING_STEPS) return state;
 
   return {
     ...state,
@@ -220,77 +280,94 @@ function heal(state: DungeonState): DungeonState {
       const isHelped = clerics.some(
         ({ id, at }) => id !== hero.id && reachBetween(at, hero.at) <= 1,
       );
-      const health = Math.min(healthOf(hero.kind, state.level), hero.health + HEALING);
+      const health = Math.min(hero.fullHealth, hero.health + HEALING);
 
       return isHelped ? { ...hero, health } : hero;
     }),
   };
 }
 
-/**
- * The minions after a raid: the wounded rest, and the fallen come back one level lower, or not at
- * all from the first level. Next to a crypt they keep their level.
- */
-function recover(state: DungeonState): (Built | null)[] {
-  return state.built.map((item, cell) => {
-    if (!item || !isMinion(item.kind)) return item;
-
-    if (item.health === 0 && !hasRoom(state, cell, "crypt")) {
-      const weaker = { ...item, level: item.level - 1 };
-
-      return weaker.level === 0 ? null : { ...weaker, health: fullHealth(weaker) };
-    }
-
-    const full = fullHealth(item);
-    const rested = hasRoom(state, cell, "kitchen")
-      ? full
-      : Math.min(full, item.health + REST * item.level);
-
-    return { ...item, health: rested };
-  });
-}
-
-/** Ends the raid when the last hero is gone, and when the master or the treasure is lost. */
+/** Ends the wave when its last hero is gone. Skeletons crumble with it. */
 function settle(state: DungeonState): DungeonState {
-  const isLost = state.life === 0 || isRobbed(state);
-
-  if (isLost) return { ...state, isRaided: false };
-
-  if (state.heroes.length > 0 || state.queue.length > 0) return state;
-
-  const mines = state.built.filter((item) => item?.kind === "mine").length;
+  if (isLost(state) || state.heroes.length > 0 || state.queue.length > 0) return state;
 
   return {
     ...state,
-    isRaided: false,
-    raid: state.raid + 1,
+    isWave: false,
+    pause: WAVE_BREAK,
+    beaten: state.beaten + 1,
+    skeletons: [],
     built: recover(state),
-    gold: state.gold + GOLD.raid + mines * ROOM_EFFECT.mine,
+    gold: state.gold + GOLD.wave + minedGold(state),
   };
 }
 
-/** True when no chest is left, not even one that is still being carried out. */
-export const isRobbed = ({ chests, heroes }: DungeonState): boolean =>
-  chests === 0 && !heroes.some(({ hasChest }) => hasChest);
+/** True when the master has fallen or no chest is left, not even one that is being carried out. */
+export const isLost = ({ life, chests, heroes }: DungeonState): boolean =>
+  life === 0 || (chests === 0 && !heroes.some(({ hasChest }) => hasChest));
 
-/** One step of a raid: heroes act, the next one comes in, and the dungeon strikes back. */
+/** True while time passes: with the gate open, and with heroes inside. */
+export const isRunning = ({ isGateOpen, heroes }: DungeonState): boolean =>
+  isGateOpen || heroes.length > 0;
+
+/** Lets the next wave begin. */
+const beginWave = (state: DungeonState): DungeonState => ({
+  ...state,
+  isWave: true,
+  step: 0,
+  bolts: BOLTS.perWave,
+  queue: (state.waves[state.beaten] ?? []).flatMap(({ kind, count, strength }) =>
+    new Array<Omit<Group, "count">>(count).fill({ kind, strength }),
+  ),
+});
+
+/** Lets the next hero in through the open gate. */
+function enter(state: DungeonState): DungeonState {
+  const [next, ...queue] = state.queue;
+
+  if (!next || !state.isGateOpen) return state;
+
+  const health = healthOf(next, state.level);
+  const hero: Hero = {
+    id: state.clock,
+    kind: next.kind,
+    health,
+    fullHealth: health,
+    gold: goldOf(next),
+    at: state.entrance,
+    stuck: 0,
+    isFrozen: false,
+    thawedAt: 0,
+    burning: 0,
+    burnDamage: 0,
+    hasChest: false,
+  };
+
+  return { ...state, queue, heroes: [...state.heroes, hero] };
+}
+
+/** Lets a skeleton strike a hero. */
+const strikeHero = (state: DungeonState, heroId: number, damage: number): DungeonState =>
+  hurt(
+    state,
+    state.heroes.filter(({ id }) => id === heroId),
+    damage,
+  );
+
+/**
+ * One step: heroes act, the next one comes in, and the dungeon strikes back. Between two waves only
+ * the rooms work.
+ */
 export function playStep(state: DungeonState): DungeonState {
-  const moved = moveHeroes(state);
-  const [next, ...queue] = moved.queue;
-  const step = state.step + 1;
-  const heroes = next
-    ? [
-        ...moved.heroes,
-        {
-          id: step,
-          kind: next,
-          health: healthOf(next, state.level),
-          at: state.entrance,
-          stuck: 0,
-          hasChest: false,
-        },
-      ]
-    : moved.heroes;
+  const clock = state.clock + 1;
 
-  return settle(heal(defend({ ...moved, step, queue, heroes })));
+  if (!state.isWave && state.pause > 0) {
+    return runRooms({ ...state, clock, pause: state.pause - 1 });
+  }
+
+  const wave = state.isWave ? state : beginWave(state);
+  const entered = enter(moveHeroes({ ...wave, clock, step: wave.step + 1 }));
+  const fought = defend(moveSkeletons(raiseSkeletons(burn(entered)), strikeHero));
+
+  return settle(runRooms(heal(fought)));
 }

@@ -1,9 +1,21 @@
-import { FIGHTERS, ROOM_EFFECT, ROOM_REACH } from "./dungeon.constants";
+import {
+  ARENA_DAMAGE,
+  COOLDOWNS,
+  FIGHTERS,
+  MINE_GOLD,
+  type Minion,
+  ROOM_REACH,
+  type Room,
+  SKELETON,
+  SKELETONS_MOST,
+  SPELL,
+} from "./dungeon.constants";
 import type { DungeonState } from "./dungeon.types";
 import { isRoom } from "./dungeon.utils";
 import { distancesTo, reachBetween, wayTo } from "./dungeon-map.utils";
 import { BUILDING_NAMES } from "./dungeon-names.constants";
-import { damageOf, isMinion } from "./dungeon-raid.utils";
+import { damageOf } from "./dungeon-raid.utils";
+import { isMinion, restOf } from "./dungeon-rooms.utils";
 
 /** What something built has an effect on. */
 export interface Effect {
@@ -14,6 +26,10 @@ export interface Effect {
   /** The same in words. */
   readonly text: string;
 }
+
+/** True when a room does something for a minion. A necromancer does not fight, so no arena helps. */
+const helps = (room: Room, minion: Minion): boolean =>
+  room !== "mine" && !(room === "arena" && minion === "necromancer");
 
 /** Works out what the building on `cell` affects; null when there is none. */
 export function effectOf(state: DungeonState, cell: number): Effect | null {
@@ -34,7 +50,7 @@ export function effectOf(state: DungeonState, cell: number): Effect | null {
     return {
       tiles: [],
       partners: [],
-      text: `Brings ${ROOM_EFFECT.mine} gold after every raid, wherever it is. It affects no tiles.`,
+      text: `Brings ${MINE_GOLD.least} to ${MINE_GOLD.most} gold after every wave, wherever it is. It affects no tiles.`,
     };
   }
 
@@ -67,12 +83,16 @@ export function effectOf(state: DungeonState, cell: number): Effect | null {
 
   if (isRoom(kind)) {
     const partners = built.flatMap((item, at) =>
-      item && isMinion(item.kind) && reachBetween(at, cell) <= ROOM_REACH ? [at] : [],
+      item && isMinion(item.kind) && helps(kind, item.kind) && reachBetween(at, cell) <= ROOM_REACH
+        ? [at]
+        : [],
     );
+    const rest = restOf(state, cell);
+    const ready = rest > 0 ? `Rests ${rest} more ${rest === 1 ? "step" : "steps"}.` : "Ready.";
     const help = {
-      kitchen: "Heals minions on the marked tiles after a raid.",
-      arena: `+${ROOM_EFFECT.arena} damage per level for minions on the marked tiles.`,
-      crypt: "Minions fallen on the marked tiles keep their level.",
+      kitchen: `Heals minions on the marked tiles, then rests ${COOLDOWNS.kitchen} steps. ${ready}`,
+      arena: `+${ARENA_DAMAGE} damage per level for minions on the marked tiles.`,
+      crypt: `Revives a minion on the marked tiles, then rests ${COOLDOWNS.crypt} steps. ${ready}`,
     }[kind];
 
     return {
@@ -85,7 +105,7 @@ export function effectOf(state: DungeonState, cell: number): Effect | null {
 
   const partners = isMinion(kind)
     ? built.flatMap((item, at) =>
-        item && isRoom(item.kind) && item.kind !== "mine" && reachBetween(at, cell) <= ROOM_REACH
+        item && isRoom(item.kind) && helps(item.kind, kind) && reachBetween(at, cell) <= ROOM_REACH
           ? [at]
           : [],
       )
@@ -94,14 +114,31 @@ export function effectOf(state: DungeonState, cell: number): Effect | null {
     (room) => BUILDING_NAMES[room],
   );
 
+  const helped = helpers.length > 0 && `Helped by: ${helpers.join(", ")}.`;
+
+  if (kind === "necromancer") {
+    const most = SKELETONS_MOST[built[cell]?.level ?? 1];
+
+    return {
+      tiles: [],
+      partners,
+      text: [
+        `Raises a skeleton every ${SKELETON.every} steps, up to ${most} at a time. Remains of heroes: ${state.remains}.`,
+        helped,
+      ]
+        .filter(Boolean)
+        .join(" "),
+    };
+  }
+
+  const attack =
+    kind === "wizard"
+      ? `Ice (${damage} damage, holds), fire (${damage} for ${SPELL.burning} steps) or plasma (${damage * SPELL.plasma} to all on a tile).`
+      : `${damage} damage per step to one hero on the marked tiles.`;
+
   return {
     tiles: floorWithin(FIGHTERS[kind].reach),
     partners,
-    text: [
-      `${damage} damage per step to one hero on the marked tiles.`,
-      helpers.length > 0 && `Helped by: ${helpers.join(", ")}.`,
-    ]
-      .filter(Boolean)
-      .join(" "),
+    text: [attack, helped].filter(Boolean).join(" "),
   };
 }

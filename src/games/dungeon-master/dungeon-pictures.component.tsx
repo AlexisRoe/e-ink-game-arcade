@@ -3,7 +3,19 @@ import type { Building, HeroKind } from "./dungeon.constants";
 
 /** Everything that has a picture. */
 export type PictureName =
-  Building | HeroKind | "dig" | "entrance" | "treasure" | "throne" | "bolt" | "vein" | "granite";
+  | Building
+  | HeroKind
+  | "dig"
+  | "entrance"
+  | "treasure"
+  | "throne"
+  | "bolt"
+  | "vein"
+  | "granite"
+  | "skeleton"
+  | "frozen"
+  | "burning"
+  | "resting";
 
 /** Pictures on a 40 × 40 area. Heroes are filled, minions have horns or ears and white faces. */
 const PICTURES: Readonly<Record<PictureName, ReactNode>> = {
@@ -80,6 +92,43 @@ const PICTURES: Readonly<Record<PictureName, ReactNode>> = {
       <path d="M7,34V18Q7,6 20,6t13,12v16z" fill="var(--paper)" />
       <path d="M11,15l6,3M29,15l-6,3M12,34v-9l4,3h8l4,-3v9" fill="none" />
     </>
+  ),
+  wizard: (
+    <>
+      <path d="M4,17q8,1 10,-3L23,2l4,12q3,4 9,3q-6,6 -16,6t-16,-6z" fill="var(--paper)" />
+      <path d="M11,22q-1,14 9,15q10,-1 9,-15" fill="var(--paper)" />
+      <path d="M16,26v2M24,26v2M20,8l1,3" fill="none" />
+    </>
+  ),
+  necromancer: (
+    <>
+      <path d="M6,37q0,-33 13,-33t13,33z" fill="var(--paper)" />
+      <path d="M12,24q0,-12 7,-12t7,12q-7,6 -14,0zM16,19v2M22,19v2" fill="none" />
+      <path d="M36,12v25" fill="none" />
+      <circle cx="36" cy="8" r="3" fill="var(--paper)" />
+    </>
+  ),
+  skeleton: (
+    <>
+      <path d="M7,17a13,13 0 0 1 26,0q0,7 -6,9v8H13v-8q-6,-2 -6,-9z" fill="var(--paper)" />
+      <circle cx="15" cy="18" r="3" fill="currentColor" />
+      <circle cx="25" cy="18" r="3" fill="currentColor" />
+      <path d="M17,28v6M23,28v6" fill="none" />
+    </>
+  ),
+  frozen: <path d="M20,3v34M5,11l30,18M35,11L5,29" strokeWidth="5" fill="none" />,
+  burning: (
+    <path
+      d="M20,2q14,13 12,24q-2,11 -12,11t-12,-11q0,-7 6,-11q1,6 4,6q5,-7 2,-19z"
+      fill="currentColor"
+    />
+  ),
+  resting: (
+    <path
+      d="M9,4h22M9,36h22M12,4q0,10 8,16q8,-6 8,-16M12,36q0,-10 8,-16q8,6 8,16"
+      strokeWidth="4"
+      fill="none"
+    />
   ),
   kitchen: (
     <path

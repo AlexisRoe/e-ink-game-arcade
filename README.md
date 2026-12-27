@@ -9,7 +9,7 @@ Eighteen games for e-ink tablets, in pure black and white: no colours, no fades,
 | Game | What it is about |
 | --- | --- |
 | **Defender** | The arcade classic, step by step: fly from left to right over a round planet, shoot the invaders that come towards you and catch the people they carry away. In turns, slow or fast. |
-| **Dungeon Master** | Tower defense from the other side: dig and fill the dungeon to lead the heroes astray, set traps, lure heroes away with a gold chest, station minions, and give them a kitchen, an arena or a crypt. Help explains it in pictures. |
+| **Dungeon Master** | Tower defense from the other side: dig and fill the dungeon to lead the heroes astray, set traps, lure heroes away with a gold chest, station minions from goblin to necromancer, and give them a kitchen, an arena or a crypt. Waves come as long as the gate is open. Help explains it in pictures. |
 | **Watershed** | Dig ways and raise dams with five stones, then let it rain and watch the water spread step by step to everything that is not higher. Water every field, but not the village. A failed plan can be changed. |
 | **Secret Word** | Find an English word with five letters in six guesses. Black boxes, rings and lines show how close each guess was. Found letters can be made binding. |
 | **Lair** | A mini dungeon crawler: every room and every cost is visible. Find the order of fights that leaves you strong enough for the dragon. |

@@ -54,6 +54,7 @@
   gap: 2px;
   background: var(--paper);
 }
+.dungeon em svg,
 .dungeon b svg {
   width: calc(var(--cell) * 0.28);
   height: calc(var(--cell) * 0.28);
@@ -105,17 +106,18 @@
   font-weight: 400;
 }
 .dungeon-side .heroes {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 4px;
-  margin: 0;
+  margin: 4px 0;
   padding: 0;
   list-style: none;
 }
 .dungeon-side .heroes li {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 5px;
+  font-size: 14px;
   line-height: 1.15;
 }
 .dungeon-side .palette {
@@ -144,9 +146,17 @@
   background: var(--soft);
   color: var(--ink);
 }
+/* As high as the largest wave, for the same reason as the details. */
+.dungeon-side .wave {
+  height: 126px;
+  font-size: 15px;
+}
+.dungeon-side .wave p {
+  margin: 4px 0 0;
+}
 /* Always as high as the largest content, so that the tools never move under a tap. */
 .dungeon-side .details {
-  height: 148px;
+  height: 172px;
   font-size: 15px;
 }
 .dungeon-side .pair {
@@ -159,10 +169,9 @@
   padding: 2px;
   line-height: 1.1;
 }
-.dungeon-side .gate {
-  min-height: 56px;
-  border-width: 4px;
-  font-size: 18px;
+.dungeon-side .gate button {
+  min-height: 52px;
+  font-size: 16px;
 }
 /* The dungeon is large: it gets nearly all of the space. */
 .board-area:has(.dungeon) {

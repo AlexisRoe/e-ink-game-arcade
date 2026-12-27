@@ -368,7 +368,8 @@
           ],
           "entrance": 70,
           "treasure": 110,
-          "throne": 111
+          "throne": 111,
+          "seed": 1074057026
         },
         "actions": [
           {
@@ -396,9 +397,6 @@
             "cell": 91
           },
           {
-            "type": "open"
-          },
-          {
             "type": "finish"
           },
           {
@@ -409,9 +407,6 @@
           {
             "type": "improve",
             "cell": 78
-          },
-          {
-            "type": "open"
           },
           {
             "type": "finish"
@@ -426,13 +421,6 @@
             "kind": "crossbow"
           },
           {
-            "type": "improve",
-            "cell": 71
-          },
-          {
-            "type": "open"
-          },
-          {
             "type": "finish"
           },
           {
@@ -442,13 +430,6 @@
           {
             "type": "improve",
             "cell": 89
-          },
-          {
-            "type": "improve",
-            "cell": 71
-          },
-          {
-            "type": "open"
           },
           {
             "type": "finish"
@@ -467,12 +448,29 @@
             "cell": 90
           },
           {
-            "type": "build",
-            "cell": 72,
-            "kind": "spikes"
+            "type": "improve",
+            "cell": 71
           },
           {
-            "type": "open"
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "step"
@@ -677,7 +675,8 @@
           ],
           "entrance": 70,
           "treasure": 110,
-          "throne": 111
+          "throne": 111,
+          "seed": 1074057026
         },
         "actions": [
           {
@@ -887,7 +886,8 @@
           ],
           "entrance": 70,
           "treasure": 110,
-          "throne": 111
+          "throne": 111,
+          "seed": 1074057026
         },
         "actions": [
           {
@@ -915,9 +915,6 @@
             "cell": 91
           },
           {
-            "type": "open"
-          },
-          {
             "type": "finish"
           },
           {
@@ -928,9 +925,6 @@
           {
             "type": "improve",
             "cell": 78
-          },
-          {
-            "type": "open"
           },
           {
             "type": "finish"
@@ -945,13 +939,6 @@
             "kind": "crossbow"
           },
           {
-            "type": "improve",
-            "cell": 71
-          },
-          {
-            "type": "open"
-          },
-          {
             "type": "finish"
           },
           {
@@ -961,13 +948,6 @@
           {
             "type": "improve",
             "cell": 89
-          },
-          {
-            "type": "improve",
-            "cell": 71
-          },
-          {
-            "type": "open"
           },
           {
             "type": "finish"
@@ -986,12 +966,29 @@
             "cell": 90
           },
           {
-            "type": "build",
-            "cell": 72,
-            "kind": "spikes"
+            "type": "improve",
+            "cell": 71
           },
           {
-            "type": "open"
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "step"

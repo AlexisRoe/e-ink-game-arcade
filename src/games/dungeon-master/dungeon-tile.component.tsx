@@ -25,12 +25,20 @@ export interface TileProps {
   health: number;
   /** Full health of it; 0 for everything without health. */
   fullHealth: number;
+  /** A kitchen or crypt that has to rest. */
+  isResting: boolean;
+  /** Number of skeletons on it. */
+  skeletonCount: number;
   /** Most important hero on it. */
   hero: HeroKind | undefined;
   /** Health of that hero. */
   heroHealth: number;
   /** Number of heroes on it. */
   heroCount: number;
+  /** One of them is stuck in ice. */
+  isFrozen: boolean;
+  /** One of them burns. */
+  isBurning: boolean;
   /** One of them carries a chest. */
   hasChest: boolean;
   /** The heroes walk over it. */
@@ -49,18 +57,27 @@ export interface TileProps {
 export const Tile = memo(function Tile(props: TileProps) {
   const { cell, ground, place, building, level, health, fullHealth, isOnWay, onTap } = props;
   const { hero, heroHealth, heroCount, hasChest, isSelected, isCovered, isPartner } = props;
+  const { isResting, skeletonCount, isFrozen, isBurning } = props;
+  const signs = (["frozen", "burning"] as const).filter((sign) =>
+    sign === "frozen" ? isFrozen : isBurning,
+  );
+  const skeleton = skeletonCount > 0 ? "skeleton" : undefined;
   const hasHealth = fullHealth > 0;
   const isFallen = hasHealth && health === 0;
   const isRock = ground !== "floor";
   const material: PictureName | undefined =
     ground === "vein" || ground === "granite" ? ground : undefined;
-  const picture = hero ?? (isFallen ? undefined : building) ?? place ?? material;
+  const picture = hero ?? skeleton ?? (isFallen ? undefined : building) ?? place ?? material;
   const words = [
     place,
     building && `${BUILDING_NAMES[building]}, level ${level}`,
     hasHealth && (isFallen ? "fallen" : `health ${health}`),
+    isResting && "resting",
+    skeletonCount > 0 && `${skeletonCount} ${skeletonCount === 1 ? "skeleton" : "skeletons"}`,
     hero && `${HERO_NAMES[hero]}, health ${heroHealth}`,
     heroCount > 1 && `${heroCount} heroes`,
+    isFrozen && "frozen",
+    isBurning && "burning",
     hasChest && "with a chest",
     isOnWay && "on the way of the heroes",
     isCovered && "affected",
@@ -86,9 +103,24 @@ export const Tile = memo(function Tile(props: TileProps) {
       {hero ? (
         <span>{heroHealth}</span>
       ) : (
-        building && !isFallen && hasHealth && <span>{health}</span>
+        !skeleton && building && !isFallen && hasHealth && <span>{health}</span>
       )}
-      {!hero && building && !isRoom(building) && !isFallen && <em>{NUMERALS[level]}</em>}
+      {!hero && !skeleton && building && !isRoom(building) && !isFallen && (
+        <em>{NUMERALS[level]}</em>
+      )}
+      {signs.length > 0 && (
+        <em>
+          {signs.map((sign) => (
+            <Picture key={sign} name={sign} />
+          ))}
+        </em>
+      )}
+      {isResting && (
+        <b>
+          <Picture name="resting" />
+        </b>
+      )}
+      {!hero && skeletonCount > 1 && <b>×{skeletonCount}</b>}
       {isPartner && <u>+</u>}
       {(heroCount > 1 || hasChest) && (
         <b>

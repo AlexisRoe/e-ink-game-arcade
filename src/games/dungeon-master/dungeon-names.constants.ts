@@ -10,6 +10,8 @@ export const BUILDING_NAMES: Readonly<Record<Building, string>> = {
   goblin: "Goblin",
   imp: "Imp",
   orc: "Orc",
+  wizard: "Wizard",
+  necromancer: "Necro",
   kitchen: "Kitchen",
   arena: "Arena",
   crypt: "Crypt",
@@ -26,10 +28,13 @@ export const BUILDING_HINTS: Readonly<Record<Building, string>> = {
   goblin: "On the floor. Blocks the way and fights beside itself.",
   imp: "On the floor. Weak, but throws fire two tiles far.",
   orc: "On the floor. Blocks the way for long and hits hard.",
-  kitchen: "In the rock. Minions up to two tiles away are fully healed after a raid.",
+  wizard: "On the floor. Dark magic two tiles far: freezes, burns or throws plasma at random.",
+  necromancer:
+    "On the floor. Frail, but raises defeated heroes as skeletons, 3 at a time and more per level.",
+  kitchen: "In the rock. Heals all minions up to two tiles away, then has to rest.",
   arena: "In the rock. Minions up to two tiles away do 1 more damage per level.",
-  crypt: "In the rock. Fallen minions up to two tiles away return as strong as before.",
-  mine: "In the rock. Brings 3 gold after every raid.",
+  crypt: "In the rock. Revives a fallen minion up to two tiles away, then has to rest.",
+  mine: "In the rock. Brings 3 to 9 gold after every wave.",
 };
 
 /** Display names of the heroes. */
@@ -51,5 +56,7 @@ export const OBSTACLE_TEXTS: Readonly<Record<Obstacle, string>> = {
   "needs-rock": "This belongs in the rock.",
   "needs-floor": "This belongs on the floor.",
   "closes-way": "The heroes must keep a way to the treasure and to you.",
+  occupied: "Somebody is standing there.",
+  fallen: "A fallen minion cannot be improved.",
   highest: "This cannot be improved any more.",
 };

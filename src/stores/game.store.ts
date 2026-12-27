@@ -119,7 +119,7 @@ export const useGameStore = create<GameState>()((set, get) => {
     const options =
       again?.options ?? cleanOptions(game, useSettingsStore.getState().options[id] ?? {});
     const puzzle = again?.puzzle ?? game.create(options, cryptoRandomInt);
-    const kept = again ? (game.retryActions?.(again.actions) ?? []) : [];
+    const kept = again ? (game.retryActions?.(again.actions, puzzle) ?? []) : [];
     const { state, actions } = respond(game, replay(game, puzzle, kept), kept);
     countedUntil = Date.now();
     save({
