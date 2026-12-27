@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-27
+
+### Added
+- **Arcade** with eighteen games: Defender, Dungeon Master, Watershed, Siege, Lair, Harvest King, Whodunit, Target, Allotments, Turncoat, Sonar, Minesweeper, Reversi, Mill, Blackout, Bridges, Memory and Tic-Tac-Toe.
+- **Ideas:** cards with further games that could be built.
+- **Loaded when played:** the code of a game is only loaded when it is opened, and stored in the background for offline play.
+- **One open round per game**, continued exactly where it was left.
+- **Rules and options** per game, undo where it reveals nothing.
+- **History** with name, result, score, moves and time, plus statistics per game.
+- **Light and dark theme**, offline PWA in landscape that updates itself.
+- **Help button** in Dungeon Master, which explains the rules in pictures.

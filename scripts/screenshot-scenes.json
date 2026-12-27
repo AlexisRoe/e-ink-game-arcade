@@ -1,0 +1,2575 @@
+[
+  {
+    "name": "start",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_sonar_v1": {
+        "options": {
+          "marks": "on"
+        },
+        "puzzle": {
+          "subs": [10, 40, 77],
+          "par": 12
+        },
+        "actions": [8, 72, 77, 40],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": null,
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "defender",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_defender_v1": {
+        "options": {
+          "level": "easy",
+          "pace": "slow",
+          "length": "waves"
+        },
+        "puzzle": {
+          "level": "easy",
+          "isEndless": false,
+          "seed": 1066785308,
+          "hills": [
+            1, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 2, 3, 2, 3, 2, 3, 3, 3, 3, 2, 3, 2, 3, 3, 3,
+            3, 2, 2, 3, 2, 1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 2, 2, 1, 0
+          ]
+        },
+        "actions": [
+          "up",
+          "up",
+          "up",
+          "faster",
+          "wait",
+          "fire",
+          "down",
+          "down",
+          "fire",
+          "wait",
+          "wait",
+          "fire",
+          "up",
+          "fire",
+          "fire",
+          "wait",
+          "fire",
+          "wait",
+          "fire",
+          "up",
+          "fire",
+          "wait",
+          "fire",
+          "wait",
+          "wait",
+          "down",
+          "wait",
+          "fire",
+          "up",
+          "wait",
+          "wait",
+          "fire",
+          "down",
+          "wait",
+          "wait",
+          "wait",
+          "down",
+          "wait",
+          "wait",
+          "wait",
+          "down",
+          "wait",
+          "wait",
+          "wait",
+          "down",
+          "fire",
+          "up",
+          "up",
+          "up",
+          "slower",
+          "down",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "down",
+          "wait",
+          "fire",
+          "down",
+          "faster",
+          "wait",
+          "wait",
+          "down",
+          "wait",
+          "wait",
+          "wait",
+          "fire",
+          "up",
+          "up",
+          "fire",
+          "fire",
+          "fire",
+          "up",
+          "slower",
+          "faster",
+          "up",
+          "up",
+          "wait",
+          "wait",
+          "wait",
+          "fire",
+          "down",
+          "fire",
+          "down",
+          "fire",
+          "fire",
+          "up",
+          "fire",
+          "up",
+          "bomb",
+          "wait",
+          "wait",
+          "down",
+          "fire",
+          "up",
+          "down",
+          "wait",
+          "wait",
+          "slower",
+          "fire",
+          "down",
+          "faster",
+          "down",
+          "wait",
+          "wait",
+          "wait",
+          "fire",
+          "up",
+          "up",
+          "down",
+          "wait",
+          "wait",
+          "wait",
+          "fire",
+          "down",
+          "down",
+          "wait",
+          "wait",
+          "fire",
+          "down",
+          "wait",
+          "wait",
+          "wait",
+          "slower",
+          "down",
+          "down",
+          "up",
+          "up",
+          "up",
+          "faster",
+          "down",
+          "wait",
+          "wait",
+          "wait",
+          "wait",
+          "up",
+          "wait",
+          "bomb",
+          "bomb",
+          "up",
+          "wait",
+          "wait",
+          "wait",
+          "up",
+          "wait",
+          "wait",
+          "wait",
+          "up",
+          "wait"
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "defender",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "dungeon-master",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_dungeon-master_v1": {
+        "options": {
+          "level": "easy"
+        },
+        "puzzle": {
+          "level": "easy",
+          "grounds": [
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "granite",
+            "vein",
+            "vein",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "granite",
+            "granite",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "floor",
+            "vein",
+            "rock",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite"
+          ],
+          "entrance": 70,
+          "treasure": 110,
+          "throne": 111
+        },
+        "actions": [
+          {
+            "type": "build",
+            "cell": 91,
+            "kind": "orc"
+          },
+          {
+            "type": "improve",
+            "cell": 91
+          },
+          {
+            "type": "build",
+            "cell": 71,
+            "kind": "spikes"
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "improve",
+            "cell": 91
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "build",
+            "cell": 78,
+            "kind": "crossbow"
+          },
+          {
+            "type": "improve",
+            "cell": 78
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "improve",
+            "cell": 78
+          },
+          {
+            "type": "build",
+            "cell": 89,
+            "kind": "crossbow"
+          },
+          {
+            "type": "improve",
+            "cell": 71
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "improve",
+            "cell": 89
+          },
+          {
+            "type": "improve",
+            "cell": 89
+          },
+          {
+            "type": "improve",
+            "cell": 71
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "build",
+            "cell": 90,
+            "kind": "crossbow"
+          },
+          {
+            "type": "improve",
+            "cell": 90
+          },
+          {
+            "type": "improve",
+            "cell": 90
+          },
+          {
+            "type": "build",
+            "cell": 72,
+            "kind": "spikes"
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "dungeon-master",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "dungeon-master-plan",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_dungeon-master_v1": {
+        "options": {
+          "level": "easy"
+        },
+        "puzzle": {
+          "level": "easy",
+          "grounds": [
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "granite",
+            "vein",
+            "vein",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "granite",
+            "granite",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "floor",
+            "vein",
+            "rock",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite"
+          ],
+          "entrance": 70,
+          "treasure": 110,
+          "throne": 111
+        },
+        "actions": [
+          {
+            "type": "dig",
+            "cell": 58
+          },
+          {
+            "type": "dig",
+            "cell": 59
+          },
+          {
+            "type": "build",
+            "kind": "arena",
+            "cell": 89
+          },
+          {
+            "type": "build",
+            "kind": "goblin",
+            "cell": 74
+          },
+          {
+            "type": "build",
+            "kind": "goblin",
+            "cell": 76
+          },
+          {
+            "type": "build",
+            "kind": "spikes",
+            "cell": 72
+          },
+          {
+            "type": "build",
+            "kind": "crossbow",
+            "cell": 61
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "dungeon-master",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": [
+      {
+        "eval": "document.querySelectorAll('.dungeon button')[89].click()"
+      }
+    ]
+  },
+  {
+    "name": "dungeon-master-help",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_dungeon-master_v1": {
+        "options": {
+          "level": "easy"
+        },
+        "puzzle": {
+          "level": "easy",
+          "grounds": [
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "granite",
+            "vein",
+            "vein",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "granite",
+            "granite",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "floor",
+            "vein",
+            "rock",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite"
+          ],
+          "entrance": 70,
+          "treasure": 110,
+          "throne": 111
+        },
+        "actions": [
+          {
+            "type": "build",
+            "cell": 91,
+            "kind": "orc"
+          },
+          {
+            "type": "improve",
+            "cell": 91
+          },
+          {
+            "type": "build",
+            "cell": 71,
+            "kind": "spikes"
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "improve",
+            "cell": 91
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "build",
+            "cell": 78,
+            "kind": "crossbow"
+          },
+          {
+            "type": "improve",
+            "cell": 78
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "improve",
+            "cell": 78
+          },
+          {
+            "type": "build",
+            "cell": 89,
+            "kind": "crossbow"
+          },
+          {
+            "type": "improve",
+            "cell": 71
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "improve",
+            "cell": 89
+          },
+          {
+            "type": "improve",
+            "cell": 89
+          },
+          {
+            "type": "improve",
+            "cell": 71
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "build",
+            "cell": 90,
+            "kind": "crossbow"
+          },
+          {
+            "type": "improve",
+            "cell": 90
+          },
+          {
+            "type": "improve",
+            "cell": 90
+          },
+          {
+            "type": "build",
+            "cell": 72,
+            "kind": "spikes"
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "dungeon-master",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": [
+      {
+        "click": "Help",
+        "wait": 400
+      }
+    ]
+  },
+  {
+    "name": "watershed",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_watershed_v1": {
+        "options": {
+          "level": "easy"
+        },
+        "puzzle": {
+          "heights": [
+            3, 3, 3, 3, 3, 1, 2, 3, 1, 0, 0, 3, 2, 2, 1, 2, 0, 0, 1, 2, 3, 1, 2, 1, 0, 0, 0, 0, 2,
+            2, 2, 3, 0, 1, 0, 1, 0, 1, 2, 3, 0, 1, 2, 0, 1, 0, 2, 3
+          ],
+          "spring": 42,
+          "fields": [25, 36, 32],
+          "village": 10
+        },
+        "actions": [
+          {
+            "type": "raise",
+            "cell": 9
+          },
+          {
+            "type": "dig",
+            "cell": 35
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "watershed",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "watershed-rain",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_watershed_v1": {
+        "options": {
+          "level": "easy"
+        },
+        "puzzle": {
+          "heights": [
+            3, 3, 3, 3, 3, 1, 2, 3, 1, 0, 0, 3, 2, 2, 1, 2, 0, 0, 1, 2, 3, 1, 2, 1, 0, 0, 0, 0, 2,
+            2, 2, 3, 0, 1, 0, 1, 0, 1, 2, 3, 0, 1, 2, 0, 1, 0, 2, 3
+          ],
+          "spring": 42,
+          "fields": [25, 36, 32],
+          "village": 10
+        },
+        "actions": [
+          {
+            "type": "raise",
+            "cell": 9
+          },
+          {
+            "type": "dig",
+            "cell": 35
+          },
+          {
+            "type": "rain"
+          },
+          {
+            "type": "flow"
+          },
+          {
+            "type": "flow"
+          },
+          {
+            "type": "flow"
+          },
+          {
+            "type": "flow"
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "watershed",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "siege",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_siege_v1": {
+        "options": {
+          "level": "easy"
+        },
+        "puzzle": {
+          "level": "easy",
+          "road": [
+            50, 51, 41, 31, 21, 11, 1, 2, 3, 13, 23, 33, 43, 44, 45, 35, 25, 15, 5, 6, 7, 17, 27,
+            37, 47, 57, 67, 68, 69
+          ]
+        },
+        "actions": [
+          {
+            "type": "build",
+            "cell": 34,
+            "kind": "ballista"
+          },
+          {
+            "type": "horn"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "upgrade",
+            "cell": 34
+          },
+          {
+            "type": "horn"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "upgrade",
+            "cell": 34
+          },
+          {
+            "type": "build",
+            "cell": 24,
+            "kind": "archers"
+          },
+          {
+            "type": "horn"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "build",
+            "cell": 14,
+            "kind": "ballista"
+          },
+          {
+            "type": "upgrade",
+            "cell": 24
+          },
+          {
+            "type": "upgrade",
+            "cell": 24
+          },
+          {
+            "type": "horn"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "siege",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "siege-plan",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_siege_v1": {
+        "options": {
+          "level": "easy"
+        },
+        "puzzle": {
+          "level": "easy",
+          "road": [
+            50, 51, 41, 31, 21, 11, 1, 2, 3, 13, 23, 33, 43, 44, 45, 35, 25, 15, 5, 6, 7, 17, 27,
+            37, 47, 57, 67, 68, 69
+          ]
+        },
+        "actions": [
+          {
+            "type": "build",
+            "cell": 34,
+            "kind": "ballista"
+          },
+          {
+            "type": "horn"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "upgrade",
+            "cell": 34
+          },
+          {
+            "type": "horn"
+          },
+          {
+            "type": "finish"
+          },
+          {
+            "type": "upgrade",
+            "cell": 34
+          },
+          {
+            "type": "build",
+            "cell": 24,
+            "kind": "archers"
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "siege",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": [
+      {
+        "eval": "document.querySelector('.siege .tower').click()"
+      }
+    ]
+  },
+  {
+    "name": "lair",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_lair_v1": {
+        "options": {
+          "level": "easy",
+          "hero": "knight"
+        },
+        "puzzle": {
+          "hero": "knight",
+          "rooms": [
+            "key",
+            "sword",
+            "potion",
+            "sword",
+            "rat",
+            "shrine",
+            "ogre",
+            "goblin",
+            "empty",
+            "orc",
+            "rat",
+            "dragon",
+            "entrance",
+            "shield",
+            "goblin",
+            "potion",
+            "orc",
+            "rat",
+            "key",
+            "shield",
+            "goblin",
+            "potion",
+            "sword",
+            "orc"
+          ],
+          "locked": [22, 21],
+          "passages": [
+            [16, 22],
+            [4, 5],
+            [9, 15],
+            [15, 21],
+            [13, 19],
+            [20, 21],
+            [4, 10],
+            [10, 16],
+            [8, 14],
+            [18, 19],
+            [5, 11],
+            [2, 8],
+            [0, 6],
+            [16, 17],
+            [1, 7],
+            [6, 12],
+            [13, 14],
+            [2, 3],
+            [7, 8],
+            [8, 9],
+            [12, 13],
+            [22, 23],
+            [21, 22],
+            [6, 7],
+            [0, 1],
+            [9, 10],
+            [17, 23],
+            [19, 20]
+          ],
+          "life": 11
+        },
+        "actions": [
+          {
+            "room": 13
+          },
+          {
+            "room": 19
+          },
+          {
+            "room": 18
+          },
+          {
+            "room": 14
+          },
+          {
+            "room": 8
+          },
+          {
+            "room": 2
+          },
+          {
+            "room": 3
+          },
+          {
+            "room": 7
+          },
+          {
+            "room": 1
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "lair",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "reversi",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_reversi_v1": {
+        "options": {
+          "level": "easy",
+          "size": "8",
+          "goal": "most"
+        },
+        "puzzle": {
+          "size": 6,
+          "level": "friend",
+          "goal": "most",
+          "human": 1
+        },
+        "actions": [22, 16, 9, 4, 17, 27, 26, 29, 23, 25, 35, 11, 5, 28],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "reversi",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "mill",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_mill_v1": {
+        "options": {
+          "level": "easy",
+          "board": "nine"
+        },
+        "puzzle": {
+          "board": "nine",
+          "level": "friend",
+          "human": 1
+        },
+        "actions": [
+          {
+            "from": null,
+            "to": 13,
+            "take": null
+          },
+          {
+            "from": null,
+            "to": 6,
+            "take": null
+          },
+          {
+            "from": null,
+            "to": 14,
+            "take": null
+          },
+          {
+            "from": null,
+            "to": 3,
+            "take": null
+          },
+          {
+            "from": null,
+            "to": 12,
+            "take": 6
+          },
+          {
+            "from": null,
+            "to": 1,
+            "take": null
+          },
+          {
+            "from": null,
+            "to": 22,
+            "take": null
+          },
+          {
+            "from": null,
+            "to": 4,
+            "take": null
+          },
+          {
+            "from": null,
+            "to": 0,
+            "take": null
+          },
+          {
+            "from": null,
+            "to": 16,
+            "take": null
+          },
+          {
+            "from": null,
+            "to": 23,
+            "take": null
+          },
+          {
+            "from": null,
+            "to": 20,
+            "take": null
+          },
+          {
+            "from": null,
+            "to": 21,
+            "take": 4
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "mill",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "ideas",
+    "width": 1280,
+    "height": 800,
+    "storage": {},
+    "steps": [
+      {
+        "click": "Ideas",
+        "wait": 400
+      }
+    ]
+  },
+  {
+    "name": "whodunit",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_whodunit_v1": {
+        "options": {
+          "size": "3"
+        },
+        "puzzle": {
+          "suspects": [1, 2, 4, 5],
+          "weapons": [0, 2, 3, 4],
+          "rooms": [1, 4, 5, 7],
+          "roomOf": [1, 0, 3, 2],
+          "weaponOf": [3, 1, 0, 2],
+          "scene": 3,
+          "clues": [
+            {
+              "kind": "either-room",
+              "a": 3,
+              "b": 1,
+              "c": 2
+            },
+            {
+              "kind": "not-lay",
+              "a": 1,
+              "b": 2
+            },
+            {
+              "kind": "not-in",
+              "a": 2,
+              "b": 0
+            },
+            {
+              "kind": "not-lay",
+              "a": 3,
+              "b": 0
+            },
+            {
+              "kind": "not-in",
+              "a": 3,
+              "b": 1
+            },
+            {
+              "kind": "not-had",
+              "a": 1,
+              "b": 0
+            },
+            {
+              "kind": "not-in",
+              "a": 0,
+              "b": 0
+            },
+            {
+              "kind": "not-in",
+              "a": 0,
+              "b": 3
+            },
+            {
+              "kind": "either-weapon",
+              "a": 3,
+              "b": 1,
+              "c": 2
+            },
+            {
+              "kind": "either-weapon",
+              "a": 0,
+              "b": 1,
+              "c": 3
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "note",
+            "block": "suspect-room",
+            "row": 0,
+            "col": 1,
+            "note": "yes"
+          },
+          {
+            "type": "note",
+            "block": "suspect-room",
+            "row": 1,
+            "col": 0,
+            "note": "yes"
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "whodunit",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "target",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_target_v1": {
+        "options": {
+          "level": "easy",
+          "use": "some"
+        },
+        "puzzle": {
+          "mustUseAll": false,
+          "tasks": [
+            {
+              "target": 247,
+              "tiles": [1, 1, 5, 8, 20],
+              "solution": [
+                {
+                  "a": 2,
+                  "operator": "+",
+                  "b": 3
+                },
+                {
+                  "a": 4,
+                  "operator": "−",
+                  "b": 1
+                },
+                {
+                  "a": 1,
+                  "operator": "×",
+                  "b": 3
+                }
+              ]
+            },
+            {
+              "target": 78,
+              "tiles": [10, 20, 8, 5, 9],
+              "solution": [
+                {
+                  "a": 0,
+                  "operator": "×",
+                  "b": 4
+                },
+                {
+                  "a": 1,
+                  "operator": "−",
+                  "b": 2
+                },
+                {
+                  "a": 4,
+                  "operator": "−",
+                  "b": 2
+                }
+              ]
+            },
+            {
+              "target": 271,
+              "tiles": [1, 9, 5, 1, 25],
+              "solution": [
+                {
+                  "a": 2,
+                  "operator": "+",
+                  "b": 4
+                },
+                {
+                  "a": 1,
+                  "operator": "×",
+                  "b": 4
+                },
+                {
+                  "a": 3,
+                  "operator": "+",
+                  "b": 4
+                }
+              ]
+            },
+            {
+              "target": 69,
+              "tiles": [1, 2, 2, 5, 25],
+              "solution": [
+                {
+                  "a": 3,
+                  "operator": "−",
+                  "b": 2
+                },
+                {
+                  "a": 4,
+                  "operator": "−",
+                  "b": 1
+                },
+                {
+                  "a": 1,
+                  "operator": "×",
+                  "b": 2
+                }
+              ]
+            },
+            {
+              "target": 23,
+              "tiles": [3, 2, 4, 12, 2],
+              "solution": [
+                {
+                  "a": 0,
+                  "operator": "−",
+                  "b": 1
+                },
+                {
+                  "a": 3,
+                  "operator": "×",
+                  "b": 4
+                },
+                {
+                  "a": 4,
+                  "operator": "−",
+                  "b": 1
+                }
+              ]
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "combine",
+            "a": 2,
+            "operator": "+",
+            "b": 3
+          },
+          {
+            "type": "combine",
+            "a": 4,
+            "operator": "−",
+            "b": 1
+          },
+          {
+            "type": "combine",
+            "a": 1,
+            "operator": "×",
+            "b": 3
+          },
+          {
+            "type": "combine",
+            "a": 0,
+            "operator": "×",
+            "b": 4
+          },
+          {
+            "type": "combine",
+            "a": 1,
+            "operator": "−",
+            "b": 2
+          },
+          {
+            "type": "combine",
+            "a": 4,
+            "operator": "−",
+            "b": 2
+          },
+          {
+            "type": "combine",
+            "a": 2,
+            "operator": "+",
+            "b": 4
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "target",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "allotments",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_allotments_v1": {
+        "options": {
+          "field": "small",
+          "numbers": "all"
+        },
+        "puzzle": {
+          "field": "small",
+          "clues": [
+            {
+              "cell": 1,
+              "size": 5
+            },
+            {
+              "cell": 8,
+              "size": 4
+            },
+            {
+              "cell": 12,
+              "size": 3
+            },
+            {
+              "cell": 14,
+              "size": 2
+            },
+            {
+              "cell": 19,
+              "size": 4
+            },
+            {
+              "cell": 21,
+              "size": 3
+            },
+            {
+              "cell": 26,
+              "size": 2
+            },
+            {
+              "cell": 28,
+              "size": 3
+            },
+            {
+              "cell": 31,
+              "size": 5
+            },
+            {
+              "cell": 35,
+              "size": 5
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "fence",
+            "from": 1,
+            "to": 5
+          },
+          {
+            "type": "fence",
+            "from": 7,
+            "to": 10
+          },
+          {
+            "type": "fence",
+            "from": 0,
+            "to": 12
+          },
+          {
+            "type": "fence",
+            "from": 13,
+            "to": 14
+          },
+          {
+            "type": "fence",
+            "from": 18,
+            "to": 25
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "allotments",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "harvest-king",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_harvest-king_v1": {
+        "options": {
+          "level": "easy",
+          "sight": "10"
+        },
+        "puzzle": {
+          "years": [
+            {
+              "harvest": 3,
+              "raid": 0
+            },
+            {
+              "harvest": 2,
+              "raid": 5
+            },
+            {
+              "harvest": 4,
+              "raid": 0
+            },
+            {
+              "harvest": 2,
+              "raid": 7
+            },
+            {
+              "harvest": 1,
+              "raid": 0
+            },
+            {
+              "harvest": 1,
+              "raid": 7
+            },
+            {
+              "harvest": 3,
+              "raid": 6
+            },
+            {
+              "harvest": 2,
+              "raid": 0
+            },
+            {
+              "harvest": 1,
+              "raid": 0
+            },
+            {
+              "harvest": 1,
+              "raid": 3
+            }
+          ],
+          "sight": 10,
+          "target": 41,
+          "solution": [
+            {
+              "farmers": 10,
+              "guards": 0,
+              "masons": 0,
+              "hasFeast": true
+            },
+            {
+              "farmers": 0,
+              "guards": 2,
+              "masons": 9,
+              "hasFeast": true
+            },
+            {
+              "farmers": 12,
+              "guards": 0,
+              "masons": 0,
+              "hasFeast": true
+            },
+            {
+              "farmers": 4,
+              "guards": 4,
+              "masons": 0,
+              "hasFeast": true
+            },
+            {
+              "farmers": 0,
+              "guards": 0,
+              "masons": 0,
+              "hasFeast": true
+            },
+            {
+              "farmers": 2,
+              "guards": 4,
+              "masons": 0,
+              "hasFeast": false
+            },
+            {
+              "farmers": 13,
+              "guards": 2,
+              "masons": 0,
+              "hasFeast": false
+            },
+            {
+              "farmers": 2,
+              "guards": 0,
+              "masons": 0,
+              "hasFeast": false
+            },
+            {
+              "farmers": 0,
+              "guards": 0,
+              "masons": 0,
+              "hasFeast": false
+            },
+            {
+              "farmers": 13,
+              "guards": 0,
+              "masons": 0,
+              "hasFeast": false
+            }
+          ]
+        },
+        "actions": [
+          {
+            "farmers": 10,
+            "guards": 0,
+            "masons": 0,
+            "hasFeast": true
+          },
+          {
+            "farmers": 0,
+            "guards": 2,
+            "masons": 9,
+            "hasFeast": true
+          },
+          {
+            "farmers": 12,
+            "guards": 0,
+            "masons": 0,
+            "hasFeast": true
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "harvest-king",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "turncoat",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_turncoat_v1": {
+        "options": {
+          "pieces": "7"
+        },
+        "puzzle": {
+          "cells": [
+            null,
+            null,
+            "bishop",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "knight",
+            null,
+            null,
+            null,
+            "knight",
+            null,
+            "queen",
+            "knight",
+            null,
+            null,
+            "king",
+            "pawn",
+            null,
+            null,
+            null
+          ]
+        },
+        "actions": [
+          {
+            "from": 2,
+            "to": 14
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "turncoat",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": [
+      {
+        "eval": "document.querySelector('.turncoat button svg').parentElement.click()"
+      }
+    ]
+  },
+  {
+    "name": "sonar",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_sonar_v1": {
+        "options": {
+          "marks": "on"
+        },
+        "puzzle": {
+          "subs": [10, 40, 77],
+          "par": 12
+        },
+        "actions": [8, 72, 77, 40, 1],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "sonar",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "minesweeper",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_minesweeper_v1": {
+        "options": {
+          "field": "small"
+        },
+        "puzzle": {
+          "field": "small",
+          "order": [
+            17, 58, 47, 75, 36, 32, 4, 61, 39, 19, 31, 67, 16, 80, 29, 64, 40, 22, 34, 44, 73, 43,
+            2, 45, 69, 7, 33, 8, 9, 74, 20, 78, 13, 6, 28, 63, 46, 21, 53, 35, 23, 37, 24, 62, 18,
+            57, 59, 14, 10, 27, 11, 49, 50, 65, 38, 55, 48, 54, 71, 56, 60, 12, 25, 72, 76, 51, 30,
+            3, 1, 26, 66, 77, 70, 68, 79, 5, 41, 15, 52, 0, 42
+          ]
+        },
+        "actions": [
+          {
+            "type": "dig",
+            "cell": 40
+          },
+          {
+            "type": "dig",
+            "cell": 80
+          },
+          {
+            "type": "dig",
+            "cell": 64
+          },
+          {
+            "type": "dig",
+            "cell": 2
+          },
+          {
+            "type": "dig",
+            "cell": 7
+          },
+          {
+            "type": "dig",
+            "cell": 8
+          },
+          {
+            "type": "dig",
+            "cell": 6
+          },
+          {
+            "type": "dig",
+            "cell": 28
+          },
+          {
+            "type": "dig",
+            "cell": 37
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "minesweeper",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "blackout",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_blackout_v1": {
+        "options": {
+          "size": "3"
+        },
+        "puzzle": {
+          "size": 3,
+          "lights": [false, true, true, true, true, true, false, true, true]
+        },
+        "actions": [0],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "blackout",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "bridges",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_bridges_v1": {
+        "options": {
+          "sea": "small"
+        },
+        "puzzle": {
+          "sea": "small",
+          "cells": [5, 8, 9, 13, 26, 45, 47, 50, 53],
+          "needs": [4, 3, 3, 2, 2, 2, 2, 5, 3]
+        },
+        "actions": [0, 0, 1, 1, 2, 3, 3],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "bridges",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": [
+      {
+        "eval": "document.querySelectorAll('.bridges button')[3].click()"
+      }
+    ]
+  },
+  {
+    "name": "memory",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_memory_v1": {
+        "options": {
+          "cards": "20"
+        },
+        "puzzle": {
+          "deck": [12, 1, 1, 12, 10, 0, 8, 7, 10, 0, 7, 8]
+        },
+        "actions": [0, 3, 1, 2, 4],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "memory",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "tic-tac-toe",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_tic-tac-toe_v1": {
+        "options": {
+          "level": "medium"
+        },
+        "puzzle": {
+          "level": "easy",
+          "first": "X"
+        },
+        "actions": [0, 3, 1, 4],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "tic-tac-toe",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "dark",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_bridges_v1": {
+        "options": {
+          "sea": "small"
+        },
+        "puzzle": {
+          "sea": "small",
+          "cells": [5, 8, 9, 13, 26, 45, 47, 50, 53],
+          "needs": [4, 3, 3, 2, 2, 2, 2, 5, 3]
+        },
+        "actions": [0, 0, 1, 1, 2, 3, 3],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "bridges",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "dark",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "rules",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_turncoat_v1": {
+        "options": {
+          "pieces": "7"
+        },
+        "puzzle": {
+          "cells": [
+            null,
+            null,
+            "bishop",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "knight",
+            null,
+            null,
+            null,
+            "knight",
+            null,
+            "queen",
+            "knight",
+            null,
+            null,
+            "king",
+            "pawn",
+            null,
+            null,
+            null
+          ]
+        },
+        "actions": [
+          {
+            "from": 2,
+            "to": 14
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "turncoat",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": [
+      {
+        "click": "Menu"
+      },
+      {
+        "click": "Rules",
+        "wait": 400
+      }
+    ]
+  },
+  {
+    "name": "history",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_history_v1": [
+        {
+          "n": 1,
+          "name": "ALEX",
+          "game": "minesweeper",
+          "setup": "9 × 9, 10 mines",
+          "result": "lost",
+          "score": null,
+          "moves": 14,
+          "playedMs": 95000,
+          "end": 1797755400000
+        },
+        {
+          "n": 2,
+          "name": "MIA",
+          "game": "sonar",
+          "setup": "With marks",
+          "result": "won",
+          "score": 120,
+          "moves": 9,
+          "playedMs": 141000,
+          "end": 1797760800000
+        },
+        {
+          "n": 3,
+          "name": "ALEX",
+          "game": "turncoat",
+          "setup": "7 pieces",
+          "result": "won",
+          "score": null,
+          "moves": 6,
+          "playedMs": 210000,
+          "end": 1797766200000
+        },
+        {
+          "n": 4,
+          "name": "MIA",
+          "game": "tic-tac-toe",
+          "setup": "Tablet, medium",
+          "result": "draw",
+          "score": null,
+          "moves": 5,
+          "playedMs": 32000,
+          "end": 1797771600000
+        },
+        {
+          "n": 5,
+          "name": "ALEX",
+          "game": "watershed",
+          "setup": "",
+          "result": "won",
+          "score": null,
+          "moves": 4,
+          "playedMs": 185000,
+          "end": 1797777000000
+        },
+        {
+          "n": 6,
+          "name": "MIA",
+          "game": "bridges",
+          "setup": "15 islands",
+          "result": "won",
+          "score": null,
+          "moves": 31,
+          "playedMs": 420000,
+          "end": 1797782400000
+        }
+      ],
+      "arcade_settings_v1": {
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": [
+      {
+        "click": "History"
+      }
+    ]
+  }
+]

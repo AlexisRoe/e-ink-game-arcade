@@ -1,0 +1,137 @@
+import type { ReactNode } from "react";
+import type { Building, HeroKind } from "./dungeon.constants";
+
+/** Everything that has a picture. */
+export type PictureName =
+  Building | HeroKind | "dig" | "entrance" | "treasure" | "throne" | "bolt" | "vein" | "granite";
+
+/** Pictures on a 40 × 40 area. Heroes are filled, minions have horns or ears and white faces. */
+const PICTURES: Readonly<Record<PictureName, ReactNode>> = {
+  dig: <path d="M8,34L26,14M12,8q14,-2 22,16q-6,-8 -14,-10q-6,-4 -8,-6z" fill="none" />,
+  entrance: (
+    <>
+      <path d="M8,37V17a12,12 0 0 1 24,0v20z" fill="none" />
+      <path d="M12,25h14M21,19l6,6l-6,6" fill="none" />
+    </>
+  ),
+  treasure: (
+    <>
+      <path d="M5,18a8,9 0 0 1 8,-9h14a8,9 0 0 1 8,9v16H5z" fill="currentColor" />
+      <path d="M5,20h30M20,17v8" stroke="var(--paper)" strokeWidth="3" />
+    </>
+  ),
+  throne: (
+    <>
+      <path d="M8,37V6l6,6l6,-8l6,8l6,-6v31z" fill="currentColor" />
+      <path d="M14,20l5,3M26,20l-5,3M14,30q6,-4 12,0" stroke="var(--paper)" fill="none" />
+    </>
+  ),
+  bolt: <path d="M23,3L9,23h9l-3,14l16,-21h-10z" fill="currentColor" />,
+  vein: (
+    <path
+      d="M12,8l5,5l-5,5l-5,-5zM28,14l5,5l-5,5l-5,-5zM15,24l5,5l-5,5l-5,-5z"
+      fill="var(--paper)"
+    />
+  ),
+  granite: <path d="M4,4l32,32M20,4l16,16M4,20l16,16M36,4L4,36M20,4L4,20M36,20L20,36" />,
+  spikes: <path d="M3,35l5,-22l5,22l5,-22l5,22l5,-22l5,22z" fill="var(--paper)" />,
+  tar: (
+    <>
+      <path
+        d="M5,25c-2,-9 8,-9 11,-13c4,-5 13,-3 13,4c0,4 8,4 6,11c-2,8 -28,9 -30,-2z"
+        fill="currentColor"
+      />
+      <circle cx="18" cy="22" r="3" fill="var(--paper)" stroke="none" />
+      <circle cx="26" cy="26" r="2" fill="var(--paper)" stroke="none" />
+    </>
+  ),
+  crossbow: (
+    <>
+      <path d="M5,20q15,-14 30,0M5,20l15,7l15,-7M20,5v31" fill="none" />
+      <path d="M15,11l5,-7l5,7" fill="none" />
+    </>
+  ),
+  goblin: (
+    <>
+      <path d="M11,15L2,10l7,14q3,9 11,9t11,-9l7,-14l-9,5q-9,-9 -18,0z" fill="var(--paper)" />
+      <path d="M15,19v3M25,19v3M14,27l3,-2l3,2l3,-2l3,2" fill="none" />
+    </>
+  ),
+  imp: (
+    <>
+      <path d="M12,15L9,4l8,7h6l8,-7l-3,11q3,8 -8,14q-11,-6 -8,-14z" fill="var(--paper)" />
+      <path d="M16,18v2M24,18v2M20,29q0,8 8,7l-3,-3" fill="none" />
+    </>
+  ),
+  orc: (
+    <>
+      <path d="M7,34V18Q7,6 20,6t13,12v16z" fill="var(--paper)" />
+      <path d="M11,15l6,3M29,15l-6,3M12,34v-9l4,3h8l4,-3v9" fill="none" />
+    </>
+  ),
+  kitchen: (
+    <path
+      d="M6,18h28l-3,16H9zM3,18h34M14,13q-3,-4 0,-8M20,13q-3,-4 0,-8M26,13q-3,-4 0,-8"
+      fill="none"
+    />
+  ),
+  arena: <path d="M7,6l22,24M33,6L11,30M24,33l9,-8M7,25l9,8M31,31l4,4M9,31l-4,4" fill="none" />,
+  crypt: <path d="M9,36V15a11,11 0 0 1 22,0v21M4,36h32M20,13v14M15,18h10" fill="none" />,
+  mine: (
+    <>
+      <path d="M4,17h32l-5,13H9z" fill="none" />
+      <circle cx="13" cy="34" r="3" fill="none" />
+      <circle cx="27" cy="34" r="3" fill="none" />
+      <path d="M12,12l4,-5l4,5l4,-5l4,5" fill="none" />
+    </>
+  ),
+  warrior: (
+    <>
+      <circle cx="16" cy="10" r="6" fill="currentColor" />
+      <path d="M6,36c0,-12 3,-18 10,-18s10,6 10,18z" fill="currentColor" />
+      <path d="M33,6v26M28,26h10" fill="none" />
+    </>
+  ),
+  thief: (
+    <>
+      <path d="M20,3q13,8 13,33H7Q7,11 20,3z" fill="currentColor" />
+      <path d="M13,16h14" stroke="var(--paper)" strokeWidth="6" />
+      <path d="M17,16h0.1M23,16h0.1" strokeWidth="3.5" strokeLinecap="round" />
+    </>
+  ),
+  cleric: (
+    <>
+      <circle cx="20" cy="9" r="6" fill="currentColor" />
+      <path d="M6,37c0,-14 5,-20 14,-20s14,6 14,20z" fill="currentColor" />
+      <path d="M20,20v13M14,26h12" stroke="var(--paper)" strokeWidth="4" />
+    </>
+  ),
+  knight: (
+    <>
+      <path d="M8,36V17a12,13 0 0 1 24,0v19z" fill="currentColor" />
+      <path d="M12,18h16M20,18v13" stroke="var(--paper)" strokeWidth="3" />
+    </>
+  ),
+  champion: (
+    <>
+      <path d="M9,37V20a11,10 0 0 1 22,0v17z" fill="currentColor" />
+      <path d="M9,12L7,2l7,5l6,-6l6,6l7,-5l-2,10z" fill="currentColor" />
+      <path d="M12,21h16M20,21v12" stroke="var(--paper)" strokeWidth="3" />
+    </>
+  ),
+};
+
+/** Picture of a building, a hero, or something in the mountain. */
+export function Picture({ name }: { name: PictureName }) {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      aria-hidden="true"
+      stroke="currentColor"
+      strokeWidth="2.5"
+      strokeLinejoin="round"
+    >
+      {PICTURES[name]}
+    </svg>
+  );
+}

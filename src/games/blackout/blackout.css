@@ -1,0 +1,13 @@
+.grid.blackout {
+  --cell: min(calc(100cqw / var(--cols)), calc(100cqh / var(--rows)), 180px);
+}
+.blackout button {
+  place-self: center;
+  width: calc(var(--cell) - 10px);
+  height: calc(var(--cell) - 10px);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+}
+.blackout .off {
+  background: var(--ink);
+}

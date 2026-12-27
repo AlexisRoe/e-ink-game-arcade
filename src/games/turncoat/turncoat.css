@@ -1,0 +1,14 @@
+.turncoat button {
+  padding: 8%;
+}
+.turncoat .dark {
+  background: var(--soft);
+}
+.turncoat .selected {
+  outline: 6px solid var(--ink);
+  outline-offset: -6px;
+}
+.turncoat .target {
+  outline: 5px dashed var(--ink);
+  outline-offset: -5px;
+}

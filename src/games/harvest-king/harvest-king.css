@@ -1,0 +1,98 @@
+.kingdom {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 5cqh, 40px);
+  width: min(100%, 860px);
+}
+.almanac {
+  table-layout: fixed;
+  font-size: 20px;
+}
+.almanac th,
+.almanac td {
+  padding: 10px 2px;
+  border: 1px solid var(--ink);
+  text-align: center;
+  vertical-align: middle;
+}
+.almanac [scope="row"] {
+  width: 120px;
+  padding-left: 8px;
+  font-size: 15px;
+  text-align: left;
+}
+/* The current year is inverted; years that are over are struck out. */
+.almanac .now {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+.almanac .past {
+  text-decoration: line-through;
+}
+.jobs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.job {
+  display: grid;
+  grid-template-columns: 100px 72px 56px 72px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+}
+.job button {
+  min-height: 60px;
+  padding: 0;
+  font-size: 30px;
+  line-height: 1;
+}
+.job output {
+  font-size: 30px;
+  font-weight: 700;
+  text-align: center;
+}
+.job span {
+  font-size: 16px;
+}
+.side.reign {
+  width: 260px;
+}
+.forecast {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Losses are framed, so they are not overlooked. */
+.forecast .bad {
+  padding: 6px 8px;
+  border: 3px solid var(--ink);
+  font-weight: 700;
+}
+.reign small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.reign [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* Set apart from the plan: it lets the year pass. */
+.reign .end-year {
+  min-height: 72px;
+  border-width: 4px;
+  font-size: 18px;
+}
+@media (orientation: portrait) {
+  .job {
+    grid-template-columns: 80px 56px 40px 56px 1fr;
+  }
+  .almanac [scope="row"] {
+    width: 84px;
+  }
+}
