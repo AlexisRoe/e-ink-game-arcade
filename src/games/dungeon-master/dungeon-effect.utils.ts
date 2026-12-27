@@ -12,11 +12,16 @@ import {
 import type { DungeonState } from "./dungeon.types";
 import { damageOf } from "./dungeon-damage.utils";
 import type { Effect, EffectOf } from "./dungeon-effect.types";
-import { floorWithin, inWords, partnersOf, withHelpers } from "./dungeon-effect-parts.utils";
+import {
+  floorWithin,
+  inWords,
+  partnersOf,
+  restText,
+  withHelpers,
+} from "./dungeon-effect-parts.utils";
 import { SUPPORT_EFFECTS } from "./dungeon-effect-support.utils";
 import { TRAP_EFFECTS } from "./dungeon-effect-traps.utils";
 import { distancesTo, wayTo } from "./dungeon-map.utils";
-import { restOf } from "./dungeon-rooms.utils";
 
 /** Something that strikes heroes in reach. */
 const fighter =
@@ -40,8 +45,6 @@ const helper =
   (state, cell) => {
     const { entrance, treasure } = state;
     const partners = partnersOf(state, cell);
-    const rest = restOf(state, cell);
-    const ready = rest > 0 ? `Rests ${rest} more ${rest === 1 ? "step" : "steps"}.` : "Ready.";
 
     return {
       // Nothing can be placed on the entrance and the treasure.
@@ -49,7 +52,7 @@ const helper =
         (at) => at !== entrance && at !== treasure,
       ),
       partners,
-      text: `${textOf(ready)} Helping ${partners.length} now.`,
+      text: `${textOf(restText(state, cell))} Helping ${partners.length} now.`,
     };
   };
 

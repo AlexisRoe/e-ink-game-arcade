@@ -3,16 +3,20 @@ import type { DungeonState } from "./dungeon.types";
 import type { EffectOf } from "./dungeon-effect.types";
 import { reachBetween } from "./dungeon-map.utils";
 import { BUILDING_NAMES } from "./dungeon-names.constants";
-import { isMinion, isRoom } from "./dungeon-rooms.utils";
+import { isMinion, isRoom, restOf } from "./dungeon-rooms.utils";
 
 /** Traps a workshop makes stronger. */
 const FORGED: readonly Building[] = ["spikes", "crossbow", "ballista", "vent"];
 
-/** True when a room does something for a building. An arena is no help for who does not fight. */
+/**
+ * True when a room does something for a building. An arena is no help for who does not fight, and an
+ * altar is no help at all.
+ */
 export function helps(room: Room, kind: Building): boolean {
   switch (room) {
     case "mine":
     case "prison":
+    case "altar":
       return false;
     case "workshop":
       return FORGED.includes(kind);
@@ -63,6 +67,13 @@ export function withHelpers(
   );
 
   return names.length > 0 ? `${text} Helped by: ${names.join(", ")}.` : text;
+}
+
+/** How long the room on `cell` still rests. */
+export function restText(state: DungeonState, cell: number): string {
+  const rest = restOf(state, cell);
+
+  return rest > 0 ? `Rests ${rest} more ${rest === 1 ? "step" : "steps"}.` : "Ready.";
 }
 
 /** Effect of a building that affects no tile. */
