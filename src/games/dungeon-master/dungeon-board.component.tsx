@@ -3,14 +3,14 @@ import type { BoardProps } from "@/arcade/game.types";
 import { BoardGrid } from "@/features/board/board-grid.component";
 import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { MAP } from "./dungeon.constants";
-import type { DungeonAction, DungeonState } from "./dungeon.types";
-import { isRoom, obstacle } from "./dungeon.utils";
+import type { DungeonAction, DungeonState, WorkAction } from "./dungeon.types";
+import { obstacle } from "./dungeon.utils";
 import { effectOf } from "./dungeon-effect.utils";
 import { heroWay } from "./dungeon-map.utils";
 import { OBSTACLE_TEXTS } from "./dungeon-names.constants";
 import { DungeonPanel, type Tool } from "./dungeon-panel.component";
 import { isRunning } from "./dungeon-raid.utils";
-import { fullHealth, restOf } from "./dungeon-rooms.utils";
+import { fullHealth, isRoom, restOf } from "./dungeon-rooms.utils";
 import { Tile, type TileProps } from "./dungeon-tile.component";
 
 /** Time between two steps in milliseconds; slow enough for an e-ink refresh. */
@@ -65,7 +65,7 @@ export function DungeonBoard({
 
     setSelected(null);
 
-    const action: DungeonAction & { cell: number } =
+    const action: WorkAction =
       tool === "dig"
         ? { type: grounds[cell] === "floor" ? "fill" : "dig", cell }
         : { type: "build", cell, kind: tool };
@@ -103,7 +103,7 @@ export function DungeonBoard({
               building={item?.kind}
               level={item?.level ?? 0}
               health={item?.health ?? 0}
-              fullHealth={item ? fullHealth(item) : 0}
+              fullHealth={item ? fullHealth(item, state.master) : 0}
               isResting={
                 item !== null && item !== undefined && isRoom(item.kind) && restOf(state, cell) > 0
               }

@@ -2,9 +2,9 @@ import { memo } from "react";
 import { cellName } from "@/utils/grid.utils";
 import { type Building, type HeroKind, MAP } from "./dungeon.constants";
 import type { Ground } from "./dungeon.types";
-import { isRoom } from "./dungeon.utils";
 import { BUILDING_NAMES, HERO_NAMES } from "./dungeon-names.constants";
 import { Picture, type PictureName } from "./dungeon-pictures.component";
+import { isRoom } from "./dungeon-rooms.utils";
 
 /** Levels as they are written on a building. */
 const NUMERALS = ["", "I", "II", "III"];

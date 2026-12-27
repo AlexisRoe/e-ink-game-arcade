@@ -1,6 +1,5 @@
 import { withItem } from "@/utils/grid.utils";
 import {
-  ARENA_DAMAGE,
   BOLTS,
   FIGHTERS,
   GOLD,
@@ -10,25 +9,27 @@ import {
   LEVELS,
   type Level,
   MASTER_DAMAGE,
-  REMAINS_MOST,
   SPELL,
   SPELLS,
   TAR_STEPS,
   WAVE_BREAK,
 } from "./dungeon.constants";
 import type { DungeonState, Group, Hero } from "./dungeon.types";
+import { byUrgency, damageOf, hurt, ignited, withHero } from "./dungeon-damage.utils";
+import { boltsPerWave } from "./dungeon-economy.utils";
+import { onBroken, onEnter } from "./dungeon-floor.utils";
 import {
   type DecoyWays,
   decoyWays,
   distancesTo,
-  hasRoom,
   nearestDecoy,
   nextTile,
   reachBetween,
 } from "./dungeon-map.utils";
 import { isMinion, minedGold, recover, runRooms } from "./dungeon-rooms.utils";
 import { moveSkeletons, raiseSkeletons } from "./dungeon-undead.utils";
-import { drawAt } from "./dungeon-waves.utils";
+import { fireWalls } from "./dungeon-walls.utils";
+import { drawAt, waveOf } from "./dungeon-waves.utils";
 
 /** Health of a new hero. */
 export const healthOf = ({ kind, strength }: Omit<Group, "count">, level: Level): number =>
@@ -38,35 +39,6 @@ export const healthOf = ({ kind, strength }: Omit<Group, "count">, level: Level)
 const goldOf = ({ kind, strength }: Omit<Group, "count">): number =>
   Math.max(1, Math.round(HEROES[kind].gold * strength));
 
-/** Damage of something built on `cell` per step, with the help of an arena; 0 when it does not fight. */
-export function damageOf(state: Pick<DungeonState, "built">, cell: number): number {
-  const item = state.built[cell];
-
-  if (!item || !(item.kind in FIGHTERS)) return 0;
-
-  const { damage } = FIGHTERS[item.kind as keyof typeof FIGHTERS];
-  const training = isMinion(item.kind) && hasRoom(state, cell, "arena") ? ARENA_DAMAGE : 0;
-
-  return (damage + training) * item.level;
-}
-
-/** Takes health from heroes, pays for the defeated ones and returns their chests. */
-function hurt(state: DungeonState, targets: readonly Hero[], damage: number): DungeonState {
-  const ids = new Set(targets.map(({ id }) => id));
-  const hit = state.heroes.map((hero) =>
-    ids.has(hero.id) ? { ...hero, health: hero.health - damage } : hero,
-  );
-  const fallen = hit.filter(({ health }) => health <= 0);
-
-  return {
-    ...state,
-    heroes: hit.filter(({ health }) => health > 0),
-    gold: state.gold + fallen.reduce((sum, { gold }) => sum + gold, 0),
-    remains: Math.min(REMAINS_MOST, state.remains + fallen.length),
-    chests: state.chests + fallen.filter(({ hasChest }) => hasChest).length,
-  };
-}
-
 /** Strikes every hero on a tile with a bolt; null without a bolt or a hero there. */
 export function strike(state: DungeonState, cell: number): DungeonState | null {
   const targets = state.heroes.filter(({ at }) => at === cell);
@@ -75,12 +47,6 @@ export function strike(state: DungeonState, cell: number): DungeonState | null {
 
   return settle({ ...hurt(state, targets, BOLTS.damage), bolts: state.bolts - 1 });
 }
-
-/** Changes one hero. */
-const withHero = (state: DungeonState, hero: Hero): DungeonState => ({
-  ...state,
-  heroes: state.heroes.map((other) => (other.id === hero.id ? hero : other)),
-});
 
 /** Ways to the places heroes walk to. They do not change during a step. */
 interface Ways {
@@ -136,11 +102,9 @@ function advance(state: DungeonState, hero: Hero, ways: Ways): DungeonState {
 
   if (guard && guard.health > 0) {
     const health = Math.max(0, guard.health - damage);
+    const struck = { ...state, built: withItem(state.built, next, { ...guard, health }) };
 
-    // An emptied gold chest is gone for good, and the next hero already walks on.
-    const left = guard.kind === "decoy" && health === 0 ? null : { ...guard, health };
-
-    return { ...state, built: withItem(state.built, next, left) };
+    return health === 0 ? onBroken(struck, next) : struck;
   }
 
   if (hero.hasChest && next === state.entrance) {
@@ -150,10 +114,9 @@ function advance(state: DungeonState, hero: Hero, ways: Ways): DungeonState {
   const takes = way === ways.treasure && next === state.treasure;
   const stuck = guard?.kind === "tar" ? guard.level * TAR_STEPS : 0;
 
-  return {
-    ...withHero(state, { ...hero, at: next, stuck, hasChest: hero.hasChest || takes }),
-    chests: state.chests - Number(takes),
-  };
+  const moved = withHero(state, { ...hero, at: next, stuck, hasChest: hero.hasChest || takes });
+
+  return onEnter({ ...moved, chests: state.chests - Number(takes) }, hero.id);
 }
 
 /** Moves every hero by its speed. A fight, tar, ice and the end of the way stop it. */
@@ -212,11 +175,7 @@ function castSpell(state: DungeonState, cell: number, target: Hero, damage: numb
   }
 
   // Also instead of ice, as long as the hero is safe from it.
-  return withHero(state, {
-    ...target,
-    burning: SPELL.burning,
-    burnDamage: Math.max(damage, target.burning > 0 ? target.burnDamage : 0),
-  });
+  return withHero(state, ignited(target, damage, SPELL.burning));
 }
 
 /** Lets the flames hurt every burning hero. */
@@ -234,15 +193,12 @@ function burn(state: DungeonState): DungeonState {
 
 /** Lets traps, minions and the master strike. They aim at the hero closest to the throne. */
 function defend(state: DungeonState): DungeonState {
-  const distances = distancesTo(state, state.throne);
-  const urgency = ({ at, hasChest }: Hero) => (hasChest ? -1 : (distances[at] ?? 0));
+  const order = byUrgency(state);
   let now = state;
 
   /** The most urgent hero in reach. */
   const firstIn = (cell: number, reach: number): Hero | undefined =>
-    now.heroes
-      .filter(({ at }) => reachBetween(at, cell) <= reach)
-      .sort((a, b) => urgency(a) - urgency(b))[0];
+    now.heroes.filter(({ at }) => reachBetween(at, cell) <= reach).sort(order)[0];
 
   for (const [cell, item] of state.built.entries()) {
     if (!item || !(item.kind in FIGHTERS) || (isMinion(item.kind) && item.health === 0)) continue;
@@ -263,9 +219,10 @@ function defend(state: DungeonState): DungeonState {
       item.kind === "wizard" ? castSpell(now, cell, target, damage) : hurt(now, [target], damage);
   }
 
+  now = fireWalls(now);
   const target = firstIn(state.throne, 1);
 
-  return target ? hurt(now, [target], MASTER_DAMAGE) : now;
+  return target ? hurt(now, [target], MASTER_DAMAGE, "master") : now;
 }
 
 /** Lets clerics heal the other heroes next to them, until they are tired. */
@@ -315,8 +272,8 @@ const beginWave = (state: DungeonState): DungeonState => ({
   ...state,
   isWave: true,
   step: 0,
-  bolts: BOLTS.perWave,
-  queue: (state.waves[state.beaten] ?? []).flatMap(({ kind, count, strength }) =>
+  bolts: boltsPerWave(state),
+  queue: waveOf(state, state.beaten).flatMap(({ kind, count, strength }) =>
     new Array<Omit<Group, "count">>(count).fill({ kind, strength }),
   ),
 });
@@ -341,6 +298,7 @@ function enter(state: DungeonState): DungeonState {
     burning: 0,
     burnDamage: 0,
     hasChest: false,
+    hasFallen: false,
   };
 
   return { ...state, queue, heroes: [...state.heroes, hero] };

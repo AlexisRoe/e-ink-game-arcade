@@ -1,3 +1,4 @@
+import { CLASSIC } from "@/test/dungeon.utils";
 import { seededRandom } from "@/test/random.utils";
 import { range } from "@/utils/grid.utils";
 import {
@@ -20,25 +21,19 @@ import {
   WAVES,
 } from "./dungeon.constants";
 import type { DungeonAction, DungeonPuzzle, DungeonState, Hero } from "./dungeon.types";
-import {
-  apply,
-  beforeLastWave,
-  isPuzzle,
-  obstacle,
-  outcome,
-  refundOf,
-  score,
-  start,
-} from "./dungeon.utils";
+import { apply, beforeLastWave, isPuzzle, obstacle, outcome, score, start } from "./dungeon.utils";
 import { autoPlay, create } from "./dungeon-create.utils";
+import { damageOf } from "./dungeon-damage.utils";
+import { refundOf } from "./dungeon-economy.utils";
 import { distancesTo, heroWay } from "./dungeon-map.utils";
-import { damageOf, healthOf, isRunning } from "./dungeon-raid.utils";
-import { SEEDS, wavesOf } from "./dungeon-waves.utils";
+import { healthOf, isRunning } from "./dungeon-raid.utils";
+import { SEEDS, waveOf } from "./dungeon-waves.utils";
 
 /** Row 3 is a straight corridor to the treasure and the throne at its end. */
 const ROW = 3 * MAP.cols;
 const ABOVE = ROW - MAP.cols;
 const puzzle: DungeonPuzzle = {
+  ...CLASSIC,
   level: "easy",
   grounds: range(TILES).map((cell) =>
     cell >= ROW && cell < ROW + MAP.cols ? "floor" : cell === 0 ? "granite" : "rock",
@@ -75,6 +70,7 @@ const hero = (change: Partial<Hero>): Hero => ({
   burning: 0,
   burnDamage: 0,
   hasChest: false,
+  hasFallen: false,
   ...change,
 });
 const raid = (heroes: Hero[], change: Partial<DungeonState> = {}) =>
@@ -84,7 +80,7 @@ const STEP: DungeonAction = { type: "step" };
 describe("the mountain", () => {
   it.each(Object.keys(LEVELS) as Level[])("can be defended at level %s", (level) => {
     for (let seed = 1; seed <= 15; seed++) {
-      const mountain = create(level, seededRandom(seed));
+      const mountain = create({ level }, seededRandom(seed));
 
       expect(isPuzzle(mountain)).toBe(true);
       expect(outcome(autoPlay(mountain).end)).toBe("won");
@@ -145,7 +141,7 @@ describe("building", () => {
     expect(once.built[cell]).toMatchObject({ level: 2, health: 34 });
     expect(obstacle(once, { type: "build", kind: "tar", cell })).toBe("taken");
     expect(obstacle(twice, { type: "improve", cell })).toBe("highest");
-    expect(refundOf({ kind: "goblin", level: 3, health: 51 })).toBe(6);
+    expect(refundOf(once, { kind: "goblin", level: 3, health: 51 })).toBe(6);
 
     const removed = play(twice, { type: "remove", cell });
     expect(removed.built[cell]).toBeNull();
@@ -182,7 +178,7 @@ describe("building", () => {
       built: state.built.map((item) => (item ? { ...item, health: 0 } : item)),
     };
 
-    expect(refundOf({ kind: "orc", level: 1, health: 14 })).toBe(2);
+    expect(refundOf(state, { kind: "orc", level: 1, health: 14 })).toBe(2);
     expect(play(fallen, { type: "remove", cell }).gold).toBe(fallen.gold);
     expect(obstacle(fallen, { type: "improve", cell })).toBe("fallen");
   });
@@ -226,7 +222,7 @@ describe("a wave", () => {
 
     while (stepped.beaten === 0) stepped = play(stepped, STEP);
 
-    expect(play(open, { type: "finish" })).toEqual(stepped);
+    expect({ ...play(open, { type: "finish" }), acts: stepped.acts }).toEqual(stepped);
     expect(stepped.beaten).toBe(1);
   });
 
@@ -398,7 +394,7 @@ describe("a gold chest", () => {
 
     while (stepped.beaten === 0) stepped = play(stepped, STEP);
 
-    expect(play(open, { type: "finish" })).toEqual(stepped);
+    expect({ ...play(open, { type: "finish" }), acts: stepped.acts }).toEqual(stepped);
   });
 
   it("sends nobody to the throne from a side path", () => {
@@ -475,6 +471,7 @@ describe("the gate", () => {
 });
 
 describe("the waves", () => {
+  const wavesOf = (seed: number) => range(WAVES).map((i) => waveOf({ ...puzzle, seed }, i));
   const healthIn = (wave: ReturnType<typeof wavesOf>[number]) =>
     wave.reduce((sum, group) => sum + group.count * healthOf(group, "easy"), 0);
   const rounds = Array.from({ length: 50 }, (_, i) => wavesOf(i * 1009));
