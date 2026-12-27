@@ -1,4 +1,4 @@
-# Implementation plan: Dungeon Master 0.7.0
+# Implementation plan: Dungeon Master 0.8.0
 
 Date: 2026-12-27 · Status: approved
 
@@ -109,8 +109,8 @@ Nearly every idea touches the same few files. Package 1 therefore registers ever
 Packages 0 and 1 start together. Packages 2 to 7 run in parallel once 1 is merged. 8, 9 and 10 follow one after the other.
 
 ### 0. Arcade: history, retry, settings
-- **Files:** `src/arcade/game.types.ts`, `src/arcade/options.utils.ts`, `src/stores/`, `src/features/dialogs/`, `src/features/game/`, Defender's `*.game.tsx`.
-- **Endless rounds:** optional `isEndless(options)` in the contract. New history entries store an optional `isEndless`; old ones stay valid. Endless rounds count for the best score although they are lost, and not for the win rate or the streak. Defender uses it too.
+- **Files:** `src/arcade/game.types.ts`, `src/arcade/options.utils.ts`, `src/stores/`, `src/features/dialogs/`, `src/features/game/`.
+- **Endless rounds:** optional `isEndless(options)` in the contract. New history entries store an optional `isEndless`; old ones stay valid. Endless rounds count for the best score although they are lost, and not for the win rate or the streak.
 - **Statistics per setting:** once a game is chosen in the history, a second `Dropdown` filters by its recorded settings.
 - **Retry:** optional `canRetry(options)`; without it nothing changes. It hides "Change the plan".
 - **Settings:** an `OptionField` can be shown as a `Dropdown`, and can disable the other fields while it is not at its initial choice. `optionsText` then only names this one.
@@ -121,7 +121,7 @@ Packages 0 and 1 start together. Packages 2 to 7 run in parallel once 1 is merge
 - New buildings stay out of the palette until their package is merged.
 - The four options (difficulty, length, master, dungeon) are defined, but only offer what works.
 - A repeatable simulation, `npm run balance`: rounds won, losses per wave and wins per plan, for chosen level, length, shape and master. It is not part of `npm test`.
-- **Done when:** existing tests pass with changes only for new fields and signatures, and the simulation gives about the numbers of ADR 0012. ADR 0013.
+- **Done when:** existing tests pass with changes only for new fields and signatures, and the simulation gives about the numbers of ADR 0012. ADR 0017 (0013 is taken by Tally).
 
 ### 2. Economy, masters, gate
 - **Files:** `dungeon-economy.utils.ts`, `dungeon-masters.constants.ts`.
@@ -173,7 +173,7 @@ Offer all buildings and options, then tune numbers only. Targets, with at least 
 - **Done when:** every scenario has a stored list of actions that wins it, checked by a test. ADR 0016.
 
 ### 10. Release
-README, screenshots, `CHANGELOG.md`, `docs/releases/v0.7.0.md`, version. `npm run check` and a played round per shape and master in the browser. Then a pull request into `main`; tagging stays with the user.
+README, screenshots, `CHANGELOG.md`, `docs/releases/v0.8.0.md`, version. `npm run check` and a played round per shape and master in the browser. Then a pull request into `main`; tagging stays with the user.
 
 ## 5. Rules for every subagent
 1. Read `CLAUDE.md`, this plan and the ADRs 0003, 0007 and 0012 first. Build only your package.
