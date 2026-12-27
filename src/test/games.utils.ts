@@ -7,6 +7,7 @@ import {
   solve as solveAllotments,
 } from "@/games/allotments/allotments.utils";
 import beamline from "@/games/beamline/beamline.game";
+import { partOf } from "@/games/beamline/beamline.utils";
 import { create as createBeamline } from "@/games/beamline/beamline-create.utils";
 import blackout from "@/games/blackout/blackout.game";
 import { create as createBlackout, solve as solveBlackout } from "@/games/blackout/blackout.utils";
@@ -152,9 +153,9 @@ export const WINS: Readonly<Record<GameId, (seed: number) => Win>> = {
   beamline: (seed) => {
     const puzzle = createBeamline("easy", seededRandom(seed % BEAMLINE_GRIDS));
     const taps = puzzle.solution.flatMap(({ cell, piece }) => {
-      const tap = { type: "tap", cell, part: "mirror" };
+      const tap = { type: "tap", cell, part: partOf(piece) };
 
-      return piece === "mirror-down" ? [tap, tap] : [tap];
+      return piece.endsWith("down") ? [tap, tap] : [tap];
     });
 
     return { puzzle, actions: [...taps, { type: "light" }] };

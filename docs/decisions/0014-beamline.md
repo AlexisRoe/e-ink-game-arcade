@@ -12,6 +12,7 @@ A puzzle in which light is led into detectors should be random, always solvable 
 - A solver follows the light and decides only the cells that light reaches, because a part in the dark is never needed. A grid is thrown away when it can be won with a part left over, or when it has too many solutions.
 - Every level has a shortest length of light, and detectors stand in the farther half of their way. Otherwise many grids were solved at a glance.
 - The solver gives up after a number of positions, not after a time, like the opponents in ADR 0006.
+- Every level has more than mirrors: a splitter, a prism, or both. A first level with mirrors only looked as if the other parts were missing.
 - The expert level has two sources and a splitter that stands on the grid. With a splitter in the stock as well, the search was too slow for a tablet.
 - The puzzle stores its solution. Its parts are the stock, and following its light once proves that a stored grid can be won. Every other arrangement that lights all detectors wins too.
 

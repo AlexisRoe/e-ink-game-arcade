@@ -13,6 +13,14 @@ import {
 import { BeamlineBoard } from "./beamline-board.component";
 import { create } from "./beamline-create.utils";
 
+/** Names of the levels above the board. */
+const LEVEL_NAMES: Readonly<Record<LevelId, string>> = {
+  easy: "Easy",
+  normal: "Normal",
+  hard: "Hard",
+  expert: "Expert",
+};
+
 /** Rules of Beamline. */
 function Rules() {
   return (
@@ -45,6 +53,11 @@ function Rules() {
           solution.
         </li>
       </ul>
+      <h3>Levels</h3>
+      <p>
+        Easy grids have a splitter, normal ones a prism, hard ones both, and expert ones also a
+        second source. Choose the level under Options; it applies from the next game.
+      </p>
       <h3>Playing here</h3>
       <p>
         Choose a part at the side and tap an empty cell. Tap a mirror or a splitter once to turn it
@@ -62,9 +75,9 @@ export default defineGame({
       id: "level",
       legend: "Difficulty",
       choices: [
-        { value: "easy", label: "Easy: mirrors" },
-        { value: "normal", label: "Normal: with a splitter" },
-        { value: "hard", label: "Hard: with a prism" },
+        { value: "easy", label: "Easy: with a splitter" },
+        { value: "normal", label: "Normal: with a prism" },
+        { value: "hard", label: "Hard: with both" },
         { value: "expert", label: "Expert: two sources" },
       ],
       initial: "easy",
@@ -80,6 +93,7 @@ export default defineGame({
   canUndo: ({ isLit, changes }) => !isLit && changes > 0,
   moves: ({ moves }) => moves,
   figures: (state) => [
+    { label: "Level", value: LEVEL_NAMES[state.level] },
     {
       label: "Detectors",
       value: state.isLit
