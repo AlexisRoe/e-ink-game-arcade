@@ -83,7 +83,7 @@ describe("the grids of Tally", () => {
     const puzzle = create("1", seededRandom(1));
     const all = range(cellCount(LEVELS[1]));
 
-    expect(isPuzzle({ ...puzzle, level: "4" })).toBe(false);
+    expect(isPuzzle({ ...puzzle, level: "6" })).toBe(false);
     expect(isPuzzle({ ...puzzle, tokens: [36] })).toBe(false);
     expect(isPuzzle({ ...puzzle, given: [0, 0] })).toBe(false);
     expect(isPuzzle({ ...puzzle, given: all })).toBe(false);

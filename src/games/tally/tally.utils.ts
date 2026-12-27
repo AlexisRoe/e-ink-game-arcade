@@ -10,7 +10,7 @@ interface LevelSetup extends GridSize {
 }
 
 /** Names of the levels, from easy to hard. */
-export const LEVEL_IDS = ["1", "2", "3"] as const;
+export const LEVEL_IDS = ["1", "2", "3", "4", "5"] as const;
 
 /** Name of a level. */
 export type LevelId = (typeof LEVEL_IDS)[number];
@@ -20,6 +20,8 @@ export const LEVELS: Readonly<Record<LevelId, LevelSetup>> = {
   1: { cols: 6, rows: 6, mostGiven: 8 },
   2: { cols: 8, rows: 8, mostGiven: 16 },
   3: { cols: 10, rows: 10, mostGiven: 28 },
+  4: { cols: 12, rows: 12, mostGiven: 45 },
+  5: { cols: 14, rows: 14, mostGiven: 63 },
 };
 
 /** Smallest share of cells with a token, in percent. */

@@ -81,6 +81,24 @@ describe("arcade", () => {
     log.mockRestore();
   });
 
+  it("sets the level of new Tally games in the settings, and keeps the open game", async () => {
+    render(<App />);
+    const cells = async () => within(await board("tally")).getAllByRole("button").length;
+    await click("Play", tile("tally"));
+    expect(await cells()).toBe(36);
+    await click("Menu");
+    await click("Settings");
+    await userEvent.click(screen.getByRole("tab", { name: "Tally" }));
+    await userEvent.click(await screen.findByRole("radio", { name: "5: 14 × 14" }));
+    await click("Save");
+    expect(await cells()).toBe(36);
+    expect(useSettingsStore.getState().options.tally).toEqual({ level: "5" });
+    await click("Menu");
+    await click("Give up");
+    await click("Play", tile("tally"));
+    expect(await cells()).toBe(196);
+  });
+
   it("switches the theme", async () => {
     render(<App />);
     await click("Settings");

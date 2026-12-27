@@ -12,6 +12,8 @@ Defender changed the screen without end, which suits e-ink badly. In its place c
 - The solver only counts: a line with all its tokens is free elsewhere, and a line with just enough open cells is full. That is enough to prove a single solution. If every line that is still open has both a token and a free cell among its open cells, one can walk from token to free cell along rows and columns until the way closes, and swapping along it gives a second solution.
 - Grids that need too many given cells are thrown away.
 - A number shows whether its line has as many tokens as it says, or more. It does not tell whether they are right.
+- There are five levels up to 14 × 14, the largest grid whose cells can still be tapped well on a tablet.
+- The settings have a tab for Tally with the level of new games. It shows and saves the same options as the Options button of the game, so there is one value and no new stored field. The tab loads the game when the settings are opened, not with the arcade (ADR 0002).
 
 ## Consequences
 The puzzle stores its solution, and stored grids are solved again when they are read. A new rule for the tokens, such as "never next to each other", would need another solver.
