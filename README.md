@@ -36,7 +36,7 @@ Every Beamline, Tally, Dungeon Master, Watershed, Lair, Harvest King, Whodunit, 
 | Game | Play | Code |
 | --- | --- | --- |
 | **E-ink Solitaire:** Classic Solitaire, Spider and FreeCell | [solitaire.mnrv.cc](https://solitaire.mnrv.cc) | [e-ink-solitaire](https://github.com/AlexisRoe/e-ink-solitaire) |
-| **Sudoku:** endless puzzles in three levels, and a daily one | [sudoko.mnrv.cc](https://sudoko.mnrv.cc) | [e-ink-sudoko](https://github.com/AlexisRoe/e-ink-sudoko) |
+| **Sudoku:** endless puzzles in three levels, and a daily one | [sudoku.mnrv.cc](https://sudoku.mnrv.cc) | [e-ink-sudoko](https://github.com/AlexisRoe/e-ink-sudoko) |
 | **E-ink Backgammon:** for two players on one tablet | [backgammon.mnrv.cc](https://backgammon.mnrv.cc) | [e-ink-backgammon](https://github.com/AlexisRoe/e-ink-backgammon) |
 
 ## Screenshots

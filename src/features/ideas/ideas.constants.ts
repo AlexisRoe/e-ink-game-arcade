@@ -23,7 +23,7 @@ export interface DeployedGame extends Pick<Idea, "name" | "kind" | "play" | "var
   readonly host: string;
 }
 
-/** Sister apps in display order. The addresses are spelled as they are deployed. */
+/** Sister apps in display order. */
 export const DEPLOYED: readonly DeployedGame[] = [
   {
     name: "Solitaire",
@@ -37,7 +37,7 @@ export const DEPLOYED: readonly DeployedGame[] = [
     kind: "Number puzzle",
     play: "Fill the grid so that every row, column and box holds each number once. Notes help with the harder ones.",
     variants: "Three levels, a daily puzzle, and hints that name the technique.",
-    host: "sudoko.mnrv.cc",
+    host: "sudoku.mnrv.cc",
   },
   {
     name: "Backgammon",
