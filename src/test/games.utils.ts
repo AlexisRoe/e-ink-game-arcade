@@ -6,6 +6,9 @@ import {
   create as createAllotments,
   solve as solveAllotments,
 } from "@/games/allotments/allotments.utils";
+import beamline from "@/games/beamline/beamline.game";
+import { partOf } from "@/games/beamline/beamline.utils";
+import { create as createBeamline } from "@/games/beamline/beamline-create.utils";
 import blackout from "@/games/blackout/blackout.game";
 import { create as createBlackout, solve as solveBlackout } from "@/games/blackout/blackout.utils";
 import bridges from "@/games/bridges/bridges.game";
@@ -52,6 +55,8 @@ import sonar from "@/games/sonar/sonar.game";
 import { solve } from "@/games/sonar/sonar.utils";
 import tally from "@/games/tally/tally.game";
 import { create as createTally } from "@/games/tally/tally.utils";
+import tangram from "@/games/tangram/tangram.game";
+import { create as createTangram, solutionOf as solveTangram } from "@/games/tangram/tangram.utils";
 import target from "@/games/target/target.game";
 import { create as createTarget } from "@/games/target/target.utils";
 import ticTacToe from "@/games/tic-tac-toe/tic-tac-toe.game";
@@ -66,6 +71,8 @@ import { seededRandom } from "./random.utils";
 
 /** Every game by name. */
 export const GAMES: Readonly<Record<GameId, AnyGame>> = {
+  beamline,
+  tangram,
   tally,
   "dungeon-master": dungeonMaster,
   watershed,
@@ -138,8 +145,33 @@ function winAsBlack<State extends { turn: 1 | 2 | null }, Action>(
 /** First guesses in Secret Word. */
 const SECRET_WORD_OPENERS = ["crane", "moist", "bulge"];
 
+/** Stages of Beamline that are tried; its own tests also try the later ones. */
+const BEAMLINE_STAGES = 10;
+
 /** One won round per game. */
 export const WINS: Readonly<Record<GameId, (seed: number) => Win>> = {
+  beamline: (seed) => {
+    const puzzle = createBeamline("journey", 1 + (seed % BEAMLINE_STAGES), seededRandom(seed));
+    const taps = puzzle.solution.flatMap(({ cell, piece }) => {
+      const tap = { type: "tap", cell, part: partOf(piece) };
+
+      return piece.endsWith("down") ? [tap, tap] : [tap];
+    });
+
+    return { puzzle, actions: [...taps, { type: "light" }] };
+  },
+  tangram: (seed) => {
+    const puzzle = createTangram("all", seededRandom(seed));
+
+    return {
+      puzzle,
+      actions: solveTangram(puzzle.figure).map((pose, piece) => ({
+        type: "place",
+        piece,
+        ...pose,
+      })),
+    };
+  },
   tally: (seed) => {
     const puzzle = createTally("1", seededRandom(seed));
 

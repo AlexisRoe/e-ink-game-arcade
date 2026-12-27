@@ -54,6 +54,23 @@ describe("game store", () => {
     expect(loadSettings().lastName).toBe("MIA");
   });
 
+  it("reaches the next stage with a win, never a lower one, and starts there", () => {
+    const { saved, last } = almostWon("beamline", 2);
+    openSaved("beamline", saved);
+    store().enter("beamline", GAMES.beamline);
+    store().act(last);
+    expect(loadSettings().stages).toEqual({ beamline: 4 });
+
+    store().playAgain("ALEX", false);
+    expect(store().round?.saved.puzzle).toMatchObject({ mode: "journey", stage: 4 });
+
+    store().act({ type: "solve" });
+    expect(store().round?.saved.status).toBe("lost");
+    useSettingsStore.getState().reachStage("beamline", 2);
+    expect(loadSettings().stages).toEqual({ beamline: 4 });
+    expect(sanitizeSettings({ stages: { beamline: 0, chess: 3, sonar: "x" } }).stages).toEqual({});
+  });
+
   it("keeps several games open at once", () => {
     enter("sonar");
     store().act(3);

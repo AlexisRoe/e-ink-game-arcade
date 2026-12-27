@@ -89,7 +89,7 @@ describe("the settings", () => {
   });
 
   it.each(setups)("make a valid round: $length, $master, $shape", (setup) => {
-    const made = game.create(setup, seededRandom(5));
+    const made = game.create(setup, seededRandom(5), 1);
 
     expect(made).toMatchObject(setup);
     expect(game.isPuzzle(JSON.parse(JSON.stringify(made)))).toBe(true);

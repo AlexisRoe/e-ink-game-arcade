@@ -22,7 +22,7 @@ describe.each(GAME_IDS)("contract of %s", (id) => {
 
     for (const choice of field?.choices ?? [{ value: "" }]) {
       const options = cleanOptions(game, field ? { [field.id]: choice.value } : {});
-      const puzzle = game.create(options, seededRandom(7));
+      const puzzle = game.create(options, seededRandom(7), 1);
 
       expect(game.isPuzzle(JSON.parse(JSON.stringify(puzzle)))).toBe(true);
       expect(game.outcome(game.start(puzzle))).toBeNull();

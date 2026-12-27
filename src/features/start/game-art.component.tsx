@@ -4,6 +4,27 @@ import { INK, PAPER } from "@/styles/theme.constants";
 
 /** Small picture per game, 200 × 100. */
 const ART: Readonly<Record<GameId, ReactNode>> = {
+  beamline: (
+    <>
+      <circle cx="24" cy="72" r="14" fill={INK} />
+      <path d="M38,69H96M38,75H96" />
+      <path d="M100,50L122,88H78z" fill={PAPER} strokeWidth="4" />
+      <path d="M116,72H158V34" />
+      <path d="M146,84L170,60" strokeWidth="7" />
+      <path d="M100,50V8" strokeDasharray="8 6" />
+      <circle cx="158" cy="20" r="14" fill={PAPER} />
+      <path d="M150,20h16" />
+    </>
+  ),
+  tangram: (
+    <>
+      <path d="M60,92V52H100zM100,52V92H60z" fill={PAPER} />
+      <path d="M100,64L128,92H100z" fill={INK} />
+      <path d="M80,52L66,38L80,24L94,38z" fill={INK} />
+      <path d="M66,38V10L80,24zM94,38V10L80,24z" fill={PAPER} />
+      <path d="M128,92V64L142,50V78z" fill={PAPER} />
+    </>
+  ),
   tally: (
     <>
       <path d="M72,28h84v63h-84zM72,49h84M72,70h84M93,28v63M114,28v63M135,28v63" />

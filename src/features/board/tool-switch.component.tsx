@@ -1,9 +1,11 @@
+import type { ReactNode } from "react";
+
 /** Props of {@link ToolSwitch}. */
 interface ToolSwitchProps<Tool> {
   /** Accessible name. */
   label: string;
   /** The tools in display order. */
-  tools: readonly { value: Tool; label: string }[];
+  tools: readonly { value: Tool; label: ReactNode }[];
   /** Chosen tool. */
   value: Tool;
   /** Called with the newly chosen tool. */

@@ -52,7 +52,7 @@ describe.each(IDS)("the scenario %s", (id) => {
   const puzzle = puzzleFor(id);
 
   it("is a complete mountain that survives storage, and ignores the other settings", () => {
-    const made = game.create(optionsFor(id), seededRandom(1));
+    const made = game.create(optionsFor(id), seededRandom(1), 1);
 
     expect(scenario?.map).toHaveLength(MAP.rows);
     expect(scenario?.map.every((row) => row.length === MAP.cols)).toBe(true);
