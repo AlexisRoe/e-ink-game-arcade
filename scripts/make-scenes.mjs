@@ -77,8 +77,41 @@ tally.arcade_game_tally_v1.actions = [
   ...free.slice(-2).map((cell) => ({ type: "unsure", cell })),
 ];
 
+/** Beamline at a late stage, planned and lit. */
+const { create: createBeamline } = await server.ssrLoadModule(
+  "/src/games/beamline/beamline-create.utils.ts",
+);
+const { seededRandom } = await server.ssrLoadModule("/src/test/random.utils.ts");
+const beamline = storageOf("beamline", 0, 1);
+const beamGrid = createBeamline("journey", 18, seededRandom(8));
+beamline.arcade_game_beamline_v1.puzzle = beamGrid;
+beamline.arcade_game_beamline_v1.actions = [
+  // One part is missing, so that the round goes on.
+  ...beamGrid.solution.slice(0, -1).flatMap(({ cell, piece }) => {
+    const tap = { type: "tap", cell, part: piece.replace(/-(up|down)$/, "") };
+
+    return piece.endsWith("down") ? [tap, tap] : [tap];
+  }),
+  { type: "light" },
+];
+
+/** Tangram with three pieces of the cat in place, and another one selected. */
+const tangram = storageOf("tangram", 0, 1);
+tangram.arcade_game_tangram_v1.puzzle = { figure: "cat" };
+tangram.arcade_game_tangram_v1.actions = Array.from({ length: 3 }, () => ({ type: "hint" }));
+
 const scenes = [
   scene("start", { ...storageOf("sonar", 4), arcade_active_v1: null }),
+  scene("beamline", beamline),
+  scene("tangram", tangram, [
+    {
+      eval: `(() => {
+        const box = document.querySelectorAll(".tangram .piece")[6].getBoundingClientRect();
+        const at = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+        document.querySelector(".tangram .table").dispatchEvent(new MouseEvent("click", { bubbles: true, ...at }));
+      })()`,
+    },
+  ]),
   scene("tally", tally),
   scene("dungeon-master", dungeon),
   scene("dungeon-master-plan", dungeonPlan, [

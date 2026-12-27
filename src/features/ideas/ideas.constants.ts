@@ -76,15 +76,6 @@ export const IDEAS: readonly Idea[] = [
     ratings: [3, 5, 5],
   },
   {
-    name: "Seven Pieces",
-    kind: "Shape puzzle, after the tangram",
-    play: "Only the outline of a figure is shown, not how it is composed. Turn and lay seven flat pieces until they fill it. No clock, no score, no way to lose: a game to calm down.",
-    variants:
-      "Animals, houses and people, free laying, a hint that lays one piece, an album of finished figures.",
-    risk: "Without dragging, pieces must be turned and laid by tapping, and good outlines must be drawn by hand.",
-    ratings: [4, 4, 4],
-  },
-  {
     name: "Six Ports",
     kind: "Trading game",
     play: "Buy cheap, sail to the next port and sell dear. Reach the target fortune before the days run out. All prices are known.",

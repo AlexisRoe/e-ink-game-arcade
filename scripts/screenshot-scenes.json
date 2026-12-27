@@ -28,6 +28,170 @@
     "steps": []
   },
   {
+    "name": "beamline",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_beamline_v1": {
+        "options": {
+          "mode": "journey"
+        },
+        "puzzle": {
+          "mode": "journey",
+          "stage": 18,
+          "size": "large",
+          "sources": [
+            {
+              "cell": 49,
+              "dir": 3
+            }
+          ],
+          "walls": [44, 53, 15, 59, 42, 27],
+          "darks": [46, 2, 57, 43, 39, 14],
+          "portals": [],
+          "fixed": [
+            {
+              "cell": 8,
+              "piece": "mirror-down"
+            }
+          ],
+          "detectors": [
+            {
+              "cell": 58,
+              "kind": "solid"
+            },
+            {
+              "cell": 25,
+              "kind": "dotted"
+            },
+            {
+              "cell": 65,
+              "kind": "dashed"
+            },
+            {
+              "cell": 30,
+              "kind": "solid"
+            }
+          ],
+          "solution": [
+            {
+              "cell": 47,
+              "piece": "mirror-down"
+            },
+            {
+              "cell": 37,
+              "piece": "mirror-down"
+            },
+            {
+              "cell": 35,
+              "piece": "prism"
+            },
+            {
+              "cell": 33,
+              "piece": "splitter-down"
+            },
+            {
+              "cell": 3,
+              "piece": "mirror-up"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "tap",
+            "cell": 47,
+            "part": "mirror"
+          },
+          {
+            "type": "tap",
+            "cell": 47,
+            "part": "mirror"
+          },
+          {
+            "type": "tap",
+            "cell": 37,
+            "part": "mirror"
+          },
+          {
+            "type": "tap",
+            "cell": 37,
+            "part": "mirror"
+          },
+          {
+            "type": "tap",
+            "cell": 35,
+            "part": "prism"
+          },
+          {
+            "type": "tap",
+            "cell": 33,
+            "part": "splitter"
+          },
+          {
+            "type": "tap",
+            "cell": 33,
+            "part": "splitter"
+          },
+          {
+            "type": "light"
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "beamline",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "tangram",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_tangram_v1": {
+        "options": {
+          "level": "easy"
+        },
+        "puzzle": {
+          "figure": "cat"
+        },
+        "actions": [
+          {
+            "type": "hint"
+          },
+          {
+            "type": "hint"
+          },
+          {
+            "type": "hint"
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "tangram",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": [
+      {
+        "eval": "(() => {\n        const box = document.querySelectorAll(\".tangram .piece\")[6].getBoundingClientRect();\n        const at = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };\n        document.querySelector(\".tangram .table\").dispatchEvent(new MouseEvent(\"click\", { bubbles: true, ...at }));\n      })()"
+      }
+    ]
+  },
+  {
     "name": "tally",
     "width": 1280,
     "height": 800,

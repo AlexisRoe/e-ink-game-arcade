@@ -1,0 +1,46 @@
+.tangram .table {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+.tangram svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.tangram polygon {
+  stroke-linejoin: round;
+}
+/* The outline of the figure: its inner half and all seams are covered by the area above. */
+.tangram .edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.2;
+}
+.tangram .ground {
+  fill: var(--soft);
+  stroke: var(--soft);
+  stroke-width: 0.03;
+}
+/* The line in the colour of the paper leaves a gap between two pieces. */
+.tangram .piece {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 0.1;
+}
+.tangram .selected {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 0.2;
+}
+.tangram-side p {
+  min-height: 88px;
+  font-size: 16px;
+}
+.tangram-side .hint {
+  margin-top: 24px;
+}
