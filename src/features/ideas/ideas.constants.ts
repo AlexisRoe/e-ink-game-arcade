@@ -54,8 +54,8 @@ export const IDEAS: readonly Idea[] = [
   {
     name: "Word Desk",
     kind: "Word games: crossword, word search, anagrams",
-    play: "Fill a crossword, find hidden words, sort mixed letters, or deduce a secret word from the hints to each guess. All without distraction.",
-    variants: "Each of the four could be a game, daily words, other languages.",
+    play: "Fill a crossword, find hidden words or sort mixed letters. All without distraction.",
+    variants: "Each of the three could be a game, daily words, other languages.",
     risk: "Needs word lists and clues with a free licence, and letter keys on the screen.",
     ratings: [4, 5, 4],
   },

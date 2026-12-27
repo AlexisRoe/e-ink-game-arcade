@@ -9,7 +9,7 @@ const IMPORTS: Readonly<Record<GameId, () => Promise<{ default: AnyGame }>>> = {
   defender: () => import("@/games/defender/defender.game"),
   "dungeon-master": () => import("@/games/dungeon-master/dungeon-master.game"),
   watershed: () => import("@/games/watershed/watershed.game"),
-  siege: () => import("@/games/siege/siege.game"),
+  "secret-word": () => import("@/games/secret-word/secret-word.game"),
   lair: () => import("@/games/lair/lair.game"),
   "harvest-king": () => import("@/games/harvest-king/harvest-king.game"),
   whodunit: () => import("@/games/whodunit/whodunit.game"),

@@ -11,7 +11,7 @@ E-ink Solitaire stores a game as its deck and its actions and replays them (its 
 - `respond` lets the tablet answer (Tic-Tac-Toe). Its answers are stored as actions too, so a replay never uses chance.
 - `canUndo` is left out where undo would reveal something: Minesweeper, Memory, Sonar, and also Tic-Tac-Toe.
 - Puzzles that could be unsolvable are built backward from a solution (Turncoat, Bridges, Watershed, Blackout). Watershed and Blackout also use a solver, so that no puzzle is too easy.
-- Siege only uses roads on which a simple automatic player holds the castle. Whodunit only uses clues that a solver can follow without guessing.
+- Whodunit only uses clues that a solver can follow without guessing.
 - `retryActions` lets a lost round be tried again with the plan made so far (Watershed).
 
 ## Consequences

@@ -40,14 +40,14 @@ const ART: Readonly<Record<GameId, ReactNode>> = {
       <path d="M100,4c8,11 11,15 11,20a11,11 0 0 1 -22,0c0,-5 3,-9 11,-20z" fill={INK} />
     </>
   ),
-  siege: (
+  "secret-word": (
     <>
-      <path d="M118,90V30h12v10h10V30h12v10h10V30h12v60h-20v-14a8,8 0 0 0 -16,0v14z" fill={INK} />
-      <path d="M10,90h108M146,30V8l18,7l-18,7" />
-      <path d="M20,76h52l14,-8l-14,-8h-52z" fill={INK} />
-      <path d="M22,58L46,36L70,58" />
-      <circle cx="30" cy="82" r="8" fill={PAPER} />
-      <circle cx="62" cy="82" r="8" fill={PAPER} />
+      <path d="M8,32h34v36h-34zM158,32h34v36h-34z" fill={INK} />
+      <path d="M46,32h34v36h-34zM84,32h34v36h-34zM122,32h34v36h-34z" fill={PAPER} />
+      <path d="M17,60V40h10a6,6 0 0 1 0,12h-10M168,40v20h14" stroke={PAPER} />
+      <circle cx="63" cy="50" r="13" />
+      <path d="M58,57V43l10,14V43M84,68L118,32M139,42v10M139,58v1" />
+      <path d="M46,82h108M46,18h108" strokeDasharray="8 6" />
     </>
   ),
   lair: (

@@ -3,7 +3,7 @@ export const GAME_IDS = [
   "defender",
   "dungeon-master",
   "watershed",
-  "siege",
+  "secret-word",
   "lair",
   "harvest-king",
   "whodunit",
@@ -45,9 +45,9 @@ export const CATALOG: Readonly<Record<GameId, CatalogEntry>> = {
     name: "Watershed",
     description: "Shape the land, let it rain, and water every field but not the village.",
   },
-  siege: {
-    name: "Siege",
-    description: "Build towers along the road and hold the castle against six waves.",
+  "secret-word": {
+    name: "Secret Word",
+    description: "Find the word with five letters in six guesses. Every guess gives hints.",
   },
   lair: {
     name: "Lair",
