@@ -31,6 +31,14 @@ Twenty games for e-ink tablets, in pure black and white: no colours, no fades, n
 
 Every Beamline, Tally, Dungeon Master, Watershed, Lair, Harvest King, Whodunit, Target, Allotments, Turncoat, Blackout and Bridges round is random and can always be won, except for the endless rounds of Dungeon Master; its scenarios are made by hand. Tally and Whodunit never need guessing. Each game keeps its own open round, explains its rules, and has options. Games can be marked as favourites, searched by name, and filtered by category and tag. The history keeps results and statistics.
 
+## More e-ink games
+
+| Game | Play | Code |
+| --- | --- | --- |
+| **E-ink Solitaire:** Classic Solitaire, Spider and FreeCell | [solitaire.mnrv.cc](https://solitaire.mnrv.cc) | [e-ink-solitaire](https://github.com/AlexisRoe/e-ink-solitaire) |
+| **Sudoku:** endless puzzles in three levels, and a daily one | [sudoko.mnrv.cc](https://sudoko.mnrv.cc) | [e-ink-sudoko](https://github.com/AlexisRoe/e-ink-sudoko) |
+| **E-ink Backgammon:** for two players on one tablet | [backgammon.mnrv.cc](https://backgammon.mnrv.cc) | [e-ink-backgammon](https://github.com/AlexisRoe/e-ink-backgammon) |
+
 ## Screenshots
 
 | | |
@@ -71,7 +79,7 @@ src/
     start/      choice of games
     game/       bar, screen and load errors around a loaded game
     board/      grid and tool switch shared by the games
-    ideas/      idea cards for further games
+    ideas/      cards for sister apps and further games
     dialogs/    menu, rules, options, settings, history, result
   hooks/        PWA auto update, Trusted Types policy, theme, play clock
   app/          composition

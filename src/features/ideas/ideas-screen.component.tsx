@@ -1,5 +1,5 @@
 import "./ideas.css";
-import { BEST_RATING, IDEAS } from "./ideas.constants";
+import { BEST_RATING, DEPLOYED, IDEAS } from "./ideas.constants";
 
 /** Names of the ratings in the order of `ratings`. */
 const RATINGS = ["Replayability", "Variants", "Difficulty range"] as const;
@@ -10,7 +10,7 @@ interface IdeasScreenProps {
   onBack: () => void;
 }
 
-/** Cards with games that could be built. Loaded when it is opened, hence the default export. */
+/** Cards with sister apps, and with games that could be built. Loaded when it is opened, hence the default export. */
 export default function IdeasScreen({ onBack }: IdeasScreenProps) {
   return (
     <main className="start ideas">
@@ -21,6 +21,23 @@ export default function IdeasScreen({ onBack }: IdeasScreenProps) {
         </button>
       </header>
       <div className="modes">
+        {DEPLOYED.map(({ name, kind, play, variants, host }) => (
+          <section key={name} className="mode" aria-label={name}>
+            <div className="title">
+              <h2>{name}</h2>
+              <span className="badge">Deployed</span>
+            </div>
+            <p>
+              <b>{kind}.</b> {play}
+            </p>
+            <p>
+              <b>Variants:</b> {variants}
+            </p>
+            <a className="open" href={`https://${host}`} target="_blank" rel="noopener noreferrer">
+              Play at {host}
+            </a>
+          </section>
+        ))}
         {IDEAS.map(({ name, kind, play, variants, risk, ratings }) => (
           <section key={name} className="mode" aria-label={name}>
             <h2>{name}</h2>

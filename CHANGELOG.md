@@ -19,6 +19,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - **Dungeon Master:** a golem or a king leads the last wave. Weak hits bounce off the golem, and heroes beside the king take his damage.
 - **Dungeon Master:** lightning and the power of your master have pictures in the panel, and a tap explains lightning.
 - **Dungeon Master:** the dungeon has a frame of stones, and the mountain goes on around it instead of empty space.
+- **Ideas:** cards for Solitaire, Sudoku and Backgammon with a Deployed badge and a link to each app.
 - **History:** the rounds of a game can be filtered by their settings, so that best values are compared fairly.
 
 ### Changed
