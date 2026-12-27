@@ -119,7 +119,7 @@ function advance(state: DungeonState, hero: Hero, ways: Ways): DungeonState {
   return onEnter({ ...moved, chests: state.chests - Number(takes) }, hero.id);
 }
 
-/** Moves every hero by its speed. A fight, tar, ice and the end of the way stop it. */
+/** Moves every hero by its speed. A fight, tar, ice, a fall and the end of the way stop it. */
 function moveHeroes(state: DungeonState): DungeonState {
   const ways: Ways = {
     treasure: distancesTo(state, state.treasure),
@@ -146,7 +146,10 @@ function moveHeroes(state: DungeonState): DungeonState {
 
       now = advance(now, hero, ways);
 
-      if (now.heroes.find((other) => other.id === id)?.at === hero.at) break;
+      const moved = now.heroes.find((other) => other.id === id);
+
+      // Whoever fell through a trapdoor starts again in the next step.
+      if (moved?.at === hero.at || moved?.hasFallen !== hero.hasFallen) break;
     }
   }
 
