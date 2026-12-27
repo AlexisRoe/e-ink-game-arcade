@@ -4,6 +4,15 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-27
+
+### Added
+- **Beamline:** place mirrors, splitters and prisms in the dark, then switch the light on to reach every detector. Four levels with random grids that can always be solved, but only with all parts.
+- **Tangram:** lay the seven classic pieces until they fill the figure. 24 figures in three levels, with hints.
+
+### Changed
+- **Ideas:** Seven Pieces is no longer listed, because it is now Tangram.
+
 ## [0.7.0] - 2026-12-27
 
 ### Added

@@ -28,6 +28,156 @@
     "steps": []
   },
   {
+    "name": "beamline",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_beamline_v1": {
+        "options": {
+          "level": "easy"
+        },
+        "puzzle": {
+          "level": "expert",
+          "sources": [
+            {
+              "cell": 20,
+              "dir": 1
+            },
+            {
+              "cell": 68,
+              "dir": 0
+            }
+          ],
+          "walls": [27, 63, 65, 13, 66, 49, 48, 40, 1, 0, 59, 15],
+          "fixed": [
+            {
+              "cell": 5,
+              "piece": "mirror-up"
+            },
+            {
+              "cell": 55,
+              "piece": "splitter-up"
+            }
+          ],
+          "detectors": [
+            {
+              "cell": 67,
+              "kind": "dashed"
+            },
+            {
+              "cell": 37,
+              "kind": "dotted"
+            },
+            {
+              "cell": 64,
+              "kind": "solid"
+            },
+            {
+              "cell": 51,
+              "kind": "white"
+            }
+          ],
+          "solution": [
+            {
+              "cell": 24,
+              "piece": "mirror-down"
+            },
+            {
+              "cell": 54,
+              "piece": "mirror-up"
+            },
+            {
+              "cell": 58,
+              "piece": "mirror-down"
+            },
+            {
+              "cell": 57,
+              "piece": "prism"
+            }
+          ]
+        },
+        "actions": [
+          {
+            "type": "tap",
+            "cell": 24,
+            "part": "mirror"
+          },
+          {
+            "type": "tap",
+            "cell": 24,
+            "part": "mirror"
+          },
+          {
+            "type": "tap",
+            "cell": 54,
+            "part": "mirror"
+          },
+          {
+            "type": "tap",
+            "cell": 58,
+            "part": "mirror"
+          },
+          {
+            "type": "tap",
+            "cell": 58,
+            "part": "mirror"
+          },
+          {
+            "type": "light"
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "beamline",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
+    "name": "tangram",
+    "width": 1280,
+    "height": 800,
+    "storage": {
+      "arcade_game_tangram_v1": {
+        "options": {
+          "level": "easy"
+        },
+        "puzzle": {
+          "figure": "cat"
+        },
+        "actions": [
+          {
+            "type": "hint"
+          },
+          {
+            "type": "hint"
+          },
+          {
+            "type": "hint"
+          }
+        ],
+        "playedMs": 60000,
+        "status": "playing",
+        "entry": null
+      },
+      "arcade_active_v1": "tangram",
+      "arcade_settings_v1": {
+        "options": {},
+        "undo": true,
+        "theme": "light",
+        "lastName": "ALEX"
+      }
+    },
+    "steps": []
+  },
+  {
     "name": "tally",
     "width": 1280,
     "height": 800,

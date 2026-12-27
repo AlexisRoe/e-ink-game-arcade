@@ -1,6 +1,6 @@
 # E-ink Game Arcade
 
-Eighteen games for e-ink tablets, in pure black and white: no colours, no fades, no dragging. The app is a Progressive Web App: after the first visit every game works offline, and it installs to the home screen in landscape and updates itself.
+Twenty games for e-ink tablets, in pure black and white: no colours, no fades, no dragging. The app is a Progressive Web App: after the first visit every game works offline, and it installs to the home screen in landscape and updates itself.
 
 ![Choice of games](screenshots/start.png)
 
@@ -8,6 +8,8 @@ Eighteen games for e-ink tablets, in pure black and white: no colours, no fades,
 
 | Game | What it is about |
 | --- | --- |
+| **Beamline** | Place mirrors, splitters and prisms in the dark, then switch the light on: every detector needs its kind of light. Four levels, and every part is needed. |
+| **Tangram** | Turn and lay the seven classic pieces until they fill the figure. 24 figures in three levels, with hints and no way to lose. |
 | **Tally** | Find the tokens in a grid: every row and column tells how many it contains. Mark cells as token, free or unsure. Five levels from 6 × 6 to 14 × 14, always with exactly one solution. |
 | **Dungeon Master** | Tower defense from the other side: dig and fill the dungeon to lead the heroes astray, set traps, lure heroes away with a gold chest, station minions from goblin to necromancer, and give them a kitchen, an arena or a crypt. Waves come as long as the gate is open. Help explains it in pictures. |
 | **Watershed** | Dig ways and raise dams with five stones, then let it rain and watch the water spread step by step to everything that is not higher. Water every field, but not the village. A failed plan can be changed. |
@@ -27,12 +29,13 @@ Eighteen games for e-ink tablets, in pure black and white: no colours, no fades,
 | **Memory** | 12, 20 or 30 cards. A wrong pair stays open until your next tap. |
 | **Tic-Tac-Toe** | Against the tablet at three strengths, or for two. |
 
-Every Tally, Dungeon Master, Watershed, Lair, Harvest King, Whodunit, Target, Allotments, Turncoat, Blackout and Bridges round is random and can always be won; Tally and Whodunit never need guessing. Each game keeps its own open round, explains its rules, and has options. Games can be marked as favourites, searched by name, and filtered by category and tag. The history keeps results and statistics.
+Every Beamline, Tally, Dungeon Master, Watershed, Lair, Harvest King, Whodunit, Target, Allotments, Turncoat, Blackout and Bridges round is random and can always be won; Tally and Whodunit never need guessing. Each game keeps its own open round, explains its rules, and has options. Games can be marked as favourites, searched by name, and filtered by category and tag. The history keeps results and statistics.
 
 ## Screenshots
 
 | | |
 | --- | --- |
+| ![Beamline](screenshots/beamline.png) **Beamline** | ![Tangram](screenshots/tangram.png) **Tangram** |
 | ![Tally](screenshots/tally.png) **Tally** | ![Dungeon Master](screenshots/dungeon-master.png) **Dungeon Master** |
 | ![Watershed](screenshots/watershed-rain.png) **Watershed:** it rains | ![Turncoat](screenshots/turncoat.png) **Turncoat** |
 | ![Secret Word](screenshots/secret-word.png) **Secret Word** | ![Whodunit](screenshots/whodunit.png) **Whodunit** |

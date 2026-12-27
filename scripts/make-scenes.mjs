@@ -77,8 +77,33 @@ tally.arcade_game_tally_v1.actions = [
   ...free.slice(-2).map((cell) => ({ type: "unsure", cell })),
 ];
 
+/** Beamline on the hardest level, planned and lit; made here because the won round is an easy one. */
+const { create: createBeamline } = await server.ssrLoadModule(
+  "/src/games/beamline/beamline-create.utils.ts",
+);
+const { seededRandom } = await server.ssrLoadModule("/src/test/random.utils.ts");
+const beamline = storageOf("beamline", 0, 1);
+const beamGrid = createBeamline("expert", seededRandom(8));
+beamline.arcade_game_beamline_v1.puzzle = beamGrid;
+beamline.arcade_game_beamline_v1.actions = [
+  // One part is missing, so that the round goes on.
+  ...beamGrid.solution.slice(0, -1).flatMap(({ cell, piece }) => {
+    const tap = { type: "tap", cell, part: piece.split("-")[0] };
+
+    return piece.endsWith("down") ? [tap, tap] : [tap];
+  }),
+  { type: "light" },
+];
+
+/** Tangram with three laid pieces of the cat. */
+const tangram = storageOf("tangram", 0, 1);
+tangram.arcade_game_tangram_v1.puzzle = { figure: "cat" };
+tangram.arcade_game_tangram_v1.actions = Array.from({ length: 3 }, () => ({ type: "hint" }));
+
 const scenes = [
   scene("start", { ...storageOf("sonar", 4), arcade_active_v1: null }),
+  scene("beamline", beamline),
+  scene("tangram", tangram),
   scene("tally", tally),
   scene("dungeon-master", dungeon),
   scene("dungeon-master-plan", dungeonPlan, [

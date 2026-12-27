@@ -1,5 +1,7 @@
 /** Every game in display order. */
 export const GAME_IDS = [
+  "beamline",
+  "tangram",
   "tally",
   "dungeon-master",
   "watershed",
@@ -63,6 +65,18 @@ export interface CatalogEntry {
 
 /** All games. Only this small part of a game is loaded at the start (ADR 0002). */
 export const CATALOG: Readonly<Record<GameId, CatalogEntry>> = {
+  beamline: {
+    name: "Beamline",
+    description: "Place mirrors and prisms in the dark, then light up every detector.",
+    category: "logic",
+    tags: ["planning"],
+  },
+  tangram: {
+    name: "Tangram",
+    description: "Turn and lay seven pieces until they fill the figure.",
+    category: "logic",
+    tags: ["quick"],
+  },
   tally: {
     name: "Tally",
     description: "Find the tokens: every row and column tells how many it contains.",
