@@ -15,8 +15,13 @@ export function reachBetween(a: number, b: number): number {
   );
 }
 
+/** Existing tiles next to every tile, worked out once: ways are searched very often. */
+const BESIDES: readonly (readonly number[])[] = range(TILES).map((cell) =>
+  neighbours(MAP, cell, ORTHOGONAL),
+);
+
 /** Existing tiles next to a tile. */
-export const besides = (cell: number): number[] => neighbours(MAP, cell, ORTHOGONAL);
+export const besides = (cell: number): readonly number[] => BESIDES[cell] ?? [];
 
 /**
  * Steps from every tile to `goal` over the floor. Nobody walks across the throne: unless it is the
