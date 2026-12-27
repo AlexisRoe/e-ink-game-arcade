@@ -1,6 +1,7 @@
 import type { GameId } from "@/arcade/catalog.constants";
 import { isFiltering } from "@/arcade/game-filter.utils";
 import { useDrawer } from "./drawer.hook";
+import { useEndlessRow } from "./endless-row.hook";
 import { FilterDrawer } from "./filter-drawer.component";
 import { GameCard } from "./game-card.component";
 import { useFilteredGames } from "./game-filter.hook";
@@ -33,9 +34,24 @@ export function StartScreen({
   onSettings,
   onHistory,
 }: StartScreenProps) {
-  const { ids, favourites, filter, onChange, onReset, onFavourite, rowRef } = useFilteredGames();
+  const { ids, favourites, filter, onChange, onReset, onFavourite } = useFilteredGames();
+  const { isEndless, rowRef, onScroll } = useEndlessRow(ids.length, filter);
   const { isOpen, open, close, onKeyDown, buttonRef, drawerRef } = useDrawer();
   const isFiltered = isFiltering(filter);
+  const renderCards = (set: string, isCopy = false) =>
+    ids.map((id) => (
+      <GameCard
+        key={`${set}-${id}`}
+        id={id}
+        isSaved={savedIds.includes(id)}
+        isFavourite={favourites.includes(id)}
+        isCopy={isCopy}
+        onPlay={onPlay}
+        onRules={onRules}
+        onOptions={onOptions}
+        onFavourite={onFavourite}
+      />
+    ));
 
   return (
     <main className="start">
@@ -74,19 +90,12 @@ export function StartScreen({
         />
       )}
       {ids.length > 0 ? (
-        <div className="modes" ref={rowRef}>
-          {ids.map((id) => (
-            <GameCard
-              key={id}
-              id={id}
-              isSaved={savedIds.includes(id)}
-              isFavourite={favourites.includes(id)}
-              onPlay={onPlay}
-              onRules={onRules}
-              onOptions={onOptions}
-              onFavourite={onFavourite}
-            />
-          ))}
+        <div className="modes" ref={rowRef} onScroll={onScroll}>
+          {[
+            ...(isEndless ? renderCards("before", true) : []),
+            ...renderCards("games"),
+            ...(isEndless ? renderCards("after", true) : []),
+          ]}
         </div>
       ) : (
         <div className="empty" role="status">

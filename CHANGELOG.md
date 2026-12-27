@@ -4,6 +4,11 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-27
+
+### Changed
+- **Start screen:** the row of games has no end any more. Scrolling left or right goes through all games and starts over.
+
 ## [0.4.1] - 2026-12-27
 
 ### Fixed
