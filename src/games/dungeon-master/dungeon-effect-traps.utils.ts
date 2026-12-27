@@ -1,17 +1,8 @@
 import { BALLISTA, BLAST, TRAPDOOR_REST, VENT } from "./dungeon.constants";
-import type { DungeonState } from "./dungeon.types";
 import { damageOf } from "./dungeon-damage.utils";
 import type { EffectOf } from "./dungeon-effect.types";
-import { floorWithin, partnersOf, withHelpers } from "./dungeon-effect-parts.utils";
-import { restOf } from "./dungeon-rooms.utils";
+import { floorWithin, partnersOf, restText, withHelpers } from "./dungeon-effect-parts.utils";
 import { linesFrom } from "./dungeon-walls.utils";
-
-/** Whether something can act now, in words. */
-function readiness(state: DungeonState, cell: number): string {
-  const rest = restOf(state, cell);
-
-  return rest > 0 ? `Rests ${rest} more ${rest === 1 ? "step" : "steps"}.` : "Ready.";
-}
 
 /** Effects of the ballista, the flame vent, the trapdoor, the door and the bomber. */
 export const TRAP_EFFECTS: Readonly<
@@ -31,7 +22,7 @@ export const TRAP_EFFECTS: Readonly<
   },
   vent: (state, cell) => {
     const partners = partnersOf(state, cell);
-    const text = `Sets all on the marked tiles on fire: ${damageOf(state, cell)} damage for ${VENT.burning} steps. Then it rests ${VENT.rest} steps. ${readiness(state, cell)}`;
+    const text = `Sets all on the marked tiles on fire: ${damageOf(state, cell)} damage for ${VENT.burning} steps. Then it rests ${VENT.rest} steps. ${restText(state, cell)}`;
 
     return {
       tiles: floorWithin(state, cell, VENT.reach),
@@ -42,7 +33,7 @@ export const TRAP_EFFECTS: Readonly<
   trapdoor: (state, cell) => ({
     tiles: [cell],
     partners: [],
-    text: `Sends a hero back to the entrance, but nobody twice, no boss and nobody with a chest. Then it rests ${TRAPDOOR_REST[state.built[cell]?.level ?? 1]} steps. ${readiness(state, cell)}`,
+    text: `Sends a hero back to the entrance, but nobody twice, no boss and nobody with a chest. Then it rests ${TRAPDOOR_REST[state.built[cell]?.level ?? 1]} steps. ${restText(state, cell)}`,
   }),
   door: (state, cell) => ({
     tiles: [cell],

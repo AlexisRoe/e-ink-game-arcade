@@ -69,7 +69,7 @@ export function withHelpers(
   return names.length > 0 ? `${text} Helped by: ${names.join(", ")}.` : text;
 }
 
-/** How long the room on `cell` still rests. */
+/** How long the building on `cell` still rests. */
 export function restText(state: DungeonState, cell: number): string {
   const rest = restOf(state, cell);
 
