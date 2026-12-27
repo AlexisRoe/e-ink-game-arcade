@@ -28,6 +28,7 @@ import {
   reachBetween,
 } from "./dungeon-map.utils";
 import { isMinion, minedGold, recover, runRooms } from "./dungeon-rooms.utils";
+import { hasFailed } from "./dungeon-scenarios.utils";
 import { moveSkeletons, raiseSkeletons } from "./dungeon-undead.utils";
 import { fireWalls } from "./dungeon-walls.utils";
 import { drawAt, waveOf } from "./dungeon-waves.utils";
@@ -266,9 +267,14 @@ function settle(state: DungeonState): DungeonState {
   };
 }
 
-/** True when the master has fallen or no chest is left, not even one that is being carried out. */
-export const isLost = ({ life, chests, heroes }: DungeonState): boolean =>
-  life === 0 || (chests === 0 && !heroes.some(({ hasChest }) => hasChest));
+/**
+ * True when the master has fallen or no chest is left, not even one that is being carried out, and
+ * when the goal of a scenario is missed.
+ */
+export const isLost = (state: DungeonState): boolean =>
+  state.life === 0 ||
+  (state.chests === 0 && !state.heroes.some(({ hasChest }) => hasChest)) ||
+  hasFailed(state);
 
 /** True while time passes: with the gate open, and with heroes inside. */
 export const isRunning = ({ isGateOpen, heroes }: DungeonState): boolean =>

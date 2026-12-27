@@ -13,7 +13,8 @@ import { apply, beforeLastWave, isAction, isPuzzle, outcome, score, start } from
 import { DungeonBoard } from "./dungeon-board.component";
 import { create } from "./dungeon-create.utils";
 import { DungeonGuide } from "./dungeon-guide.component";
-import { FIELDS } from "./dungeon-options.constants";
+import { FIELDS, NO_SCENARIO } from "./dungeon-options.constants";
+import { hasFailed, puzzleOf, scenarioOf } from "./dungeon-scenarios.utils";
 import { waveCount } from "./dungeon-waves.utils";
 
 /** The wave the player is in, and how many there are; the points of a finished endless round. */
@@ -41,15 +42,30 @@ function headline(state: DungeonState): string | null {
     return state.length === "endless" ? "Nobody dares to come any more" : "Your dungeon stands!";
   }
 
-  return state.life === 0 ? "The dungeon master has fallen" : "Your treasure is gone";
+  if (state.life === 0) return "The dungeon master has fallen";
+
+  const isChestLeft = state.chests > 0 || state.heroes.some(({ hasChest }) => hasChest);
+
+  if (isChestLeft && hasFailed(state)) {
+    return scenarioOf(state)?.goal === "life"
+      ? "They got to you: goal missed"
+      : "A chest is gone: goal missed";
+  }
+
+  return "Your treasure is gone";
 }
 
-/** True for rounds without a last wave. */
-const isEndless = ({ length }: GameOptions): boolean => length === "endless";
+/** True for rounds without a last wave. A scenario has its own waves, whatever length is chosen. */
+const isEndless = ({ length, scenario = NO_SCENARIO }: GameOptions): boolean =>
+  length === "endless" && scenario === NO_SCENARIO;
 
 export default defineGame({
   options: FIELDS,
-  create: ({ level, length = "12", shape = "corridor", master = "classic" }, randomInt) =>
+  create: (
+    { level, length = "12", shape = "corridor", master = "classic", scenario = NO_SCENARIO },
+    randomInt,
+  ) =>
+    puzzleOf(scenario) ??
     create(
       {
         level: level as Level,

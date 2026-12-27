@@ -595,6 +595,19 @@ button.sm {
   width: 100%;
   margin-top: 4px;
 }
+/* The field is the last one of its dialog, which would cut off a long list below it. */
+.option .options {
+  top: auto;
+  bottom: calc(100% + 4px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.option .options > :first-child {
+  grid-column: 1 / -1;
+}
+.option .options > :nth-child(even) {
+  border-right: 2px solid var(--ink);
+}
 .box ul {
   margin: 0 0 10px;
   padding-left: 20px;

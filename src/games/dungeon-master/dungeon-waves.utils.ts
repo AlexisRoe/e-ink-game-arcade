@@ -1,6 +1,7 @@
 import type { RandomInt } from "@/utils/random.utils";
 import { BOSSES, HEROES, type HeroKind, WAVE_COUNTS, WAVES } from "./dungeon.constants";
 import type { DungeonPuzzle, DungeonState, Group } from "./dungeon.types";
+import { scenarioOf } from "./dungeon-scenarios.utils";
 
 /** Number of different seeds. */
 export const SEEDS = 2 ** 31;
@@ -112,7 +113,9 @@ function heroesOf(theme: (typeof THEMES)[number], health: number, randomInt: Ran
 }
 
 /** Waves to beat in a round; without end in an endless one. */
-export const waveCount = ({ length }: Pick<DungeonPuzzle, "length">): number => WAVE_COUNTS[length];
+export const waveCount = (
+  puzzle: Pick<DungeonPuzzle, "length"> & Partial<Pick<DungeonPuzzle, "scenario">>,
+): number => scenarioOf(puzzle)?.waves.length ?? WAVE_COUNTS[puzzle.length];
 
 /** What waves follow from. */
 type WavePuzzle = Pick<DungeonPuzzle, "seed" | "length" | "level">;
@@ -257,7 +260,14 @@ let latest = chainFor({ seed: 0, length: "12", level: "easy" });
  * boss and is the strongest. The result only depends on the puzzle, so waves can be asked for in
  * any order.
  */
-export function waveOf(puzzle: WavePuzzle, index: number): readonly Group[] {
+export function waveOf(
+  puzzle: WavePuzzle & Partial<Pick<DungeonPuzzle, "scenario">>,
+  index: number,
+): readonly Group[] {
+  const scenario = scenarioOf(puzzle);
+
+  if (scenario) return scenario.waves[index] ?? [];
+
   if (index >= waveCount(puzzle)) return [];
 
   const { seed, length, level } = latest.puzzle;
@@ -276,5 +286,6 @@ export function waveOf(puzzle: WavePuzzle, index: number): readonly Group[] {
 }
 
 /** True when a paladin is in the wave that is inside or comes next. It ignores gold chests. */
-export const hasPaladin = (state: WavePuzzle & Pick<DungeonState, "beaten">): boolean =>
-  waveOf(state, state.beaten).some(({ kind }) => kind === "paladin");
+export const hasPaladin = (
+  state: WavePuzzle & Pick<DungeonState, "beaten"> & Partial<Pick<DungeonState, "scenario">>,
+): boolean => waveOf(state, state.beaten).some(({ kind }) => kind === "paladin");

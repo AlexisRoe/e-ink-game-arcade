@@ -23,6 +23,7 @@ import { BUILDING_HINTS, BUILDING_NAMES, HERO_NAMES } from "./dungeon-names.cons
 import { Picture, type PictureName } from "./dungeon-pictures.component";
 import { healthOf, isRunning } from "./dungeon-raid.utils";
 import { fullHealth, isRoom } from "./dungeon-rooms.utils";
+import { goalText, isAllowed, scenarioOf } from "./dungeon-scenarios.utils";
 import { canRansom, canTrade, ransomOf, sacrificeOf } from "./dungeon-support.utils";
 import { waveOf } from "./dungeon-waves.utils";
 
@@ -73,13 +74,15 @@ interface PanelProps {
 
 /**
  * The wave that is inside or comes next: who comes, and with how much health. Below it stands the
- * power of the master, or a voucher as long as there is one.
+ * goal of a scenario; else the power of the master, or a voucher as long as there is one.
  */
 function Wave({ state }: Pick<PanelProps, "state">) {
   const { beaten, level, master, hasVoucher, isWave, isGateOpen, queue, heroes, pause } = state;
-  const [picture, text] = hasVoucher
+  const scenario = scenarioOf(state);
+  const power = hasVoucher
     ? (["voucher", "Voucher: next building is free"] as const)
     : POWERS[master];
+  const [picture, text] = scenario ? (["throne", goalText(scenario)] as const) : power;
   const coming = isGateOpen ? `Next wave in ${pause + 1}` : "Next wave";
 
   return (
@@ -276,30 +279,48 @@ function Palette({
       </div>
       <Tabs
         label="Buildings"
-        tabs={FAMILIES.map(({ id, title, kinds }) => ({
-          id,
-          title,
-          content: (
-            <div className="palette">
-              {kinds.map((name) => (
-                <ToolButton
-                  key={name}
-                  name={name}
-                  price={state.hasVoucher ? "free" : `${priceOf(state, name)} gold`}
-                  isChosen={isChosen(name)}
-                  onTool={onTool}
-                />
-              ))}
-            </div>
-          ),
-        }))}
+        tabs={FAMILIES.map((family) => ({
+          ...family,
+          kinds: family.kinds.filter((kind) => isAllowed(state, kind)),
+        }))
+          .filter(({ kinds }) => kinds.length > 0)
+          .map(({ id, title, kinds }) => ({
+            id,
+            title,
+            content: (
+              <div className="palette">
+                {kinds.map((name) => (
+                  <ToolButton
+                    key={name}
+                    name={name}
+                    price={state.hasVoucher ? "free" : `${priceOf(state, name)} gold`}
+                    isChosen={isChosen(name)}
+                    onTool={onTool}
+                  />
+                ))}
+              </div>
+            ),
+          }))}
       />
     </fieldset>
   );
 }
 
-/** What the chosen tool does. Its name helps when its tab is not the open one. */
-function ToolHint({ tool }: Pick<PanelProps, "tool">) {
+/**
+ * What the chosen tool does. Its name helps when its tab is not the open one. A scenario explains
+ * its idea until time starts.
+ */
+function ToolHint({ state, tool }: Pick<PanelProps, "state" | "tool">) {
+  const scenario = scenarioOf(state);
+
+  if (scenario && tool === "dig" && state.clock === 0) {
+    return (
+      <>
+        <b>{scenario.title}.</b> {scenario.idea}
+      </>
+    );
+  }
+
   return tool === "dig" ? (
     <>
       Tap rock to dig, or free floor to fill it. Diamonds are gold. Whatever else shows in the rock
@@ -340,7 +361,7 @@ export function DungeonPanel(props: PanelProps) {
       />
       {selected === null ? (
         <p role="status" className="details">
-          {note ?? <ToolHint tool={tool} />}
+          {note ?? <ToolHint state={state} tool={tool} />}
         </p>
       ) : (
         <Details state={state} selected={selected} effect={effect} onAction={onAction} />

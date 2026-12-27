@@ -88,4 +88,6 @@ export const OBSTACLE_TEXTS: Readonly<Record<Obstacle, string>> = {
   occupied: "Somebody is standing there.",
   fallen: "A fallen minion cannot be improved.",
   highest: "This cannot be improved any more.",
+  forbidden: "This scenario does without it.",
+  limit: "This scenario allows no more buildings. Improve or remove one.",
 };
