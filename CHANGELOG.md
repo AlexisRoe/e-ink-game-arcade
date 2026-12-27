@@ -14,6 +14,11 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 ### Fixed
 - Heroes in Dungeon Master who came from a side path next to the throne could attack the master although they wanted to go elsewhere.
 
+## [0.2.1] - 2026-12-27
+
+### Changed
+- **Dungeon Master** has a clearer picture on the start screen: a horned dungeon lord between two torches.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
