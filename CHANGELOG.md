@@ -18,7 +18,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - **Dungeon Master:** new heroes: paladins ignore gold chests and ice, and archers shoot minions up to two tiles away, also beside the way.
 - **Dungeon Master:** a golem or a king leads the last wave. Weak hits bounce off the golem, and heroes beside the king take his damage.
 - **Dungeon Master:** lightning and the power of your master have pictures in the panel, and a tap explains lightning.
-- **Dungeon Master:** the mountain goes on around the dungeon, instead of empty space.
+- **Dungeon Master:** the dungeon has a frame, and the mountain goes on around it instead of empty space.
 - **History:** the rounds of a game can be filtered by their settings, so that best values are compared fairly.
 
 ### Changed

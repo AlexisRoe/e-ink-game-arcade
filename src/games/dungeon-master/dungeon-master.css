@@ -249,8 +249,43 @@
   min-height: 52px;
   font-size: 16px;
 }
-/* The dungeon is large: it gets nearly all of the space. */
+/* The dungeon is large: it gets all of the space that its frame leaves. */
 .board-area:has(.dungeon) {
   position: relative;
-  margin: 6px;
+  margin: 18px;
+}
+/* A frame of stone: a band around the field, and a block at each corner. */
+.grid.dungeon {
+  --block: 16px;
+  position: relative;
+  box-shadow:
+    0 0 0 6px var(--paper),
+    0 0 0 9px var(--ink);
+}
+.grid.dungeon::before,
+.grid.dungeon::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--block));
+  background-image:
+    linear-gradient(var(--color), var(--color)), linear-gradient(var(--color), var(--color)),
+    linear-gradient(var(--color), var(--color)), linear-gradient(var(--color), var(--color));
+  background-position:
+    0 0,
+    100% 0,
+    0 100%,
+    100% 100%;
+  background-repeat: no-repeat;
+  background-size: var(--size) var(--size);
+  pointer-events: none;
+}
+.grid.dungeon::before {
+  --color: var(--ink);
+  --size: var(--block);
+}
+/* The light middle of each block. */
+.grid.dungeon::after {
+  --color: var(--paper);
+  --size: 6px;
+  inset: calc(5px - var(--block));
 }
