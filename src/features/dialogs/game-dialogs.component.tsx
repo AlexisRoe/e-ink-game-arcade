@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CATALOG } from "@/arcade/catalog.constants";
+import type { GameOptions } from "@/arcade/game.types";
 import { type LoadedGameProps, lazyPerGame } from "@/arcade/lazy-game.utils";
 import { cleanOptions } from "@/arcade/options.utils";
 import { useSettingsStore } from "@/stores/settings.store";
@@ -28,6 +29,35 @@ function RulesDialog({ id, game, onClose }: GameDialogProps & LoadedGameProps) {
   );
 }
 
+/** Props of {@link OptionFields}. */
+interface OptionFieldsProps {
+  /** Chosen values; missing or unknown ones count as the initial choice. */
+  value: GameOptions;
+  /** Called with all values after a change. */
+  onChange: (value: GameOptions) => void;
+}
+
+/** The choices for new games of one game. */
+function OptionFields({
+  game,
+  value,
+  onChange,
+}: OptionFieldsProps & Pick<LoadedGameProps, "game">) {
+  const options = cleanOptions(game, value);
+
+  return game.options.map((field) => (
+    <RadioGroup
+      key={field.id}
+      name={field.id}
+      legend={field.legend}
+      options={field.choices}
+      value={options[field.id] ?? field.initial}
+      onChange={(choice) => onChange({ ...options, [field.id]: choice })}
+      stacked
+    />
+  ));
+}
+
 /** Rule settings of one game. */
 function OptionsDialog({ id, game, onClose }: GameDialogProps & LoadedGameProps) {
   const { options, saveOptions } = useSettingsStore();
@@ -35,17 +65,7 @@ function OptionsDialog({ id, game, onClose }: GameDialogProps & LoadedGameProps)
 
   return (
     <Modal title={`${CATALOG[id].name}: options`} onClose={onClose}>
-      {game.options.map((field) => (
-        <RadioGroup
-          key={field.id}
-          name={field.id}
-          legend={field.legend}
-          options={field.choices}
-          value={form[field.id] ?? field.initial}
-          onChange={(value) => setForm((current) => ({ ...current, [field.id]: value }))}
-          stacked
-        />
-      ))}
+      <OptionFields game={game} value={form} onChange={setForm} />
       <p>Applies from the next game.</p>
       <div className="row">
         <button type="button" onClick={onClose}>
@@ -71,3 +91,6 @@ export const rulesDialogOf = lazyPerGame<GameDialogProps>(RulesDialog);
 
 /** Lazy options dialog of a game. */
 export const optionsDialogOf = lazyPerGame<GameDialogProps>(OptionsDialog);
+
+/** Lazy choices for new games of a game, to be shown in another dialog. */
+export const optionFieldsOf = lazyPerGame<OptionFieldsProps>(OptionFields);

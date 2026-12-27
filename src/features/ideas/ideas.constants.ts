@@ -60,12 +60,29 @@ export const IDEAS: readonly Idea[] = [
     ratings: [4, 5, 4],
   },
   {
+    name: "Stacker",
+    kind: "Falling blocks, after Tetris",
+    play: "Choose a column and a turn, and the piece lands at once. Full rows vanish. Keep the pile low for as long as you can.",
+    variants: "Preview of three pieces, a spare place, rising ground, a target per level.",
+    risk: "Without the falling there is no hurry, so it needs another kind of pressure.",
+    ratings: [5, 4, 4],
+  },
+  {
     name: "Tile Runner",
     kind: "Tile puzzle, after Lode Runner and Chip's Challenge",
     play: "Collect everything on the level and reach the exit. Dig holes, push blocks and find keys, while the guards take one step for each of yours.",
     variants: "Ladders or a view from above, ice, switches, a level editor.",
     risk: "Good levels take long to design, and random ones must be proven solvable.",
     ratings: [3, 5, 5],
+  },
+  {
+    name: "Seven Pieces",
+    kind: "Shape puzzle, after the tangram",
+    play: "Only the outline of a figure is shown, not how it is composed. Turn and lay seven flat pieces until they fill it. No clock, no score, no way to lose: a game to calm down.",
+    variants:
+      "Animals, houses and people, free laying, a hint that lays one piece, an album of finished figures.",
+    risk: "Without dragging, pieces must be turned and laid by tapping, and good outlines must be drawn by hand.",
+    ratings: [4, 4, 4],
   },
   {
     name: "Six Ports",
@@ -98,6 +115,22 @@ export const IDEAS: readonly Idea[] = [
     variants: "Fast robots, pits, an exit, fewer jumps.",
     risk: "Much changes in every turn, which is hard on e-ink.",
     ratings: [4, 4, 3],
+  },
+  {
+    name: "Last Battery",
+    kind: "Shooter in turns, after Space Invaders",
+    play: "Rows of attackers come one step closer with every turn. Move, shoot or take cover behind walls that crumble, before they reach the ground.",
+    variants: "Other formations, armour, a few special shots, endless waves.",
+    risk: "Many figures change in every turn, which is hard on e-ink.",
+    ratings: [3, 4, 3],
+  },
+  {
+    name: "Planet Patrol",
+    kind: "Side scroller in steps, after Defender",
+    play: "Fly over a small round planet, stop the raiders and bring its people home before they are carried away.",
+    variants: "In turns only, other ships, fuel, a map of the whole planet.",
+    risk: "The whole screen changes with every step. An earlier version left the arcade for that reason.",
+    ratings: [3, 3, 4],
   },
   {
     name: "Pocket LCD",

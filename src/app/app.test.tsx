@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CATALOG, GAME_IDS, type GameId } from "@/arcade/catalog.constants";
 import * as loader from "@/arcade/game-loader.utils";
-import { PACES } from "@/games/defender/defender.constants";
 import type { DungeonState } from "@/games/dungeon-master/dungeon.types";
 import { STEP_INTERVAL_MS } from "@/games/dungeon-master/dungeon-board.component";
 import { FLOW_INTERVAL_MS } from "@/games/watershed/watershed-board.component";
@@ -80,6 +79,24 @@ describe("arcade", () => {
     await click("Options", tile("turncoat"));
     expect(await screen.findByRole("dialog", { name: "Turncoat: options" })).toBeVisible();
     log.mockRestore();
+  });
+
+  it("sets the level of new Tally games in the settings, and keeps the open game", async () => {
+    render(<App />);
+    const cells = async () => within(await board("tally")).getAllByRole("button").length;
+    await click("Play", tile("tally"));
+    expect(await cells()).toBe(36);
+    await click("Menu");
+    await click("Settings");
+    await userEvent.click(screen.getByRole("tab", { name: "Tally" }));
+    await userEvent.click(await screen.findByRole("radio", { name: "5: 14 × 14" }));
+    await click("Save");
+    expect(await cells()).toBe(36);
+    expect(useSettingsStore.getState().options.tally).toEqual({ level: "5" });
+    await click("Menu");
+    await click("Give up");
+    await click("Play", tile("tally"));
+    expect(await cells()).toBe(196);
   });
 
   it("switches the theme", async () => {
@@ -245,47 +262,6 @@ describe("playing", () => {
     for (let i = 0; i < 80; i++) act(() => vi.advanceTimersByTime(FLOW_INTERVAL_MS));
     expect(round()?.saved.status).toBe("lost");
     expect(screen.getByRole("button", { name: "Change the plan" })).toBeVisible();
-    vi.useRealTimers();
-  });
-
-  it("flies in Defender: time starts with the first command and stops with the menu", async () => {
-    render(<App />);
-    await click("Play", tile("defender"));
-    await board("defender");
-    vi.useFakeTimers();
-    const steps = () => round()?.saved.actions;
-    const pass = () => act(() => vi.advanceTimersByTime(PACES.slow));
-    pass();
-    expect(steps()).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: "Faster" }));
-    pass();
-    expect(steps()).toEqual(["faster", "wait"]);
-    fireEvent.keyDown(window, { key: " " });
-    fireEvent.keyDown(window, { key: " ", repeat: true });
-    expect(steps()).toEqual(["faster", "wait", "fire"]);
-    fireEvent.click(screen.getByRole("button", { name: "Menu" }));
-    pass();
-    fireEvent.keyDown(window, { key: "ArrowUp" });
-    expect(steps()).toHaveLength(3);
-    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
-    pass();
-    expect(steps()).toHaveLength(3);
-    fireEvent.click(screen.getByRole("button", { name: "Smart bomb, 3 left" }));
-    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-    pass();
-    expect(steps()).toHaveLength(4);
-    vi.useRealTimers();
-  });
-
-  it("lets time stand still in Defender when it is played in turns", async () => {
-    useSettingsStore.getState().save({ options: { defender: { pace: "turns" } } });
-    render(<App />);
-    await click("Play", tile("defender"));
-    await board("defender");
-    vi.useFakeTimers();
-    fireEvent.click(screen.getByRole("button", { name: "Wait" }));
-    act(() => vi.advanceTimersByTime(PACES.slow * 3));
-    expect(round()?.saved.actions).toEqual(["wait"]);
     vi.useRealTimers();
   });
 

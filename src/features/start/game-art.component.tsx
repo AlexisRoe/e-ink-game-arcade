@@ -4,15 +4,18 @@ import { INK, PAPER } from "@/styles/theme.constants";
 
 /** Small picture per game, 200 × 100. */
 const ART: Readonly<Record<GameId, ReactNode>> = {
-  defender: (
+  tally: (
     <>
-      <path d="M18,30h16l16,14h30l28,10v6H34l-10,-10z" fill={INK} />
-      <path d="M112,57h48" strokeWidth="5" strokeDasharray="14 4" />
-      <path d="M152,48a16,16 0 0 1 32,0v6h-32z" fill={INK} />
-      <path d="M156,54l-8,16M168,54v16M180,54l8,16" />
-      <circle cx="168" cy="44" r="4" fill={PAPER} stroke="none" />
-      <path d="M4,90l30,-12l22,10l34,-16l30,18l26,-10l50,12" />
-      <path d="M100,8h20M52,14h12M140,18h8" />
+      <path d="M72,28h84v63h-84zM72,49h84M72,70h84M93,28v63M114,28v63M135,28v63" />
+      <circle cx="82.5" cy="38.5" r="6" fill={INK} />
+      <circle cx="124.5" cy="38.5" r="6" fill={INK} />
+      <circle cx="103.5" cy="59.5" r="6" fill={INK} />
+      <circle cx="145.5" cy="80.5" r="6" fill={INK} />
+      <path d="M99,34l9,9m0,-9l-9,9M78,55l9,9m0,-9l-9,9M120,76l9,9m0,-9l-9,9" />
+      <path
+        d="M52,33v11M58,33v11M55,54v11M55,75v11M82,10v11M103,10v11M124,10v11M145,10v11"
+        strokeWidth="4"
+      />
     </>
   ),
   "dungeon-master": (
