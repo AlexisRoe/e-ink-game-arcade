@@ -131,13 +131,14 @@
 .dungeon-side .heroes b {
   white-space: nowrap;
 }
+/* Digging and lightning stand apart from the wave above and the buildings below. */
 .dungeon-side .tool-choice {
-  margin: 0;
+  margin: 8px 0 0;
   padding: 0;
   border: 0;
 }
 .dungeon-side .tabs {
-  margin-top: 6px;
+  margin-top: 22px;
 }
 .dungeon-side .tabs button {
   min-height: 38px;
