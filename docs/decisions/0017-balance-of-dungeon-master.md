@@ -1,4 +1,4 @@
-# 0015. The balance of Dungeon Master 0.8.0
+# 0017. The balance of Dungeon Master 1.0.0
 
 Date: 2026-12-27 · Status: accepted
 
@@ -12,7 +12,7 @@ After a first run of measurements, a good player still won 98 % on Hard, a works
 - **Archer:** from the fourth wave on, half of the waves with warriors swap half of them, by health, for archers. In every step in which it is not held up, an archer shoots the closest minion up to 2 tiles away for 2 damage, also beside the way, and walks on. It spares doors, gold chests and skeletons. It never comes with a boss.
 
 ## How it was measured
-`npm run balance` (ADR 0017). All plans use lightning, prisoners and altars, build only between waves, never dig, and close one branch of a fork.
+`npm run balance` (ADR 0019). All plans use lightning, prisoners and altars, build only between waves, never dig, and close one branch of a fork.
 - **simple:** the plan of the game itself: spikes, crossbows and up to 3 orcs.
 - **simple+x:** the same, and one x first, after three waves.
 - **single kinds**, e.g. only wizards.

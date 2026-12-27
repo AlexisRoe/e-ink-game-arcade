@@ -1,4 +1,4 @@
-# 0017. Room for more in Dungeon Master: rules version, hooks and a simulation
+# 0019. Room for more in Dungeon Master: rules version, hooks and a simulation
 
 Date: 2026-12-27 · Status: accepted
 

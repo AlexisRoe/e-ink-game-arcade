@@ -1,4 +1,4 @@
-// Plays many rounds of Dungeon Master with simple plans and prints how they ended (ADR 0012, 0017).
+// Plays many rounds of Dungeon Master with simple plans and prints how they ended (ADR 0012, 0019).
 // Usage: npm run balance -- [--level normal] [--length 12] [--shape corridor] [--master classic]
 //          [--plan simple+wizard] [--from 2] [--rounds 100] [--waves 40] [--workers 4]
 // --level   easy, normal, hard, or several with commas (all three without it)
@@ -20,7 +20,7 @@ import { createServer } from "vite";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 /** At most half of the processors, so that the computer stays usable. */
 const MOST_WORKERS = Math.max(1, Math.min(4, Math.floor(availableParallelism() / 2)));
-/** The waves before the last one, in which a round of twelve can get flat (ADR 0015). */
+/** The waves before the last one, in which a round of twelve can get flat (ADR 0017). */
 const LATE = { from: 7, to: 11 };
 
 /** Loads game code through Vite. */

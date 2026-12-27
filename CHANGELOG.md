@@ -4,7 +4,7 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
-## [0.8.0] - 2026-12-27
+## [1.0.0] - 2026-12-27
 
 ### Added
 - **Dungeon Master:** eight scenarios with their own dungeon, waves, buildings and goal. Each one teaches an idea.

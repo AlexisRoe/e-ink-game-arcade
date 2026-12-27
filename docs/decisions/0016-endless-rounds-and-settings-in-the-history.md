@@ -1,4 +1,4 @@
-# 0014. Endless rounds, and settings that can be compared
+# 0016. Endless rounds, and settings that can be compared
 
 Date: 2026-12-27 · Status: accepted
 

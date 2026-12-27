@@ -1,4 +1,4 @@
-# 0016. Scenarios of Dungeon Master
+# 0018. Scenarios of Dungeon Master
 
 Date: 2026-12-27 · Status: accepted
 
@@ -8,7 +8,7 @@ Random rounds teach little, and with 21 buildings a new player does not know whe
 ## Decision
 - A scenario is one entry in `dungeon-scenarios.constants.ts`: its map in characters, waves, gold, level, master, allowed buildings, an optional limit of buildings, and a goal. The goals are to survive, to lose no chest and to lose no life.
 - The puzzle stores the id and the mountain. `isPuzzle` only accepts the mountain as it is written, so a changed scenario drops its open round. Everything else is looked up by the id. The seed is fixed, so a plan has the same result each time.
-- The choice is an exclusive dropdown (ADR 0014) that replaces all other settings. The history shows its title.
+- The choice is an exclusive dropdown (ADR 0016) that replaces all other settings. The history shows its title.
 - A missed goal ends the round like a lost master, inside `isLost`, so that skipping and "Change the plan" work without exceptions.
 - The panel shows the goal in the line of the master's power, and the idea in place of the hint until time starts.
 - The list of choices opens upwards in two columns, because the dialog would cut off nine rows below the field.

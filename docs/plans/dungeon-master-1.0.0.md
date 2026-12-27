@@ -1,4 +1,4 @@
-# Implementation plan: Dungeon Master 0.8.0
+# Implementation plan: Dungeon Master 1.0.0
 
 Date: 2026-12-27 · Status: built
 
@@ -24,7 +24,7 @@ One release from the integration branch `AlexisRoe/Dungeon-Master-improvements`,
 Not built: ring, Miser, relics, limited arsenal, boulder, burning tar, enchanter, troll, sapper, trapper, lever gate, two entrances.
 
 ### Changes after the first balance run
-The numbers in section 2 are start values; the current ones are in the constants and in ADR 0015. Decided after it:
+The numbers in section 2 are start values; the current ones are in the constants and in ADR 0017. Decided after it:
 
 | Topic | Decision |
 |---|---|
@@ -125,14 +125,14 @@ Packages 0 and 1 start together. Packages 2 to 7 run in parallel once 1 is merge
 - **Statistics per setting:** once a game is chosen in the history, a second `Dropdown` filters by its recorded settings.
 - **Retry:** optional `canRetry(options)`; without it nothing changes. It hides "Change the plan".
 - **Settings:** an `OptionField` can be shown as a `Dropdown`, and can disable the other fields while it is not at its initial choice. `optionsText` then only names this one.
-- **Done when:** every other game behaves as before, and old history entries load. ADR 0014.
+- **Done when:** every other game behaves as before, and old history entries load. ADR 0016.
 
 ### 1. Foundation (blocks 2 to 7)
 - Everything in section 3, with today's behaviour: new kinds are registered with names, hints, numbers and simple placeholder pictures, and the hooks do nothing.
 - New buildings stay out of the palette until their package is merged.
 - The four options (difficulty, length, master, dungeon) are defined, but only offer what works.
 - A repeatable simulation, `npm run balance`: rounds won, losses per wave and wins per plan, for chosen level, length, shape and master. It is not part of `npm test`.
-- **Done when:** existing tests pass with changes only for new fields and signatures, and the simulation gives about the numbers of ADR 0012. ADR 0017 (0013 is taken by Tally).
+- **Done when:** existing tests pass with changes only for new fields and signatures, and the simulation gives about the numbers of ADR 0012. ADR 0019 (0013 is taken by Tally).
 
 ### 2. Economy, masters, gate
 - **Files:** `dungeon-economy.utils.ts`, `dungeon-masters.constants.ts`.
@@ -176,15 +176,15 @@ Offer all buildings and options, then tune numbers only. Targets, with at least 
 - An arena, crypt or mine before wave 3 costs the simple plan at most 15 points on Normal.
 - Masters and shapes stay within 10 points of Classic and Corridor.
 - Plans with the new buildings are measured too; none may be useless or always best.
-- Report targets that are missed instead of bending the rules. Measurements go into ADR 0015.
+- Report targets that are missed instead of bending the rules. Measurements go into ADR 0017.
 
 ### 9. Scenarios
 - **Files:** `dungeon-scenarios.constants.ts`, the scenario option in `dungeon-master.game.tsx`, goals in `outcome`, goal text in the panel.
 - Mountains are written as rows of characters, so that they can be read and changed.
-- **Done when:** every scenario has a stored list of actions that wins it, checked by a test. ADR 0016.
+- **Done when:** every scenario has a stored list of actions that wins it, checked by a test. ADR 0018.
 
 ### 10. Release
-README, screenshots, `CHANGELOG.md`, `docs/releases/v0.8.0.md`, version. `npm run check` and a played round per shape and master in the browser. Then a pull request into `main`; tagging stays with the user.
+README, screenshots, `CHANGELOG.md`, `docs/releases/v1.0.0.md`, version. `npm run check` and a played round per shape and master in the browser. Then a pull request into `main`; tagging stays with the user.
 
 ## 5. Rules for every subagent
 1. Read `CLAUDE.md`, this plan and the ADRs 0003, 0007 and 0012 first. Build only your package.

@@ -1,4 +1,4 @@
-// Searches winning actions for the scenarios of Dungeon Master with many random plans (ADR 0016).
+// Searches winning actions for the scenarios of Dungeon Master with many random plans (ADR 0018).
 // Usage: npm run scenarios -- [--plans 300] [--only two-roads] [--write]
 // --write  stores the solutions that the tests replay, in src/test/dungeon-solutions.json
 // Run it again after a change of the rules or numbers. Without a solution, make the scenario easier.
