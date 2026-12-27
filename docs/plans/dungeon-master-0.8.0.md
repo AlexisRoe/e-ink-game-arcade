@@ -21,7 +21,18 @@ One release from the integration branch `AlexisRoe/Dungeon-Master-improvements`,
 | Scenarios | Yes, hand-made |
 | Open rounds | Dropped once; the history is kept |
 
-Not built: ring, Miser, relics, limited arsenal, boulder, burning tar, enchanter, troll, archer, sapper, trapper, lever gate, two entrances.
+Not built: ring, Miser, relics, limited arsenal, boulder, burning tar, enchanter, troll, sapper, trapper, lever gate, two entrances.
+
+### Changes after the first balance run
+The numbers in section 2 are start values; the current ones are in the constants and in ADR 0015. Decided after it:
+
+| Topic | Decision |
+|---|---|
+| Late waves | Waves 8 to 11 get steeper on Hard only. Easy and Normal stay calm there. No fourth level |
+| Workshop | 1 more damage per trap in total, not per level; cheaper again |
+| Prison | Ransom and trade only between waves; 3 gold per prisoner again |
+| Archer | Is built after all: shoots minions up to 2 tiles away, also beside the way |
+| Powers of the master | Lightning and what sets a master apart have pictures in the panel and the guide |
 
 ## 2. Rules
 
@@ -188,7 +199,5 @@ README, screenshots, `CHANGELOG.md`, `docs/releases/v0.8.0.md`, version. `npm ru
 The coordinator merges one package at a time, runs `npm run check` after each merge, and adds the finished buildings to the palette. Suggested order: 2, 3, 6, 4, 5, 7.
 
 ## 6. Risks
-- **Calm waves 8 to 11** stay by decision. If the balance run shows that only the finale matters, ask again.
-- **Safe niches:** without the archer, minions beside the way are still never attacked. Flame vents and wizards from niches need a close look in package 8.
 - **Stalling:** doors, tar, ice and trapdoors together may hold heroes for very long. Every wave must end within `SKIP_STEPS` in the simulation.
 - **Hook conflicts:** `hurt` is used by bosses, prison and bomber. The merge after package 5 needs a test with all three.
