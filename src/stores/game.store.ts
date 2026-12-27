@@ -134,6 +134,7 @@ export const useGameStore = create<GameState>()((set, get) => {
   /** Records the finished round under the last used name and shows the result. */
   const end = (round: OpenRound, status: Result) => {
     const { id, game, state, saved } = round;
+    const isEndless = game.isEndless?.(saved.options) ?? false;
     const isRecorded = game.isRecorded?.(saved.options) ?? true;
     const stage = status === "won" ? (game.nextStage?.(state) ?? null) : null;
 
@@ -149,6 +150,7 @@ export const useGameStore = create<GameState>()((set, get) => {
           moves: game.moves(state),
           playedMs: saved.playedMs,
           end: Date.now(),
+          ...(isEndless && { isEndless }),
         })
       : null;
     save({ ...round, saved: { ...saved, status, entry } });
@@ -246,8 +248,10 @@ export const useGameStore = create<GameState>()((set, get) => {
 
       if (!round || round.saved.status === "playing") return;
 
+      const { id, game, saved } = round;
+      const isSame = samePuzzle && (game.canRetry?.(saved.options) ?? true);
       close(round, name);
-      start(round.id, round.game, samePuzzle ? round.saved : null);
+      start(id, game, isSame ? saved : null);
     },
     pauseClock: () => {
       const { round } = get();

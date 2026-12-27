@@ -183,7 +183,7 @@ export const WINS: Readonly<Record<GameId, (seed: number) => Win>> = {
     };
   },
   "dungeon-master": (seed) => {
-    const puzzle = createDungeon("easy", seededRandom(seed));
+    const puzzle = createDungeon({ level: "easy" }, seededRandom(seed));
 
     return { puzzle, actions: autoPlayDungeon(puzzle).actions };
   },

@@ -17,7 +17,38 @@ export interface Idea {
   readonly ratings: readonly [replayability: number, variants: number, difficulty: number];
 }
 
-/** Ideas in display order: the best rated first, and Sudoku last. */
+/** An idea that was built as an app of its own. */
+export interface DeployedGame extends Pick<Idea, "name" | "kind" | "play" | "variants"> {
+  /** Address of the app, without the protocol. */
+  readonly host: string;
+}
+
+/** Sister apps in display order. */
+export const DEPLOYED: readonly DeployedGame[] = [
+  {
+    name: "Solitaire",
+    kind: "Card games",
+    play: "Sort the cards by suit from ace to king. Tap a card, then one of the places it can go.",
+    variants: "Classic, Spider with one to four suits, and FreeCell with 32000 numbered deals.",
+    host: "solitaire.mnrv.cc",
+  },
+  {
+    name: "Sudoku",
+    kind: "Number puzzle",
+    play: "Fill the grid so that every row, column and box holds each number once. Notes help with the harder ones.",
+    variants: "Three levels, a daily puzzle, and hints that name the technique.",
+    host: "sudoku.mnrv.cc",
+  },
+  {
+    name: "Backgammon",
+    kind: "Board game for two",
+    play: "Bring all your checkers home and off the board first. Tap a checker, and every point it can reach is marked.",
+    variants: "With or without the doubling cube, and the Jacoby rule.",
+    host: "backgammon.mnrv.cc",
+  },
+];
+
+/** Ideas in display order: the best rated first. */
 export const IDEAS: readonly Idea[] = [
   {
     name: "Deep Halls",
@@ -170,13 +201,5 @@ export const IDEAS: readonly Idea[] = [
     variants: "A castle, a detective story, no deaths, hints.",
     risk: "Needs dozens of good drawings, and riddles are only new once.",
     ratings: [1, 3, 3],
-  },
-  {
-    name: "Sudoku",
-    kind: "Number puzzle",
-    play: "Fill the grid so that every row, column and box holds each number once. Notes help with the harder ones.",
-    variants: "6 × 6, diagonals, irregular boxes, sums.",
-    risk: "Not original: there are many good ones already.",
-    ratings: [5, 5, 5],
   },
 ];

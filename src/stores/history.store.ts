@@ -40,6 +40,8 @@ export interface HistoryEntry {
   playedMs: number;
   /** End time in ms since the epoch. */
   end: number;
+  /** The round could only end by losing; missing for all others and in older entries. */
+  isEndless?: boolean;
 }
 
 /** True for a structurally valid history entry. */
@@ -54,7 +56,8 @@ export function isHistoryEntry(value: unknown): value is HistoryEntry {
     (value.score === null || Number.isSafeInteger(value.score)) &&
     isCount(value.moves) &&
     isCount(value.playedMs) &&
-    isCount(value.end)
+    isCount(value.end) &&
+    (value.isEndless === undefined || typeof value.isEndless === "boolean")
   );
 }
 

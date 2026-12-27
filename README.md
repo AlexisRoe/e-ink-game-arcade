@@ -11,7 +11,7 @@ Twenty games for e-ink tablets, in pure black and white: no colours, no fades, n
 | **Beamline** | Place mirrors, splitters, prisms and filters in the dark, then switch the light on: every detector needs its kind of light, and dark sensors must stay dark. An endless journey brings new parts and harder grids; single rounds have three levels. |
 | **Tangram** | Turn and lay the seven classic pieces until they fill the figure. 24 figures in three levels, with hints and no way to lose. |
 | **Tally** | Find the tokens in a grid: every row and column tells how many it contains. Mark cells as token, free or unsure. Five levels from 6 × 6 to 14 × 14, always with exactly one solution. |
-| **Dungeon Master** | Tower defense from the other side: dig and fill the dungeon to lead the heroes astray, set traps, lure heroes away with a gold chest, station minions from goblin to necromancer, and give them a kitchen, an arena or a crypt. Waves come as long as the gate is open. Help explains it in pictures. |
+| **Dungeon Master** | Tower defense from the other side: dig and fill the dungeon to lead the heroes astray, set traps from spikes to ballistas, station minions, and help them with rooms such as a kitchen, a workshop or a prison. A golem or a king leads the last wave. Choose 8 waves, 12 or no end, one of three masters, a corridor, a fork or a cavern, or play one of eight scenarios. Help explains it in pictures. |
 | **Watershed** | Dig ways and raise dams with five stones, then let it rain and watch the water spread step by step to everything that is not higher. Water every field, but not the village. A failed plan can be changed. |
 | **Secret Word** | Find an English word with five letters in six guesses. Black boxes, rings and lines show how close each guess was. Found letters can be made binding. |
 | **Lair** | A mini dungeon crawler: every room and every cost is visible. Find the order of fights that leaves you strong enough for the dragon. |
@@ -29,7 +29,15 @@ Twenty games for e-ink tablets, in pure black and white: no colours, no fades, n
 | **Memory** | 12, 20 or 30 cards. A wrong pair stays open until your next tap. |
 | **Tic-Tac-Toe** | Against the tablet at three strengths, or for two. |
 
-Every Beamline, Tally, Dungeon Master, Watershed, Lair, Harvest King, Whodunit, Target, Allotments, Turncoat, Blackout and Bridges round is random and can always be won; Tally and Whodunit never need guessing. Each game keeps its own open round, explains its rules, and has options. Games can be marked as favourites, searched by name, and filtered by category and tag. The history keeps results and statistics.
+Every Beamline, Tally, Dungeon Master, Watershed, Lair, Harvest King, Whodunit, Target, Allotments, Turncoat, Blackout and Bridges round is random and can always be won, except for the endless rounds of Dungeon Master; its scenarios are made by hand. Tally and Whodunit never need guessing. Each game keeps its own open round, explains its rules, and has options. Games can be marked as favourites, searched by name, and filtered by category and tag. The history keeps results and statistics.
+
+## More e-ink games
+
+| Game | Play | Code |
+| --- | --- | --- |
+| **E-ink Solitaire:** Classic Solitaire, Spider and FreeCell | [solitaire.mnrv.cc](https://solitaire.mnrv.cc) | [e-ink-solitaire](https://github.com/AlexisRoe/e-ink-solitaire) |
+| **Sudoku:** endless puzzles in three levels, and a daily one | [sudoku.mnrv.cc](https://sudoku.mnrv.cc) | [e-ink-sudoko](https://github.com/AlexisRoe/e-ink-sudoko) |
+| **E-ink Backgammon:** for two players on one tablet | [backgammon.mnrv.cc](https://backgammon.mnrv.cc) | [e-ink-backgammon](https://github.com/AlexisRoe/e-ink-backgammon) |
 
 ## Screenshots
 
@@ -71,7 +79,7 @@ src/
     start/      choice of games
     game/       bar, screen and load errors around a loaded game
     board/      grid and tool switch shared by the games
-    ideas/      idea cards for further games
+    ideas/      cards for sister apps and further games
     dialogs/    menu, rules, options, settings, history, result
   hooks/        PWA auto update, Trusted Types policy, theme, play clock
   app/          composition

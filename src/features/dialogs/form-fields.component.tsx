@@ -44,6 +44,8 @@ interface RadioGroupProps<Value> {
   onChange: (value: Value) => void;
   /** Puts the legend on its own line above the options. */
   stacked?: boolean;
+  /** Nothing can be chosen now. */
+  disabled?: boolean;
 }
 
 /** Radio buttons for one choice out of a few. */
@@ -54,9 +56,10 @@ export function RadioGroup<Value extends string | number>({
   value,
   onChange,
   stacked = false,
+  disabled = false,
 }: RadioGroupProps<Value>) {
   return (
-    <fieldset className={stacked ? "stacked" : undefined}>
+    <fieldset className={stacked ? "stacked" : undefined} disabled={disabled}>
       <legend>{legend}</legend>
       {options.map((option) => (
         <label key={option.value}>

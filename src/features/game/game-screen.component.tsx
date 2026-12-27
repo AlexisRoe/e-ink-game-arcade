@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from "react";
 import { CATALOG } from "@/arcade/catalog.constants";
 import type { Figure } from "@/arcade/game.types";
 import { type LoadedGameProps, lazyPerGame } from "@/arcade/lazy-game.utils";
-import { optionsText } from "@/arcade/options.utils";
+import { isRetryable, optionsText } from "@/arcade/options.utils";
 import { GameOverDialog } from "@/features/dialogs/game-over-dialog.component";
 import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { type OpenRound, useGameStore } from "@/stores/game.store";
@@ -93,7 +93,7 @@ function GameScreen({ id, game, isPaused, onHelp, onMenu }: GameScreenProps & Lo
           subtitle={setup ? `${CATALOG[id].name} (${setup})` : CATALOG[id].name}
           figures={figures}
           lastName={saved.entry === null ? null : lastName}
-          canRetry={game.retryActions !== undefined && saved.status === "lost"}
+          canRetry={saved.status === "lost" && isRetryable(game, saved.options)}
           onLook={() => setIsLooking(true)}
           onFinish={finish}
           onAgain={(name, samePuzzle) => {

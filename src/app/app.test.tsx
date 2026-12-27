@@ -278,6 +278,7 @@ describe("playing", () => {
     expect(works()).toBe(0);
     expect(dungeon.queryAllByRole("button", { name: /affected/ })).toHaveLength(0);
 
+    fireEvent.click(screen.getByRole("tab", { name: "Minions" }));
     await click(/^Goblin/);
     fireEvent.click(first as HTMLElement);
     expect(first).toHaveAccessibleName(/Goblin, level 1, health 17/);
@@ -286,6 +287,7 @@ describe("playing", () => {
     await click(/^Improve/);
     expect(first).toHaveAccessibleName(/Goblin, level 2/);
     await click(/^Remove/);
+    fireEvent.click(screen.getByRole("tab", { name: "Traps" }));
     await click(/^Gold chest/);
     fireEvent.click(first as HTMLElement);
     expect(first).toHaveAccessibleName(/Gold chest, level 1, health 30/);
@@ -319,7 +321,7 @@ describe("playing", () => {
     await click("Open gate");
     await click("Help");
     const help = await screen.findByRole("dialog", { name: "Dungeon Master: rules" });
-    expect(within(help).getAllByRole("img")).toHaveLength(6);
+    expect(within(help).getAllByRole("img")).toHaveLength(9);
     vi.useFakeTimers();
     act(() => vi.advanceTimersByTime(STEP_INTERVAL_MS * 2));
     expect(round()?.saved.actions).toHaveLength(1);

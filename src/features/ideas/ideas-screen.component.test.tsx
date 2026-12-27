@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { CATALOG } from "@/arcade/catalog.constants";
-import { IDEAS } from "./ideas.constants";
+import { DEPLOYED, IDEAS } from "./ideas.constants";
 import IdeasScreen from "./ideas-screen.component";
 
 describe("IdeasScreen", () => {
@@ -13,9 +13,23 @@ describe("IdeasScreen", () => {
     }
   });
 
+  it("marks deployed games and links to them", () => {
+    render(<IdeasScreen onBack={() => {}} />);
+
+    expect(DEPLOYED.map(({ name }) => name)).toEqual(["Solitaire", "Sudoku", "Backgammon"]);
+    expect(screen.getAllByText("Deployed")).toHaveLength(DEPLOYED.length);
+
+    for (const { name, host } of DEPLOYED) {
+      const card = within(screen.getByRole("region", { name }));
+      expect(card.getByText("Deployed")).toBeVisible();
+      expect(card.getByRole("link")).toHaveAttribute("href", `https://${host}`);
+      expect(card.getByRole("link")).toHaveAttribute("rel", "noopener noreferrer");
+    }
+  });
+
   it("has no card for a game that exists", () => {
     const built = Object.values(CATALOG).map(({ name }) => name);
 
-    expect(IDEAS.filter(({ name }) => built.includes(name))).toEqual([]);
+    expect([...IDEAS, ...DEPLOYED].filter(({ name }) => built.includes(name))).toEqual([]);
   });
 });

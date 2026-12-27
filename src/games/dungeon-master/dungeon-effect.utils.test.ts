@@ -1,3 +1,4 @@
+import { CLASSIC } from "@/test/dungeon.utils";
 import { range } from "@/utils/grid.utils";
 import { type Building, MAP, TILES } from "./dungeon.constants";
 import type { DungeonState } from "./dungeon.types";
@@ -10,6 +11,7 @@ const ABOVE = ROW - MAP.cols;
 const END = ROW + MAP.cols - 1;
 const empty: DungeonState = {
   ...start({
+    ...CLASSIC,
     level: "easy",
     grounds: range(TILES).map((cell) => (cell >= ROW && cell <= END ? "floor" : "rock")),
     entrance: ROW,

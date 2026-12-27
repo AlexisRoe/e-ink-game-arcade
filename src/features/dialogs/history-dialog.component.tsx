@@ -18,6 +18,14 @@ const FILTER_OPTIONS: readonly DropdownOption<GameId | typeof ALL>[] = [
   ...GAME_IDS.map((id) => ({ value: id, label: CATALOG[id].name })),
 ];
 
+/** Name of the settings of a round that was recorded without any. */
+const NO_SETUP = "No settings";
+
+/** The different settings of these rounds, the ones played last first. */
+const setupsOf = (entries: readonly HistoryEntry[]): string[] => [
+  ...new Set(entries.map(({ setup }) => setup).toReversed()),
+];
+
 /** Results in words. */
 const RESULT_NAMES: Readonly<Record<Result, string>> = {
   won: "Won",
@@ -37,16 +45,24 @@ interface HistoryDialogProps {
 }
 
 /**
- * Recorded games, newest first, with statistics; both follow the chosen game.
+ * Recorded games, newest first, with statistics; both follow the chosen game and, when it was
+ * played with several, its settings.
  * The dialog keeps its height, and only the list scrolls.
  */
 export function HistoryDialog({ entries, onAskClear, onClose }: HistoryDialogProps) {
   const [filter, setFilter] = useState<GameId | typeof ALL>(ALL);
-  const visible = entries.filter((entry) => filter === ALL || entry.game === filter);
+  const [chosenSetup, setChosenSetup] = useState(ALL);
+  const ofGame = entries.filter((entry) => filter === ALL || entry.game === filter);
+  const setups = filter === ALL ? [] : setupsOf(ofGame);
+  const visible = ofGame.filter(({ setup }) => chosenSetup === ALL || setup === chosenSetup);
   const stats = historyStats(visible);
   const figures: [string, string | number][] = [
     ["Played", stats.played],
-    ["Won", `${stats.won} (${stats.winRate} %)`],
+    [
+      "Won",
+      // Endless rounds alone have no share of wins.
+      stats.played > 0 && stats.winnable === 0 ? NO_VALUE : `${stats.won} (${stats.winRate} %)`,
+    ],
     ["Winning streak", `${stats.currentStreak}, best ${stats.longestStreak}`],
     ["Best time", stats.bestTime === null ? NO_VALUE : formatDuration(stats.bestTime)],
   ];
@@ -66,7 +82,28 @@ export function HistoryDialog({ entries, onAskClear, onClose }: HistoryDialogPro
       list
       tall
       corner={
-        <Dropdown label="Show" options={FILTER_OPTIONS} value={filter} onChange={setFilter} />
+        <div className="corner">
+          {setups.length > 1 && (
+            <Dropdown
+              label="Settings"
+              options={[
+                { value: ALL, label: "All settings" },
+                ...setups.map((value) => ({ value, label: value || NO_SETUP })),
+              ]}
+              value={chosenSetup}
+              onChange={setChosenSetup}
+            />
+          )}
+          <Dropdown
+            label="Show"
+            options={FILTER_OPTIONS}
+            value={filter}
+            onChange={(next) => {
+              setFilter(next);
+              setChosenSetup(ALL);
+            }}
+          />
+        </div>
       }
     >
       <dl className="result spread" data-testid="stats">

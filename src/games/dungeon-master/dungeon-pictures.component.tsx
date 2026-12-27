@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import type { Building, HeroKind } from "./dungeon.constants";
+import type { Building, FindKind, HeroKind } from "./dungeon.constants";
 
 /** Everything that has a picture. */
 export type PictureName =
   | Building
   | HeroKind
+  | FindKind
   | "dig"
   | "entrance"
   | "treasure"
@@ -75,6 +76,35 @@ const PICTURES: Readonly<Record<PictureName, ReactNode>> = {
       <path d="M20,24v6" fill="none" />
     </>
   ),
+  ballista: (
+    <>
+      <path d="M13,3q9,17 0,34" strokeWidth="4" fill="none" />
+      <path d="M13,3L4,20l9,17M4,20h30M27,13l8,7l-8,7" fill="none" />
+    </>
+  ),
+  vent: (
+    <>
+      <path d="M4,30h32v7H4zM12,30v7M20,30v7M28,30v7" fill="var(--paper)" />
+      <path
+        d="M20,1q11,9 10,17q-1,9 -10,9t-10,-9q0,-5 5,-9q1,5 3,5q4,-5 2,-13z"
+        fill="currentColor"
+      />
+    </>
+  ),
+  trapdoor: (
+    <>
+      <path d="M4,20h32v16H4z" fill="currentColor" />
+      <path d="M4,20L9,4h27v16z" fill="var(--paper)" />
+      <path d="M17,4l-2,16M27,4v16M31,12h1" fill="none" />
+    </>
+  ),
+  door: (
+    <>
+      <path d="M7,37V15a13,12 0 0 1 26,0v22z" fill="var(--paper)" />
+      <path d="M16,4v33M24,4v33M7,15h26M7,29h26" fill="none" />
+      <circle cx="28" cy="22" r="2.5" fill="currentColor" />
+    </>
+  ),
   goblin: (
     <>
       <path d="M11,15L2,10l7,14q3,9 11,9t11,-9l7,-14l-9,5q-9,-9 -18,0z" fill="var(--paper)" />
@@ -106,6 +136,33 @@ const PICTURES: Readonly<Record<PictureName, ReactNode>> = {
       <path d="M12,24q0,-12 7,-12t7,12q-7,6 -14,0zM16,19v2M22,19v2" fill="none" />
       <path d="M36,12v25" fill="none" />
       <circle cx="36" cy="8" r="3" fill="var(--paper)" />
+    </>
+  ),
+  bomber: (
+    <>
+      <path d="M8,19L4,8l9,5M27,13l9,-5l-4,11" fill="var(--paper)" />
+      <circle cx="20" cy="25" r="12.5" fill="var(--paper)" />
+      <path d="M20,12q0,-8 7,-8M31,2v5M14,21l4,2M26,21l-4,2M14,29q6,5 12,0" fill="none" />
+    </>
+  ),
+  trap: (
+    <>
+      <path d="M8,29l4,-20l4,20l4,-24l4,24l4,-20l4,20z" fill="var(--paper)" />
+      <path d="M3,36q3,-9 9,-7q8,-4 16,0q7,-2 9,7z" fill="currentColor" />
+    </>
+  ),
+  scroll: (
+    <>
+      <path d="M9,8h22v24H9z" fill="var(--paper)" />
+      <path d="M5,3h30v6H5zM5,31h30v6H5z" fill="currentColor" />
+      <path d="M22,11l-7,10h5l-2,8l8,-11h-5z" fill="currentColor" strokeWidth="1" />
+    </>
+  ),
+  voucher: (
+    <>
+      <path d="M2,9h36v7a4,4 0 0 0 0,8v7H2v-7a4,4 0 0 0 0,-8z" fill="var(--paper)" />
+      <path d="M12,13h12v6H12zM18,19v9" strokeWidth="3" fill="none" />
+      <path d="M30,12v3M30,19v3M30,26v3" fill="none" />
     </>
   ),
   skeleton: (
@@ -146,6 +203,27 @@ const PICTURES: Readonly<Record<PictureName, ReactNode>> = {
       <path d="M12,12l4,-5l4,5l4,-5l4,5" fill="none" />
     </>
   ),
+  workshop: (
+    <>
+      <path d="M3,20h27q0,6 -8,8v3h5v6H10v-6h4v-4q-9,-1 -11,-7z" fill="currentColor" />
+      <path d="M16,4h13v8H16zM16,8H4" strokeWidth="3" fill="none" />
+    </>
+  ),
+  prison: (
+    <>
+      <path d="M5,37V5h30v32z" fill="none" />
+      <circle cx="20" cy="17" r="5" fill="currentColor" stroke="none" />
+      <path d="M11,37q0,-13 9,-13t9,13z" fill="currentColor" stroke="none" />
+      <path d="M12.5,5v32M20,5v32M27.5,5v32" stroke="var(--paper)" strokeWidth="6" />
+      <path d="M12.5,5v32M20,5v32M27.5,5v32" fill="none" />
+    </>
+  ),
+  altar: (
+    <>
+      <path d="M3,22h34v6H3zM9,28h22v9H9z" fill="none" />
+      <path d="M23,2l-9,11h6l-2,8l9,-12h-6z" fill="currentColor" strokeWidth="1.5" />
+    </>
+  ),
   warrior: (
     <>
       <circle cx="16" cy="10" r="6" fill="currentColor" />
@@ -158,6 +236,14 @@ const PICTURES: Readonly<Record<PictureName, ReactNode>> = {
       <path d="M20,3q13,8 13,33H7Q7,11 20,3z" fill="currentColor" />
       <path d="M13,16h14" stroke="var(--paper)" strokeWidth="6" />
       <path d="M17,16h0.1M23,16h0.1" strokeWidth="3.5" strokeLinecap="round" />
+    </>
+  ),
+  archer: (
+    <>
+      <circle cx="12" cy="12" r="6" fill="currentColor" />
+      <path d="M2,9L13,1l9,7z" fill="currentColor" />
+      <path d="M3,37c0,-11 3,-16 9,-16s9,5 9,16z" fill="currentColor" />
+      <path d="M26,5q14,15 0,30zM17,20h20M32,15l5,5l-5,5" fill="none" />
     </>
   ),
   cleric: (
@@ -178,6 +264,27 @@ const PICTURES: Readonly<Record<PictureName, ReactNode>> = {
       <path d="M9,37V20a11,10 0 0 1 22,0v17z" fill="currentColor" />
       <path d="M9,12L7,2l7,5l6,-6l6,6l7,-5l-2,10z" fill="currentColor" />
       <path d="M12,21h16M20,21v12" stroke="var(--paper)" strokeWidth="3" />
+    </>
+  ),
+  paladin: (
+    <>
+      <path d="M6,5h28v15q0,11 -14,17q-14,-6 -14,-17z" fill="currentColor" />
+      <path d="M20,10v20M12,17h16" stroke="var(--paper)" strokeWidth="4" />
+    </>
+  ),
+  golem: (
+    <>
+      <path d="M13,3h14v10h-14zM5,13h30v13H5z" fill="currentColor" />
+      <path d="M3,15h6v17H3zM31,15h6v17h-6zM10,28h8v9h-8zM22,28h8v9h-8z" fill="currentColor" />
+      <path d="M16,8h2M22,8h2M13,18l6,3l-3,5M25,17l-3,4" stroke="var(--paper)" fill="none" />
+    </>
+  ),
+  king: (
+    <>
+      <path d="M4,37q0,-12 9,-13h14q9,1 9,13z" fill="currentColor" />
+      <circle cx="20" cy="19" r="8" fill="var(--paper)" />
+      <path d="M12,20q0,13 8,13t8,-13q-8,5 -16,0z" fill="currentColor" />
+      <path d="M9,13V2l6,5l5,-6l5,6l6,-5v11z" fill="currentColor" />
     </>
   ),
 };

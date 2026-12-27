@@ -1,6 +1,6 @@
 {
   "name": "e-ink-game-arcade",
-  "version": "0.8.0",
+  "version": "1.0.0",
   "description": "Offline-first arcade of puzzle games for e-ink tablets, as a PWA",
   "keywords": [
     "react",
@@ -35,6 +35,8 @@
     "check:bundle": "node scripts/check-bundle.mjs",
     "check": "npm run lint && npm run typecheck && npm run coverage && npm run build && npm run check:bundle",
     "screenshots": "node scripts/screenshots.mjs",
+    "balance": "node scripts/balance.mjs",
+    "scenarios": "node scripts/solve-scenarios.mjs",
     "prepare": "husky"
   },
   "private": true,

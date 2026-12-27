@@ -7,6 +7,9 @@ import { seededRandom } from "@/test/random.utils";
 /** Puzzles tried per game. */
 const SEEDS = Array.from({ length: 60 }, (_, seed) => seed + 1);
 
+/** Time to win all of them in milliseconds; whole rounds of Dungeon Master take a while. */
+const WINS_TIMEOUT_MS = 30_000;
+
 describe.each(GAME_IDS)("contract of %s", (id) => {
   const game = GAMES[id];
 
@@ -29,17 +32,21 @@ describe.each(GAME_IDS)("contract of %s", (id) => {
     }
   });
 
-  it("can be won with well-formed actions, and is over then", () => {
-    for (const seed of id === "sonar" ? [1] : SEEDS) {
-      const { puzzle, actions } = WINS[id](seed);
-      const { state, played } = playAll(game, puzzle, actions);
+  it(
+    "can be won with well-formed actions, and is over then",
+    () => {
+      for (const seed of id === "sonar" ? [1] : SEEDS) {
+        const { puzzle, actions } = WINS[id](seed);
+        const { state, played } = playAll(game, puzzle, actions);
 
-      expect(game.outcome(state)).toBe("won");
-      expect(played.every(game.isAction)).toBe(true);
-      expect(game.moves(state)).toBeGreaterThan(0);
-      expect(game.apply(state, played.at(-1))).toBeNull();
-    }
-  });
+        expect(game.outcome(state)).toBe("won");
+        expect(played.every(game.isAction)).toBe(true);
+        expect(game.moves(state)).toBeGreaterThan(0);
+        expect(game.apply(state, played.at(-1))).toBeNull();
+      }
+    },
+    WINS_TIMEOUT_MS,
+  );
 
   it("never changes a state in place", () => {
     const { puzzle, actions } = WINS[id](3);

@@ -20,6 +20,8 @@ interface DropdownProps<Value> {
   value: Value;
   /** Called with the newly chosen value. */
   onChange: (value: Value) => void;
+  /** Nothing can be chosen now. */
+  disabled?: boolean;
 }
 
 /** Choice of one option from a list that opens below, in the look of the app. */
@@ -28,6 +30,7 @@ export function Dropdown<Value extends string>({
   options,
   value,
   onChange,
+  disabled = false,
 }: DropdownProps<Value>) {
   const id = useId();
   const selected = Math.max(
@@ -49,6 +52,7 @@ export function Dropdown<Value extends string>({
       <button
         type="button"
         role="combobox"
+        disabled={disabled}
         aria-label={label}
         aria-haspopup="listbox"
         aria-expanded={open}

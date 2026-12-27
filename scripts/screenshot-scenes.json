@@ -276,26 +276,21 @@
     "storage": {
       "arcade_game_dungeon-master_v1": {
         "options": {
-          "level": "easy"
+          "level": "easy",
+          "scenario": "kings-visit"
         },
         "puzzle": {
-          "level": "easy",
+          "rules": 2,
+          "level": "hard",
+          "length": "12",
+          "shape": "corridor",
+          "master": "classic",
+          "scenario": "kings-visit",
           "grounds": [
             "rock",
             "rock",
             "rock",
             "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "granite",
-            "vein",
-            "vein",
             "granite",
             "rock",
             "rock",
@@ -306,6 +301,15 @@
             "rock",
             "rock",
             "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
             "rock",
             "rock",
             "rock",
@@ -317,63 +321,14 @@
             "rock",
             "rock",
             "rock",
+            "rock",
+            "rock",
+            "floor",
             "rock",
             "rock",
             "granite",
             "rock",
             "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "granite",
-            "granite",
-            "granite",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "vein",
-            "vein",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "vein",
-            "floor",
-            "vein",
             "rock",
             "vein",
             "rock",
@@ -382,6 +337,10 @@
             "rock",
             "rock",
             "rock",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
             "rock",
             "rock",
             "rock",
@@ -400,8 +359,52 @@
             "rock",
             "rock",
             "rock",
+            "floor",
             "rock",
             "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
             "rock",
             "rock",
             "rock",
@@ -420,107 +423,482 @@
             "rock",
             "rock",
             "rock",
-            "granite"
+            "rock",
+            "rock",
+            "rock",
+            "rock"
           ],
-          "entrance": 70,
+          "entrance": 14,
           "treasure": 110,
           "throne": 111,
-          "seed": 1074057026
+          "seed": 1,
+          "finds": [
+            {
+              "cell": 135,
+              "kind": "scroll"
+            }
+          ]
         },
         "actions": [
           {
+            "type": "dig",
+            "cell": 121
+          },
+          {
+            "type": "dig",
+            "cell": 135
+          },
+          {
             "type": "build",
-            "cell": 91,
-            "kind": "orc"
+            "cell": 36,
+            "kind": "wizard"
           },
           {
             "type": "improve",
-            "cell": 91
+            "cell": 36
           },
           {
-            "type": "build",
-            "cell": 71,
-            "kind": "spikes"
+            "type": "improve",
+            "cell": 36
           },
           {
             "type": "open"
           },
           {
-            "type": "finish"
+            "type": "step"
           },
           {
-            "type": "improve",
-            "cell": 91
+            "type": "step"
           },
           {
-            "type": "finish"
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "build",
-            "cell": 78,
-            "kind": "crossbow"
+            "cell": 50,
+            "kind": "wizard"
           },
           {
-            "type": "improve",
-            "cell": 78
+            "type": "step"
           },
           {
-            "type": "finish"
+            "type": "step"
           },
           {
-            "type": "improve",
-            "cell": 78
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "build",
-            "cell": 89,
-            "kind": "crossbow"
-          },
-          {
-            "type": "finish"
-          },
-          {
-            "type": "improve",
-            "cell": 89
-          },
-          {
-            "type": "improve",
-            "cell": 89
-          },
-          {
-            "type": "finish"
+            "cell": 34,
+            "kind": "kitchen"
           },
           {
             "type": "build",
-            "cell": 90,
-            "kind": "crossbow"
+            "cell": 35,
+            "kind": "vent"
+          },
+          {
+            "type": "build",
+            "cell": 63,
+            "kind": "bomber"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "improve",
-            "cell": 90
+            "cell": 50
           },
           {
             "type": "improve",
-            "cell": 90
+            "cell": 50
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "build",
+            "cell": 72,
+            "kind": "wizard"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "improve",
-            "cell": 71
+            "cell": 72
           },
           {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
+            "type": "improve",
+            "cell": 72
           },
           {
             "type": "step"
@@ -562,7 +940,7 @@
             "type": "step"
           }
         ],
-        "playedMs": 60000,
+        "playedMs": 0,
         "status": "playing",
         "entry": null
       },
@@ -583,26 +961,21 @@
     "storage": {
       "arcade_game_dungeon-master_v1": {
         "options": {
-          "level": "easy"
+          "level": "easy",
+          "scenario": "kings-visit"
         },
         "puzzle": {
-          "level": "easy",
+          "rules": 2,
+          "level": "hard",
+          "length": "12",
+          "shape": "corridor",
+          "master": "classic",
+          "scenario": "kings-visit",
           "grounds": [
             "rock",
             "rock",
             "rock",
             "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "granite",
-            "vein",
-            "vein",
             "granite",
             "rock",
             "rock",
@@ -613,6 +986,15 @@
             "rock",
             "rock",
             "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
             "rock",
             "rock",
             "rock",
@@ -624,63 +1006,14 @@
             "rock",
             "rock",
             "rock",
+            "rock",
+            "rock",
+            "floor",
             "rock",
             "rock",
             "granite",
             "rock",
             "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "granite",
-            "granite",
-            "granite",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "vein",
-            "vein",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "vein",
-            "floor",
-            "vein",
             "rock",
             "vein",
             "rock",
@@ -689,6 +1022,10 @@
             "rock",
             "rock",
             "rock",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
             "rock",
             "rock",
             "rock",
@@ -707,8 +1044,52 @@
             "rock",
             "rock",
             "rock",
+            "floor",
             "rock",
             "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
             "rock",
             "rock",
             "rock",
@@ -727,49 +1108,593 @@
             "rock",
             "rock",
             "rock",
-            "granite"
+            "rock",
+            "rock",
+            "rock",
+            "rock"
           ],
-          "entrance": 70,
+          "entrance": 14,
           "treasure": 110,
           "throne": 111,
-          "seed": 1074057026
+          "seed": 1,
+          "finds": [
+            {
+              "cell": 135,
+              "kind": "scroll"
+            }
+          ]
         },
         "actions": [
           {
             "type": "dig",
-            "cell": 58
+            "cell": 121
           },
           {
             "type": "dig",
-            "cell": 59
+            "cell": 135
           },
           {
             "type": "build",
-            "kind": "arena",
-            "cell": 89
+            "cell": 36,
+            "kind": "wizard"
+          },
+          {
+            "type": "improve",
+            "cell": 36
+          },
+          {
+            "type": "improve",
+            "cell": 36
+          },
+          {
+            "type": "open"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "build",
-            "kind": "goblin",
-            "cell": 74
+            "cell": 50,
+            "kind": "wizard"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "build",
-            "kind": "goblin",
-            "cell": 76
+            "cell": 34,
+            "kind": "kitchen"
           },
           {
             "type": "build",
-            "kind": "spikes",
+            "cell": 35,
+            "kind": "vent"
+          },
+          {
+            "type": "build",
+            "cell": 63,
+            "kind": "bomber"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "improve",
+            "cell": 50
+          },
+          {
+            "type": "improve",
+            "cell": 50
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "build",
+            "cell": 72,
+            "kind": "wizard"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "improve",
             "cell": 72
           },
           {
-            "type": "build",
-            "kind": "crossbow",
-            "cell": 61
+            "type": "improve",
+            "cell": 72
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           }
         ],
-        "playedMs": 60000,
+        "playedMs": 0,
         "status": "playing",
         "entry": null
       },
@@ -783,7 +1708,10 @@
     },
     "steps": [
       {
-        "eval": "document.querySelectorAll('.dungeon button')[89].click()"
+        "click": "Rooms"
+      },
+      {
+        "eval": "document.querySelectorAll('.dungeon button')[34].click()"
       }
     ]
   },
@@ -794,26 +1722,21 @@
     "storage": {
       "arcade_game_dungeon-master_v1": {
         "options": {
-          "level": "easy"
+          "level": "easy",
+          "scenario": "kings-visit"
         },
         "puzzle": {
-          "level": "easy",
+          "rules": 2,
+          "level": "hard",
+          "length": "12",
+          "shape": "corridor",
+          "master": "classic",
+          "scenario": "kings-visit",
           "grounds": [
             "rock",
             "rock",
             "rock",
             "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "granite",
-            "vein",
-            "vein",
             "granite",
             "rock",
             "rock",
@@ -824,6 +1747,15 @@
             "rock",
             "rock",
             "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
             "rock",
             "rock",
             "rock",
@@ -835,63 +1767,14 @@
             "rock",
             "rock",
             "rock",
+            "rock",
+            "rock",
+            "floor",
             "rock",
             "rock",
             "granite",
             "rock",
             "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "granite",
-            "granite",
-            "granite",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "vein",
-            "vein",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "floor",
-            "rock",
-            "granite",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "rock",
-            "vein",
-            "floor",
-            "vein",
             "rock",
             "vein",
             "rock",
@@ -900,6 +1783,10 @@
             "rock",
             "rock",
             "rock",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
             "rock",
             "rock",
             "rock",
@@ -918,8 +1805,52 @@
             "rock",
             "rock",
             "rock",
+            "floor",
             "rock",
             "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "granite",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "floor",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "rock",
+            "vein",
             "rock",
             "rock",
             "rock",
@@ -938,107 +1869,482 @@
             "rock",
             "rock",
             "rock",
-            "granite"
+            "rock",
+            "rock",
+            "rock",
+            "rock"
           ],
-          "entrance": 70,
+          "entrance": 14,
           "treasure": 110,
           "throne": 111,
-          "seed": 1074057026
+          "seed": 1,
+          "finds": [
+            {
+              "cell": 135,
+              "kind": "scroll"
+            }
+          ]
         },
         "actions": [
           {
+            "type": "dig",
+            "cell": 121
+          },
+          {
+            "type": "dig",
+            "cell": 135
+          },
+          {
             "type": "build",
-            "cell": 91,
-            "kind": "orc"
+            "cell": 36,
+            "kind": "wizard"
           },
           {
             "type": "improve",
-            "cell": 91
+            "cell": 36
           },
           {
-            "type": "build",
-            "cell": 71,
-            "kind": "spikes"
+            "type": "improve",
+            "cell": 36
           },
           {
             "type": "open"
           },
           {
-            "type": "finish"
+            "type": "step"
           },
           {
-            "type": "improve",
-            "cell": 91
+            "type": "step"
           },
           {
-            "type": "finish"
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "build",
-            "cell": 78,
-            "kind": "crossbow"
+            "cell": 50,
+            "kind": "wizard"
           },
           {
-            "type": "improve",
-            "cell": 78
+            "type": "step"
           },
           {
-            "type": "finish"
+            "type": "step"
           },
           {
-            "type": "improve",
-            "cell": 78
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "build",
-            "cell": 89,
-            "kind": "crossbow"
-          },
-          {
-            "type": "finish"
-          },
-          {
-            "type": "improve",
-            "cell": 89
-          },
-          {
-            "type": "improve",
-            "cell": 89
-          },
-          {
-            "type": "finish"
+            "cell": 34,
+            "kind": "kitchen"
           },
           {
             "type": "build",
-            "cell": 90,
-            "kind": "crossbow"
+            "cell": 35,
+            "kind": "vent"
+          },
+          {
+            "type": "build",
+            "cell": 63,
+            "kind": "bomber"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "improve",
-            "cell": 90
+            "cell": 50
           },
           {
             "type": "improve",
-            "cell": 90
+            "cell": 50
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "build",
+            "cell": 72,
+            "kind": "wizard"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "bolt",
+            "cell": 22
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
+          },
+          {
+            "type": "step"
           },
           {
             "type": "improve",
-            "cell": 71
+            "cell": 72
           },
           {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
-          },
-          {
-            "type": "step"
+            "type": "improve",
+            "cell": 72
           },
           {
             "type": "step"
@@ -1080,7 +2386,7 @@
             "type": "step"
           }
         ],
-        "playedMs": 60000,
+        "playedMs": 0,
         "status": "playing",
         "entry": null
       },

@@ -59,8 +59,16 @@
   width: calc(var(--cell) * 0.28);
   height: calc(var(--cell) * 0.28);
 }
+/* Something to dig out: on a white patch, without the double frame of what is built. */
+.dungeon .find svg {
+  width: 74%;
+  height: 74%;
+  padding: 6%;
+  border-radius: 8px;
+  background: var(--paper);
+}
 /* Granite and diamonds fill the whole tile. */
-.dungeon .rock:not(.set) svg {
+.dungeon .rock:not(.set, .find) svg {
   width: 100%;
   height: 100%;
   color: var(--mid);
@@ -95,7 +103,40 @@
   line-height: 1;
   text-decoration: none;
 }
+/* The mountain goes on behind the whole board, a little darker than the rock that can be dug. */
+.dungeon-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: color-mix(in srgb, var(--soft) 75%, var(--mid));
+  pointer-events: none;
+}
+.dungeon-backdrop path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dungeon-backdrop .cracks {
+  stroke-width: 2.5;
+  stroke-opacity: 0.3;
+}
+.dungeon-backdrop .chips {
+  stroke-width: 1.5;
+  stroke-opacity: 0.3;
+}
+/* In the dark theme the middle grey is brighter than the field, so the colours change places. */
+:root[data-theme="dark"] .dungeon-backdrop {
+  background: var(--paper);
+}
+:root[data-theme="dark"] .dungeon-backdrop path {
+  stroke: var(--mid);
+  stroke-opacity: 1;
+}
 .dungeon-side {
+  position: relative;
+  background: var(--paper);
   width: 264px;
   gap: 10px;
   padding: 8px 12px;
@@ -119,6 +160,37 @@
   gap: 5px;
   font-size: 14px;
   line-height: 1.15;
+}
+.dungeon-side .heroes b {
+  white-space: nowrap;
+}
+/* Digging and lightning stand apart from the wave above and the buildings below. */
+.dungeon-side .tool-choice {
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+.dungeon-side .tabs {
+  margin-top: 22px;
+}
+.dungeon-side .tabs button {
+  min-height: 38px;
+  padding: 2px;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  font-size: 15px;
+}
+.dungeon-side .tabs [aria-selected="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* All families share one cell, so the panel keeps its height when the tab changes. */
+.dungeon-side .tab-panels {
+  display: grid;
+}
+.dungeon-side .tab-panels > * {
+  overflow: visible;
+  padding: 4px 0 0;
 }
 .dungeon-side .palette {
   display: grid;
@@ -151,8 +223,12 @@
   height: 126px;
   font-size: 15px;
 }
-.dungeon-side .wave p {
+.dungeon-side .power {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   margin: 4px 0 0;
+  font-size: 14px;
 }
 /* Always as high as the largest content, so that the tools never move under a tap. */
 .dungeon-side .details {
@@ -173,7 +249,37 @@
   min-height: 52px;
   font-size: 16px;
 }
-/* The dungeon is large: it gets nearly all of the space. */
+/* The dungeon is large: it gets all of the space that its frame leaves. */
 .board-area:has(.dungeon) {
-  margin: 6px;
+  position: relative;
+  margin: 2px;
+}
+/* The frame of stones is half a tile wide at most, on every side. */
+.grid.dungeon {
+  --cell: min(calc(100cqw / (var(--cols) + 1)), calc(100cqh / (var(--rows) + 1)), 132px);
+  position: relative;
+}
+.dungeon .dungeon-frame {
+  position: absolute;
+  inset: calc(var(--cell) * -0.5);
+  width: auto;
+  height: auto;
+  overflow: visible;
+}
+.dungeon-frame .stone {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.dungeon-frame .shaded {
+  fill: var(--soft);
+}
+/* The thick line between the stones and the field. */
+.dungeon-frame .edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5px;
+  vector-effect: non-scaling-stroke;
 }

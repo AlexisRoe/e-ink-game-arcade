@@ -1,10 +1,38 @@
-import type { Building, HeroKind, Level } from "./dungeon.constants";
+import type {
+  Building,
+  FindKind,
+  HeroKind,
+  Length,
+  Level,
+  Master,
+  Shape,
+} from "./dungeon.constants";
 
 /** What a tile is made of. Granite cannot be dug; a vein holds gold. */
 export type Ground = "floor" | "rock" | "vein" | "granite";
 
-/** The mountain of a round. */
+/** Something hidden in the rock, visible from the start. */
+export interface Find {
+  /** Tile it is in. */
+  readonly cell: number;
+  /** What it is. */
+  readonly kind: FindKind;
+}
+
+/** The mountain of a round, and every rule that was chosen for it. */
 export interface DungeonPuzzle {
+  /** Version of the rules it was made for. */
+  readonly rules: number;
+  /** How many waves there are. */
+  readonly length: Length;
+  /** Shape of the way. */
+  readonly shape: Shape;
+  /** Who the player is. */
+  readonly master: Master;
+  /** Finds in the rock; in a state only those that are left. */
+  readonly finds: readonly Find[];
+  /** Name of the scenario, or null for a random mountain. */
+  readonly scenario: string | null;
   /** Level of difficulty. */
   readonly level: Level;
   /** What the tiles are made of at the start. */
@@ -27,6 +55,8 @@ export interface Group {
   readonly count: number;
   /** Factor for their health and gold; 1 for ordinary heroes. */
   readonly strength: number;
+  /** Another factor for their health only; 1 when it is missing. */
+  readonly toughness?: number;
 }
 
 /** Something built on a tile. */
@@ -39,6 +69,8 @@ export interface Built {
   readonly health: number;
   /** Clock at which a room or a necromancer can act again. */
   readonly readyAt: number;
+  /** Heroes a prison holds. */
+  readonly held: number;
 }
 
 /** A hero in the dungeon. */
@@ -67,6 +99,8 @@ export interface Hero {
   readonly burnDamage: number;
   /** Carries a chest back to the entrance. */
   readonly hasChest: boolean;
+  /** Fell through a trapdoor and will not do so again. */
+  readonly hasFallen: boolean;
 }
 
 /** A skeleton raised by a necromancer. */
@@ -81,13 +115,29 @@ export interface Skeleton {
   readonly from: number;
 }
 
+/** Changes the dungeon. */
+export type WorkAction =
+  | { readonly type: "dig" | "fill" | "improve" | "remove"; readonly cell: number }
+  | { readonly type: "build"; readonly cell: number; readonly kind: Building };
+
 /**
- * Changes the dungeon, opens or closes the gate, plays a step or the rest of a wave at once, or
+ * Uses a room: `ransom` and `trade` name the tile of a prison, `sacrifice` the one of the minion.
+ */
+export interface RoomAction {
+  /** What is done. */
+  readonly type: "ransom" | "trade" | "sacrifice";
+  /** The tile. */
+  readonly cell: number;
+}
+
+/**
+ * Changes the dungeon, uses a room, opens or closes the gate, plays a step or the rest of a wave at once, or
  * strikes heroes on a tile with a bolt.
  */
 export type DungeonAction =
-  | { readonly type: "dig" | "fill" | "improve" | "remove" | "bolt"; readonly cell: number }
-  | { readonly type: "build"; readonly cell: number; readonly kind: Building }
+  | WorkAction
+  | RoomAction
+  | { readonly type: "bolt"; readonly cell: number }
   | { readonly type: "open" | "close" | "step" | "finish" };
 
 /** Position of a round. */
@@ -100,8 +150,6 @@ export interface DungeonState extends DungeonPuzzle {
   readonly chests: number;
   /** Life of the master. */
   readonly life: number;
-  /** All waves of the round. */
-  readonly waves: readonly (readonly Group[])[];
   /** Waves beaten back. */
   readonly beaten: number;
   /** New heroes can come in. */
@@ -124,6 +172,12 @@ export interface DungeonState extends DungeonPuzzle {
   readonly pause: number;
   /** Bolts left in this wave. */
   readonly bolts: number;
+  /** Bolts per wave from scrolls, on top of the usual ones. */
+  readonly extraBolts: number;
+  /** The next building costs nothing. */
+  readonly hasVoucher: boolean;
+  /** All actions of the round, which storage limits. */
+  readonly acts: number;
   /** Changes of the dungeon in the whole round. */
   readonly works: number;
   /** Of these, the ones since time last ran; they can be taken back. */

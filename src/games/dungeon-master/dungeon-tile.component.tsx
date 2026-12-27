@@ -1,10 +1,10 @@
 import { memo } from "react";
 import { cellName } from "@/utils/grid.utils";
-import { type Building, type HeroKind, MAP } from "./dungeon.constants";
+import { type Building, type FindKind, type HeroKind, MAP } from "./dungeon.constants";
 import type { Ground } from "./dungeon.types";
-import { isRoom } from "./dungeon.utils";
-import { BUILDING_NAMES, HERO_NAMES } from "./dungeon-names.constants";
+import { BUILDING_NAMES, FIND_NAMES, HERO_NAMES } from "./dungeon-names.constants";
 import { Picture, type PictureName } from "./dungeon-pictures.component";
+import { isRoom } from "./dungeon-rooms.utils";
 
 /** Levels as they are written on a building. */
 const NUMERALS = ["", "I", "II", "III"];
@@ -17,6 +17,8 @@ export interface TileProps {
   ground: Ground;
   /** Entrance, treasure or throne. */
   place: "entrance" | "treasure" | "throne" | undefined;
+  /** What is hidden in it. */
+  find: FindKind | undefined;
   /** What is built on it. */
   building: Building | undefined;
   /** Its level. */
@@ -25,7 +27,9 @@ export interface TileProps {
   health: number;
   /** Full health of it; 0 for everything without health. */
   fullHealth: number;
-  /** A kitchen or crypt that has to rest. */
+  /** Heroes held in the prison on it. */
+  prisoners: number;
+  /** What is built on it has to rest. */
   isResting: boolean;
   /** Number of skeletons on it. */
   skeletonCount: number;
@@ -57,7 +61,7 @@ export interface TileProps {
 export const Tile = memo(function Tile(props: TileProps) {
   const { cell, ground, place, building, level, health, fullHealth, isOnWay, onTap } = props;
   const { hero, heroHealth, heroCount, hasChest, isSelected, isCovered, isPartner } = props;
-  const { isResting, skeletonCount, isFrozen, isBurning } = props;
+  const { find, prisoners, isResting, skeletonCount, isFrozen, isBurning } = props;
   const signs = (["frozen", "burning"] as const).filter((sign) =>
     sign === "frozen" ? isFrozen : isBurning,
   );
@@ -67,11 +71,14 @@ export const Tile = memo(function Tile(props: TileProps) {
   const isRock = ground !== "floor";
   const material: PictureName | undefined =
     ground === "vein" || ground === "granite" ? ground : undefined;
-  const picture = hero ?? skeleton ?? (isFallen ? undefined : building) ?? place ?? material;
+  const picture =
+    hero ?? skeleton ?? (isFallen ? undefined : building) ?? place ?? find ?? material;
   const words = [
     place,
+    !building && find && `${FIND_NAMES[find]} to dig out`,
     building && `${BUILDING_NAMES[building]}, level ${level}`,
     hasHealth && (isFallen ? "fallen" : `health ${health}`),
+    prisoners > 0 && `${prisoners} ${prisoners === 1 ? "prisoner" : "prisoners"}`,
     isResting && "resting",
     skeletonCount > 0 && `${skeletonCount} ${skeletonCount === 1 ? "skeleton" : "skeletons"}`,
     hero && `${HERO_NAMES[hero]}, health ${heroHealth}`,
@@ -86,6 +93,7 @@ export const Tile = memo(function Tile(props: TileProps) {
   const classes = [
     isRock ? "rock" : "floor",
     building && isRock && "set",
+    !building && find && "find",
     isSelected && "selected",
     isCovered && "covered",
     isPartner && "partner",
@@ -115,7 +123,8 @@ export const Tile = memo(function Tile(props: TileProps) {
           ))}
         </em>
       )}
-      {isResting && (
+      {!hero && prisoners > 0 && <span>{prisoners}</span>}
+      {!hero && isResting && (
         <b>
           <Picture name="resting" />
         </b>

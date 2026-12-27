@@ -17,3 +17,25 @@
   margin: 0;
   font-weight: 700;
 }
+/* Games that were built as apps of their own. */
+.ideas .badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ideas .open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  margin-top: auto;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+}
