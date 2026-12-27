@@ -7,7 +7,7 @@ import { apply, isAction, isPuzzle, outcome, start } from "./dungeon.utils";
 import { autoPlay, create } from "./dungeon-create.utils";
 import { effectOf } from "./dungeon-effect.utils";
 import game from "./dungeon-master.game";
-import { OFFERED_BUILDINGS, OFFERED_FIELDS } from "./dungeon-offers.constants";
+import { FIELDS } from "./dungeon-options.constants";
 import { isInRock } from "./dungeon-rooms.utils";
 import { waveOf } from "./dungeon-waves.utils";
 
@@ -73,16 +73,26 @@ describe("the waves of a round", () => {
   });
 });
 
-describe("what is not finished", () => {
-  it("is not offered", () => {
-    expect(OFFERED_BUILDINGS.length).toBeLessThanOrEqual(BUILDINGS.length);
-    expect(new Set(OFFERED_BUILDINGS).size).toBe(OFFERED_BUILDINGS.length);
-    expect(OFFERED_FIELDS.every(({ choices }) => choices.length > 1)).toBe(true);
+describe("the settings", () => {
+  const choicesOf = (id: string) =>
+    FIELDS.find((field) => field.id === id)?.choices.map(({ value }) => value) ?? [];
+  const setups = choicesOf("length").flatMap((length) =>
+    choicesOf("master").flatMap((master) =>
+      choicesOf("shape").map((shape) => ({ level: "normal", length, master, shape })),
+    ),
+  );
+
+  it("start with a choice that exists", () => {
     expect(
-      OFFERED_FIELDS.every(({ choices, initial }) =>
-        choices.some(({ value }) => value === initial),
-      ),
+      FIELDS.every(({ choices, initial }) => choices.some(({ value }) => value === initial)),
     ).toBe(true);
+  });
+
+  it.each(setups)("make a valid round: $length, $master, $shape", (setup) => {
+    const made = game.create(setup, seededRandom(5));
+
+    expect(made).toMatchObject(setup);
+    expect(game.isPuzzle(JSON.parse(JSON.stringify(made)))).toBe(true);
   });
 });
 

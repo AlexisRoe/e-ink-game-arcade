@@ -12,6 +12,7 @@ import { DungeonPanel, type Tool } from "./dungeon-panel.component";
 import { isRunning } from "./dungeon-raid.utils";
 import { fullHealth, restOf } from "./dungeon-rooms.utils";
 import { Tile, type TileProps } from "./dungeon-tile.component";
+import { hasPaladin } from "./dungeon-waves.utils";
 
 /** Time between two steps in milliseconds; slow enough for an e-ink refresh. */
 export const STEP_INTERVAL_MS = 1000;
@@ -51,9 +52,10 @@ export function DungeonBoard({
   const shown = selected !== null && built[selected] ? selected : null;
   const effect = shown === null ? null : effectOf(state, shown);
   const { entrance, treasure, throne } = state;
+  const isIgnoringChests = hasPaladin(state);
   const way = useMemo(
-    () => new Set(heroWay({ grounds, built, entrance, treasure, throne })),
-    [grounds, built, entrance, treasure, throne],
+    () => new Set(heroWay({ grounds, built, entrance, treasure, throne }, isIgnoringChests)),
+    [grounds, built, entrance, treasure, throne, isIgnoringChests],
   );
   const onTap = useStableCallback((cell: number) => {
     if (over) return;
@@ -147,6 +149,10 @@ export function DungeonBoard({
           setTool(next);
           setSelected(null);
           setNote(null);
+        }}
+        onExplain={(text) => {
+          setSelected(null);
+          setNote(text);
         }}
         over={over}
         onAction={onAction}

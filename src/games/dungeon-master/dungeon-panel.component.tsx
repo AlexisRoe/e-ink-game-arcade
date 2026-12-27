@@ -1,11 +1,14 @@
 import { memo } from "react";
 import { Tabs } from "@/features/dialogs/tabs.component";
 import {
+  BOLTS,
   BOSSES,
   type Building,
   GOLD,
   type HeroKind,
+  MASTER_DAMAGE,
   MAX_LEVEL,
+  type Master,
   MINIONS,
   PRISON,
   ROOMS,
@@ -15,9 +18,9 @@ import type { DungeonAction, DungeonState } from "./dungeon.types";
 import { obstacle } from "./dungeon.utils";
 import { basePriceOf, boltsPerWave, canClose, priceOf, refundOf } from "./dungeon-economy.utils";
 import type { Effect } from "./dungeon-effect.types";
+import { MASTER_RULES } from "./dungeon-masters.constants";
 import { BUILDING_HINTS, BUILDING_NAMES, HERO_NAMES } from "./dungeon-names.constants";
-import { OFFERED_BUILDINGS } from "./dungeon-offers.constants";
-import { Picture } from "./dungeon-pictures.component";
+import { Picture, type PictureName } from "./dungeon-pictures.component";
 import { healthOf, isRunning } from "./dungeon-raid.utils";
 import { fullHealth, isRoom } from "./dungeon-rooms.utils";
 import { canRansom, canTrade, ransomOf, sacrificeOf } from "./dungeon-support.utils";
@@ -31,11 +34,17 @@ const FAMILIES = [
   { id: "traps", title: "Traps", kinds: TRAPS },
   { id: "minions", title: "Minions", kinds: MINIONS },
   { id: "rooms", title: "Rooms", kinds: ROOMS },
-].map(({ id, title, kinds }) => ({
-  id,
-  title,
-  kinds: kinds.filter((kind) => OFFERED_BUILDINGS.includes(kind)),
-}));
+] as const;
+
+/** What sets a master apart, with a picture. */
+const POWERS: Readonly<Record<Master, readonly [PictureName, string]>> = {
+  classic: ["throne", `You hit for ${MASTER_DAMAGE} beside the throne`],
+  necromancer: ["skeleton", "Necro and Crypt are cheaper"],
+  warlord: [
+    "orc",
+    `Minions: +${Math.round((MASTER_RULES.warlord.minionHealth - 1) * 100)} % health`,
+  ],
+};
 
 /** True for the hero that leads a last wave. */
 const isBoss = (kind: HeroKind): boolean => (BOSSES as readonly HeroKind[]).includes(kind);
@@ -56,14 +65,21 @@ interface PanelProps {
   note: string | null;
   /** Chooses a tool. */
   onTool: (tool: Tool) => void;
+  /** Shows an explanation instead of the details. */
+  onExplain: (text: string) => void;
   /** Plays an action. */
   onAction: (action: DungeonAction) => void;
 }
 
-/** The wave that is inside or comes next: who comes, with how much health, and the lightning. */
+/**
+ * The wave that is inside or comes next: who comes, and with how much health. Below it stands the
+ * power of the master, or a voucher as long as there is one.
+ */
 function Wave({ state }: Pick<PanelProps, "state">) {
-  const { beaten, level, isWave, isGateOpen, queue, heroes, bolts, pause } = state;
-  const lightning = isWave ? bolts : boltsPerWave(state);
+  const { beaten, level, master, hasVoucher, isWave, isGateOpen, queue, heroes, pause } = state;
+  const [picture, text] = hasVoucher
+    ? (["voucher", "Voucher: next building is free"] as const)
+    : POWERS[master];
   const coming = isGateOpen ? `Next wave in ${pause + 1}` : "Next wave";
 
   return (
@@ -83,13 +99,40 @@ function Wave({ state }: Pick<PanelProps, "state">) {
           </li>
         ))}
       </ul>
-      <p>
-        <b>Lightning: {lightning}.</b>{" "}
-        {boltsPerWave(state) === 0 && lightning === 0
-          ? "Only an altar brings some."
-          : "Tap heroes to strike."}
+      <p className="power">
+        <Picture name={picture} />
+        {text}
       </p>
     </div>
+  );
+}
+
+/** The lightning of the master: how much is left, and what it does when it is tapped. */
+function Lightning({ state, onExplain }: Pick<PanelProps, "state" | "onExplain">) {
+  const { isWave, bolts } = state;
+  const perWave = boltsPerWave(state);
+  const isOnlyFromAltar = perWave === 0 && bolts === 0;
+  const refill = isOnlyFromAltar
+    ? "You have none yourself, but an altar turns minions into lightning."
+    : `Every wave starts with ${perWave}.`;
+
+  return (
+    <button
+      type="button"
+      onClick={() =>
+        onExplain(
+          `Lightning: tap heroes in the dungeon to strike all on their tile for ${BOLTS.damage} damage. ${refill}`,
+        )
+      }
+    >
+      <Picture name="bolt" />
+      <span>
+        Lightning
+        <small>
+          {isOnlyFromAltar ? "from an altar" : isWave ? `${bolts} left` : `${perWave} per wave`}
+        </small>
+      </span>
+    </button>
   );
 }
 
@@ -206,12 +249,13 @@ const ToolButton = memo(function ToolButton({ name, price, isChosen, onTool }: T
   );
 });
 
-/** The tools: digging, and below it a tab for every family of buildings. */
+/** The tools: digging and lightning, and below them a tab for every family of buildings. */
 function Palette({
   state,
   tool,
   selected,
   onTool,
+  onExplain,
 }: Omit<PanelProps, "over" | "effect" | "note" | "onAction">) {
   const isChosen = (name: Tool) => selected === null && name === tool;
 
@@ -224,7 +268,7 @@ function Palette({
           isChosen={isChosen("dig")}
           onTool={onTool}
         />
-        {state.hasVoucher && <p>Voucher: the next building is free.</p>}
+        <Lightning state={state} onExplain={onExplain} />
       </div>
       <Tabs
         label="Buildings"
@@ -266,7 +310,7 @@ function ToolHint({ tool }: Pick<PanelProps, "tool">) {
 
 /** Everything beside the dungeon: the wave, the tools and the gate. */
 export function DungeonPanel(props: PanelProps) {
-  const { state, over, tool, selected, effect, note, onTool, onAction } = props;
+  const { state, over, tool, selected, effect, note, onTool, onExplain, onAction } = props;
   const { isGateOpen } = state;
   const isLocked = isGateOpen && !canClose(state);
 
@@ -283,7 +327,13 @@ export function DungeonPanel(props: PanelProps) {
   return (
     <aside className="side dungeon-side">
       <Wave state={state} />
-      <Palette state={state} tool={tool} selected={selected} onTool={onTool} />
+      <Palette
+        state={state}
+        tool={tool}
+        selected={selected}
+        onTool={onTool}
+        onExplain={onExplain}
+      />
       {selected === null ? (
         <p role="status" className="details">
           {note ?? <ToolHint tool={tool} />}

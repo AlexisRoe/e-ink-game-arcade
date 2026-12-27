@@ -12,6 +12,7 @@ import {
   GOLD,
   GOLEM_ARMOUR,
   LIFE,
+  MASTER_DAMAGE,
   type Master,
   MINE_GOLD,
   PRISON,
@@ -250,10 +251,18 @@ export function DungeonGuide() {
         <h3>8. Open the gate</h3>
         <p>
           Waves follow each other, and a boss leads the last one. You can build all the time.{" "}
-          <b>Close the gate</b> to keep new heroes out; on Hard only between two waves. Tap heroes
-          for lightning: {BOLTS.damage} damage, {BOLTS.perWave} times per wave. A lost wave can be
-          tried again, but not in an endless round.
+          <b>Close the gate</b> to keep new heroes out; on Hard only between two waves. A lost wave
+          can be tried again, but not in an endless round.
         </p>
+        <Legend
+          items={[
+            [
+              "bolt",
+              `Lightning: tap heroes, ${BOLTS.damage} damage to all on the tile, ${BOLTS.perWave} per wave`,
+            ],
+            ["throne", `You: ${MASTER_DAMAGE} damage per step to a hero beside the throne`],
+          ]}
+        />
       </section>
       <section>
         <Piece
@@ -265,14 +274,18 @@ export function DungeonGuide() {
           <b>Dungeon:</b> a corridor, a fork with two branches, or a cavern that you fill. The
           settings also offer 8 waves, 12 or no end.
         </p>
-        <p>
-          <b>Necromancer:</b> Necro {priceFor("necromancer", "necromancer")} and Crypt{" "}
-          {priceFor("necromancer", "crypt")} gold, but lightning only from an altar.
-        </p>
-        <p>
-          <b>Warlord:</b> minions have {percent(MASTER_RULES.warlord.minionHealth)} % more health,
-          traps cost {percent(MASTER_RULES.warlord.trapPrice)} % more.
-        </p>
+        <Legend
+          items={[
+            [
+              "skeleton",
+              `Necromancer: Necro ${priceFor("necromancer", "necromancer")} and Crypt ${priceFor("necromancer", "crypt")} gold, but lightning only from an altar`,
+            ],
+            [
+              "orc",
+              `Warlord: minions have ${percent(MASTER_RULES.warlord.minionHealth)} % more health, traps cost ${percent(MASTER_RULES.warlord.trapPrice)} % more`,
+            ],
+          ]}
+        />
       </section>
     </div>
   );

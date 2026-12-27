@@ -12,7 +12,6 @@ Dungeon Master gets new buildings, heroes, maps, masters and lengths of a round 
 - **Hooks:** every family of rules has a file of its own, called from one place: economy, bosses, wall weapons, floor, support rooms, shapes and finds. Everything that hurts heroes goes through `hurt` in `dungeon-damage.utils.ts`.
 - **Prices** come from `priceOf` (a new building, now) and `basePriceOf` (improving and refunds). A price that rises during a round so never raises a refund.
 - **Effects** are a table with one function per building.
-- **Finished things only:** the rules know every building and choice, but `dungeon-offers.constants.ts` decides what the player sees.
 - **Simulation:** `npm run balance` plays rounds with simple plans and prints wins, losses and steps per wave. It uses the real rules through Vite, at most half of the processors, and is not part of the tests.
 
 ## Checked

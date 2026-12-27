@@ -155,11 +155,6 @@
   overflow: visible;
   padding: 4px 0 0;
 }
-.dungeon-side .palette p {
-  align-self: center;
-  font-size: 13px;
-  line-height: 1.15;
-}
 .dungeon-side .palette {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -191,8 +186,12 @@
   height: 126px;
   font-size: 15px;
 }
-.dungeon-side .wave p {
+.dungeon-side .power {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   margin: 4px 0 0;
+  font-size: 14px;
 }
 /* Always as high as the largest content, so that the tools never move under a tap. */
 .dungeon-side .details {

@@ -96,7 +96,27 @@ describe("the palette", () => {
     show({ hasVoucher: true });
 
     expect(button(/^Spikes ?free$/)).toBeVisible();
-    expect(screen.getByText("Voucher: the next building is free.")).toBeVisible();
+    expect(screen.getByText("Voucher: next building is free")).toBeVisible();
+  });
+});
+
+describe("the powers of the master", () => {
+  it("show how much lightning is left, and explain it", () => {
+    show({ isWave: true, bolts: 1 });
+
+    tap(/^Lightning ?1 left$/);
+
+    expect(screen.getByRole("status")).toHaveTextContent("tap heroes in the dungeon to strike");
+    expect(screen.getByText(/^You hit for/)).toBeVisible();
+  });
+
+  it("say that a necromancer needs an altar for lightning", () => {
+    show({ master: "necromancer", bolts: 0 });
+
+    tap(/^Lightning ?from an altar$/);
+
+    expect(screen.getByRole("status")).toHaveTextContent("an altar turns minions into lightning");
+    expect(screen.getByText("Necro and Crypt are cheaper")).toBeVisible();
   });
 });
 
@@ -151,7 +171,7 @@ describe("the signs", () => {
     show({ built: withItem(built, 16, ballista) });
 
     expect(button(/Trapdoor, level 1, resting/)).toBeVisible();
-    expect(button(/Ballista/)).not.toHaveAccessibleName(/resting/);
+    expect(button(/rock, Ballista/)).not.toHaveAccessibleName(/resting/);
   });
 });
 

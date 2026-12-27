@@ -13,7 +13,7 @@ import { apply, beforeLastWave, isAction, isPuzzle, outcome, score, start } from
 import { DungeonBoard } from "./dungeon-board.component";
 import { create } from "./dungeon-create.utils";
 import { DungeonGuide } from "./dungeon-guide.component";
-import { OFFERED_FIELDS } from "./dungeon-offers.constants";
+import { FIELDS } from "./dungeon-options.constants";
 import { waveCount } from "./dungeon-waves.utils";
 
 /** The wave the player is in, and how many there are; the points of a finished endless round. */
@@ -48,8 +48,7 @@ function headline(state: DungeonState): string | null {
 const isEndless = ({ length }: GameOptions): boolean => length === "endless";
 
 export default defineGame({
-  options: OFFERED_FIELDS,
-  // Settings that are not offered yet keep their usual value.
+  options: FIELDS,
   create: ({ level, length = "12", shape = "corridor", master = "classic" }, randomInt) =>
     create(
       {
