@@ -1,86 +1,85 @@
 import { type MouseEvent, useState } from "react";
 import {
+  type Hold,
+  isSamePose,
   outcome,
   pieceAt,
+  piecesOf,
+  settle,
   shapeOf,
-  snap,
   type TangramAction,
   type TangramState,
 } from "./tangram.utils";
-import { PIECE_NUMBERS, type Pose, TURNS } from "./tangram-shapes.utils";
-import { tapToPoint, type View } from "./tangram-view.utils";
+import { middleOf, PIECE_NUMBERS, type Point, type Pose, TURNS } from "./tangram-shapes.utils";
+import { type Bounds, keepInView, tapToPoint } from "./tangram-view.utils";
 
-/** How a piece is held before it is laid. */
-type Hold = Pick<Pose, "turn" | "isFlipped">;
+/** The point a piece was put on, which can differ from where it settled. */
+interface Aim {
+  /** The point. */
+  readonly middle: Point;
+  /** Where the piece settled; after undo or a hint the aim is out of date. */
+  readonly pose: Pose;
+}
 
-/** A piece as it comes from the tray. */
-const UNTURNED: Hold = { turn: 0, isFlipped: false };
-
-/** The chosen piece, how it is turned, and what a tap on the figure does. */
+/** The selected piece, and what taps and buttons do with it. */
 export function useTangramBoard(
   state: TangramState,
-  view: View,
+  view: Bounds,
   onAction: (action: TangramAction) => void,
 ) {
-  const [wanted, setWanted] = useState(0);
-  const [holds, setHolds] = useState<readonly Hold[]>(() => PIECE_NUMBERS.map(() => UNTURNED));
-  const [isMissed, setIsMissed] = useState(false);
-  // Undo and hints can use up the chosen piece: then the next free one is meant.
-  const chosen =
-    state.laid[wanted] === null
-      ? wanted
-      : (PIECE_NUMBERS.find((piece) => state.laid[piece] === null) ?? null);
-  const hold = (chosen === null ? undefined : holds[chosen]) ?? UNTURNED;
+  // Pieces in the order in which they were touched: the last one lies on top.
+  const [order, setOrder] = useState<readonly number[]>(PIECE_NUMBERS);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [aim, setAim] = useState<Aim | null>(null);
+  const isOver = outcome(state) !== null;
 
-  /** Changes how a piece is held. */
-  const setHold = (piece: number, next: Hold) => {
-    setHolds(holds.map((one, index) => (index === piece ? next : one)));
-    setIsMissed(false);
+  /** Puts a piece somewhere and remembers where it was meant to be. */
+  const put = (piece: number, hold: Hold, middle: Point) => {
+    const pose = settle(state, piece, hold, middle);
+    setAim({ middle, pose });
+    onAction({ type: "place", piece, ...pose });
   };
 
-  /** Takes back the piece at the tap, or lays the chosen one there. */
+  /** Turns or flips the selected piece where it lies, without wandering off by snapping. */
+  const change = (next: (hold: Hold) => Hold) => {
+    if (selected === null || isOver) return;
+
+    const pose = state.poses[selected] as Pose;
+    const middle =
+      aim && isSamePose(aim.pose, pose) ? aim.middle : middleOf(piecesOf(state)[selected] ?? []);
+    put(selected, next(pose), middle);
+  };
+  const turn = (steps: number) =>
+    change(({ turn: now, isFlipped }) => ({ turn: (now + steps + TURNS) % TURNS, isFlipped }));
+
+  /** Turns the selected piece, selects another one, or moves the selected one to a free place. */
   const onTap = (event: MouseEvent<HTMLElement>) => {
-    if (outcome(state)) return;
+    if (isOver) return;
 
     const box = event.currentTarget.getBoundingClientRect();
     const point = tapToPoint(view, box, [event.clientX, event.clientY]);
-    const hit = pieceAt(state, point);
+    const hit = pieceAt(state, point, order);
 
-    if (hit !== null) {
-      const { turn, isFlipped } = state.laid[hit] ?? UNTURNED;
-      setHold(hit, { turn, isFlipped });
-      setWanted(hit);
-      onAction({ type: "lift", piece: hit });
-
-      return;
+    if (hit !== null && hit === selected) turn(1);
+    else if (hit !== null) {
+      setSelected(hit);
+      setAim(null);
+      setOrder([...order.filter((piece) => piece !== hit), hit]);
+    } else if (selected !== null) {
+      put(selected, state.poses[selected] as Pose, keepInView(view, point));
     }
-
-    if (chosen === null) return;
-
-    const pose = snap(state, chosen, hold, point);
-    setIsMissed(pose === null);
-
-    if (pose) onAction({ type: "lay", piece: chosen, ...pose });
   };
 
   return {
-    chosen,
-    holds,
-    isMissed,
-    canFlip: chosen !== null && shapeOf(chosen) === "parallelogram",
+    order,
+    selected: isOver ? null : selected,
+    canFlip: selected !== null && shapeOf(selected) === "parallelogram",
     onTap,
-    choose: (piece: number) => {
-      setWanted(piece);
-      setIsMissed(false);
-    },
-    turn: () => {
-      if (chosen !== null) setHold(chosen, { ...hold, turn: (hold.turn + 1) % TURNS });
-    },
-    flip: () => {
-      if (chosen !== null) setHold(chosen, { ...hold, isFlipped: !hold.isFlipped });
-    },
+    turnLeft: () => turn(-1),
+    turnRight: () => turn(1),
+    flip: () => change(({ turn: now, isFlipped }) => ({ turn: now, isFlipped: !isFlipped })),
     hint: () => {
-      setIsMissed(false);
+      setSelected(null);
       onAction({ type: "hint" });
     },
   };

@@ -4,10 +4,10 @@ import {
   ALL_LEVELS,
   apply,
   create,
+  fittingPieces,
   isAction,
   isPuzzle,
   type LevelId,
-  laidCount,
   outcome,
   start,
 } from "./tangram.utils";
@@ -20,7 +20,7 @@ function Rules() {
   return (
     <>
       <p>
-        <b>Goal:</b> fill the black figure with <b>all seven pieces</b>.
+        <b>Goal:</b> fill the light figure with <b>all seven pieces</b>.
       </p>
       <ul>
         <li>Pieces must not overlap or stick out.</li>
@@ -36,10 +36,11 @@ function Rules() {
       </ul>
       <h3>Playing here</h3>
       <p>
-        Choose a piece at the side and turn it. Then tap the figure where the middle of the piece
-        should be: it moves to the nearest corner where it fits. Tap a laid piece to take it back.
-        Only the parallelogram can be flipped, because the others look the same from behind. A hint
-        lays one piece where it belongs and takes away what lies there.
+        Tap a piece to select it: it turns white. Then tap the place where its middle should be. It
+        can lie anywhere, and moves to the nearest corner when it fits there. Tap the selected piece
+        or use the buttons to turn it where it lies. Only the parallelogram can be flipped, because
+        the others look the same from behind. A hint puts one piece where it belongs, and what lies
+        there back beside the figure.
       </p>
       <h3>A good start</h3>
       <p>Look for places for the two large triangles first: there are only a few.</p>
@@ -71,7 +72,7 @@ export default defineGame({
   moves: ({ moves, hints }) => moves + hints,
   figures: (state) => [
     { label: "Figure", value: FIGURES[state.figure]?.name ?? "" },
-    { label: "Pieces", value: `${laidCount(state)} of ${PIECES.length}` },
+    { label: "Pieces that fit", value: `${fittingPieces(state).length} of ${PIECES.length}` },
     { label: "Hints", value: state.hints },
   ],
   Board: TangramBoard,

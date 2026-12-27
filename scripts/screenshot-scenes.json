@@ -175,7 +175,11 @@
         "lastName": "ALEX"
       }
     },
-    "steps": []
+    "steps": [
+      {
+        "eval": "(() => {\n        const box = document.querySelectorAll(\".tangram .piece\")[6].getBoundingClientRect();\n        const at = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };\n        document.querySelector(\".tangram .table\").dispatchEvent(new MouseEvent(\"click\", { bubbles: true, ...at }));\n      })()"
+      }
+    ]
   },
   {
     "name": "tally",

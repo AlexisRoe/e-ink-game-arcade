@@ -2,12 +2,15 @@ import { seededRandom } from "@/test/random.utils";
 import {
   apply,
   create,
+  fittingPieces,
   groundOf,
+  isSamePose,
   LEVEL_IDS,
   outcome,
   pieceAt,
+  piecesOf,
+  settle,
   shapeOf,
-  snap,
   solutionOf,
   start,
   type TangramState,
@@ -25,14 +28,14 @@ import {
   sharedArea,
   TURNS,
 } from "./tangram-shapes.utils";
-import { tapToPoint, viewOf } from "./tangram-view.utils";
+import { keepInView, tapToPoint, viewOf } from "./tangram-view.utils";
 
 /** Area of all seven pieces together. */
 const WHOLE_AREA = 32;
 
 const ORIGIN = [0, 0, 0, 0] as const;
 
-const lay = (piece: number, pose: Pose) => ({ type: "lay", piece, ...pose }) as const;
+const place = (piece: number, pose: Pose) => ({ type: "place", piece, ...pose }) as const;
 
 describe("pieces", () => {
   it("keep their area in every turn, and are back after eight", () => {
@@ -81,12 +84,11 @@ describe("figures", () => {
     for (const piece of PIECE_NUMBERS.flatMap(() => PIECE_NUMBERS)) {
       const pose = solution[piece] as Pose;
 
-      if (state.laid[piece]) continue;
+      if (fittingPieces(state).includes(piece)) continue;
 
-      const found = snap(state, piece, pose, middleOf(ground[piece] ?? []));
+      const found = settle(state, piece, pose, middleOf(ground[piece] ?? []));
 
-      if (found?.at.join() === pose.at.join())
-        state = apply(state, lay(piece, found)) as TangramState;
+      if (isSamePose(found, pose)) state = apply(state, place(piece, found)) as TangramState;
     }
 
     expect(outcome(state)).toBe("won");
@@ -103,25 +105,43 @@ describe("figures", () => {
 describe("a round", () => {
   const begin = start({ figure: "rectangle" });
   const solution = solutionOf("rectangle");
-  const first = apply(begin, lay(0, solution[0] as Pose)) as TangramState;
+  const first = apply(begin, place(0, solution[0] as Pose)) as TangramState;
 
-  it("refuses pieces that overlap, stick out or are used", () => {
-    expect(apply(first, lay(1, solution[0] as Pose))).toBeNull();
-    expect(apply(first, lay(0, solution[1] as Pose))).toBeNull();
-    expect(apply(begin, lay(5, { turn: 0, isFlipped: false, at: [-1, 0, 0, 0] }))).toBeNull();
-    expect(apply(begin, { type: "lift", piece: 0 })).toBeNull();
+  it("starts with all pieces beside the figure", () => {
+    for (const figure of Object.keys(FIGURES)) {
+      const pieces = piecesOf(start({ figure }));
+
+      for (const piece of pieces)
+        for (const other of [...groundOf(figure), ...pieces.filter((one) => one !== piece)])
+          expect(isOverlapping(piece, other)).toBe(false);
+    }
   });
 
-  it("finds a laid piece and takes it back", () => {
+  it("lets pieces lie anywhere, but they only fit without overlaps", () => {
+    const both = apply(first, place(1, solution[0] as Pose)) as TangramState;
+
+    expect(fittingPieces(first)).toEqual([0]);
+    expect(fittingPieces(both)).toEqual([]);
+    expect(apply(first, place(0, solution[0] as Pose))).toBeNull();
+  });
+
+  it("finds the piece on top", () => {
+    const both = apply(first, place(1, solution[0] as Pose)) as TangramState;
     const middle = middleOf(cornersOf(shapeOf(0), solution[0] as Pose));
 
     expect(pieceAt(begin, middle)).toBeNull();
     expect(pieceAt(first, middle)).toBe(0);
-    expect(apply(first, { type: "lift", piece: 0 })?.laid).toEqual(begin.laid);
+    expect(pieceAt(both, middle)).toBe(1);
+    expect(pieceAt(both, middle, [1, 0])).toBe(0);
   });
 
-  it("finds no place far away from a tap", () => {
-    expect(snap(begin, 0, { turn: 0, isFlipped: false }, [50, 50])).toBeNull();
+  it("leaves a piece close to where it was put when it fits nowhere near", () => {
+    const pose = settle(begin, 0, { turn: 3, isFlipped: false }, [-7.3, 9.6]);
+    const [x, y] = middleOf(cornersOf("large", pose));
+
+    expect(Math.abs(x + 7.3)).toBeLessThan(0.15);
+    expect(Math.abs(y - 9.6)).toBeLessThan(0.15);
+    expect(pose.turn).toBe(3);
   });
 
   it("is won with another way to compose the figure", () => {
@@ -147,11 +167,11 @@ describe("a round", () => {
           areaOf(mirrored.toReversed()) - 1e-6,
       );
 
-      return apply(now, lay(piece, pose as Pose)) as TangramState;
+      return apply(now, place(piece, pose as Pose)) as TangramState;
     }, begin);
 
     expect(outcome(state)).toBe("won");
-    expect(state.laid).not.toEqual(solution);
+    expect(state.poses).not.toEqual(solution);
   });
 });
 
@@ -167,22 +187,15 @@ describe("hints", () => {
     }
   });
 
-  it("take away what lies in the way", () => {
+  it("put what lies in the way back beside the figure", () => {
     const begin = start({ figure: "square" });
-    const [target] = groundOf("square");
-    const inTheWay = snap(begin, 5, { turn: 1, isFlipped: false }, middleOf(target ?? []));
-    const other = snap(begin, 5, { turn: 0, isFlipped: false }, middleOf(target ?? []));
-    const pose = inTheWay ?? other;
-
-    expect(pose).not.toBeNull();
-
-    const state = apply(begin, lay(5, pose as Pose)) as TangramState;
+    const middle = middleOf(groundOf("square")[0] ?? []);
+    const pose = settle(begin, 5, { turn: 0, isFlipped: false }, middle);
+    const state = apply(begin, place(5, pose)) as TangramState;
     const hinted = apply(state, { type: "hint" }) as TangramState;
 
-    expect(hinted.laid[0]).not.toBeNull();
-    expect(hinted.laid[5] === null).toBe(
-      isOverlapping(cornersOf("square", pose as Pose), target ?? []),
-    );
+    expect(hinted.poses[0]).toEqual(solutionOf("square")[0]);
+    expect(hinted.poses[5]).toEqual(begin.poses[5]);
   });
 });
 
@@ -193,12 +206,18 @@ describe("the view", () => {
       [4, 4],
     ]);
 
-    expect(view).toEqual({ x: -0.5, y: -0.5, width: 5, height: 5 });
-    expect(tapToPoint(view, { left: 10, top: 20, width: 200, height: 100 }, [110, 70])).toEqual([
-      2, 2,
+    expect(view).toEqual({ x: -0.4, y: -0.4, width: 4.8, height: 4.8 });
+    expect(tapToPoint(view, { left: 10, top: 20, width: 200, height: 96 }, [110, 68])).toEqual([
+      expect.closeTo(2),
+      expect.closeTo(2),
     ]);
-    expect(tapToPoint(view, { left: 10, top: 20, width: 200, height: 100 }, [130, 50])).toEqual([
-      3, 1,
+    expect(tapToPoint(view, { left: 10, top: 20, width: 200, height: 96 }, [130, 48])).toEqual([
+      expect.closeTo(3),
+      expect.closeTo(1),
     ]);
+  });
+
+  it("keeps pieces within reach", () => {
+    expect(keepInView({ x: 0, y: 0, width: 10, height: 5 }, [-4, 9])).toEqual([1, 4]);
   });
 });

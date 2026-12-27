@@ -122,6 +122,20 @@ export function exactCorners(shape: Shape, { turn, isFlipped, at }: Pose): Exact
 /** An exact point in numbers to draw and measure with. */
 export const toPoint = ([a, b, c, d]: Exact): Point => [a + b * Math.SQRT2, c + d * Math.SQRT2];
 
+/** Multiples of √2 that are tried to come close to any number. */
+const ROOTS = [0, 1, -1, 2, -2] as const;
+
+/** The number a + b√2 with small whole numbers that is close to `value`. */
+function nearestSum(value: number): readonly [a: number, b: number] {
+  const sums = ROOTS.map((b) => [Math.round(value - b * Math.SQRT2), b] as const);
+  const away = ([a, b]: readonly [number, number]) => Math.abs(a + b * Math.SQRT2 - value);
+
+  return sums.reduce((best, sum) => (away(sum) < away(best) ? sum : best));
+}
+
+/** An exact point close to any point: near enough for a piece that lies freely. */
+export const toExact = ([x, y]: Point): Exact => [...nearestSum(x), ...nearestSum(y)];
+
 /** The corners of a piece, always clockwise. */
 export function cornersOf(shape: Shape, pose: Pose): Point[] {
   const corners = exactCorners(shape, pose).map(toPoint);

@@ -95,7 +95,7 @@ beamline.arcade_game_beamline_v1.actions = [
   { type: "light" },
 ];
 
-/** Tangram with three laid pieces of the cat. */
+/** Tangram with three pieces of the cat in place, and another one selected. */
 const tangram = storageOf("tangram", 0, 1);
 tangram.arcade_game_tangram_v1.puzzle = { figure: "cat" };
 tangram.arcade_game_tangram_v1.actions = Array.from({ length: 3 }, () => ({ type: "hint" }));
@@ -103,7 +103,15 @@ tangram.arcade_game_tangram_v1.actions = Array.from({ length: 3 }, () => ({ type
 const scenes = [
   scene("start", { ...storageOf("sonar", 4), arcade_active_v1: null }),
   scene("beamline", beamline),
-  scene("tangram", tangram),
+  scene("tangram", tangram, [
+    {
+      eval: `(() => {
+        const box = document.querySelectorAll(".tangram .piece")[6].getBoundingClientRect();
+        const at = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+        document.querySelector(".tangram .table").dispatchEvent(new MouseEvent("click", { bubbles: true, ...at }));
+      })()`,
+    },
+  ]),
   scene("tally", tally),
   scene("dungeon-master", dungeon),
   scene("dungeon-master-plan", dungeonPlan, [

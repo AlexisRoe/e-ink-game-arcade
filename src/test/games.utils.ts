@@ -165,7 +165,11 @@ export const WINS: Readonly<Record<GameId, (seed: number) => Win>> = {
 
     return {
       puzzle,
-      actions: solveTangram(puzzle.figure).map((pose, piece) => ({ type: "lay", piece, ...pose })),
+      actions: solveTangram(puzzle.figure).map((pose, piece) => ({
+        type: "place",
+        piece,
+        ...pose,
+      })),
     };
   },
   tally: (seed) => {

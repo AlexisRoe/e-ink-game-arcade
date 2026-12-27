@@ -1,92 +1,131 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { apply, solutionOf, start, type TangramAction, type TangramState } from "./tangram.utils";
+import {
+  apply,
+  groundOf,
+  parkedPoses,
+  piecesOf,
+  solutionOf,
+  start,
+  type TangramAction,
+  type TangramState,
+} from "./tangram.utils";
 import { TangramBoard } from "./tangram-board.component";
+import { middleOf, type Point } from "./tangram-shapes.utils";
+import { viewOf } from "./tangram-view.utils";
 
 /** Pixels per unit of the figure in these tests. */
 const SCALE = 100;
 
-/** The rectangle is 8 × 4 with a margin of half a unit. */
-const BOX = { left: 0, top: 0, width: 9 * SCALE, height: 5 * SCALE } as DOMRect;
+const PARKED = piecesOf({ poses: parkedPoses("rectangle") });
+const VIEW = viewOf([...groundOf("rectangle"), ...PARKED].flat());
+const BOX = { left: 0, top: 0, width: VIEW.width * SCALE, height: VIEW.height * SCALE };
+const SOLUTION = solutionOf("rectangle");
 
 /** The board with the rules behind it. */
 function Round({ actions }: { actions: TangramAction[] }) {
   const [state, setState] = useState(() => start({ figure: "rectangle" }));
 
   return (
-    <TangramBoard
-      state={state}
-      options={{}}
-      over={false}
-      onAction={(action) => {
-        actions.push(action);
-        setState((now) => (apply(now, action) as TangramState | null) ?? now);
-      }}
-    />
+    <>
+      <TangramBoard
+        state={state}
+        options={{}}
+        over={false}
+        onAction={(action) => {
+          actions.push(action);
+          setState((now) => (apply(now, action) as TangramState | null) ?? now);
+        }}
+      />
+      <button type="button" onClick={() => setState(start({ figure: "rectangle" }))}>
+        Reset
+      </button>
+    </>
   );
 }
 
 const show = () => {
   const actions: TangramAction[] = [];
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(BOX as DOMRect);
   render(<Round actions={actions} />);
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(BOX);
 
   return actions;
 };
 
-const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
-const tapAt = (x: number, y: number) =>
-  fireEvent.click(screen.getByRole("button", { name: /^Outline/ }), {
-    clientX: (x + 0.5) * SCALE,
-    clientY: (y + 0.5) * SCALE,
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const click = (name: string | RegExp) => fireEvent.click(button(name));
+const tapAt = ([x, y]: Point) =>
+  fireEvent.click(button(/^Rectangle/), {
+    clientX: (x - VIEW.x) * SCALE,
+    clientY: (y - VIEW.y) * SCALE,
   });
+const middleOfParked = (piece: number) => middleOf(PARKED[piece] ?? []);
 
 describe("TangramBoard", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("lays the chosen piece at the nearest corner, and takes it back as it was", () => {
+  it("selects, turns and moves a piece, which goes to the nearest corner", () => {
     const actions = show();
-    const [first] = solutionOf("rectangle");
+    const target = middleOf(groundOf("rectangle")[0] ?? []);
+    const turns = SOLUTION[0]?.turn ?? 0;
 
-    for (let turn = 0; turn < (first?.turn ?? 0); turn++) click("Turn");
+    tapAt(target);
+    expect(actions).toEqual([]);
 
-    const x = first?.at[0] ?? 0;
-    tapAt(x === 0 ? 1.4 : 6.6, 1.4);
+    tapAt(middleOfParked(0));
+    expect(button(/^Rectangle/)).toHaveAccessibleName(/large selected$/);
 
-    expect(actions).toEqual([{ type: "lay", piece: 0, ...first }]);
-    expect(screen.getByRole("button", { name: "large, piece 1, laid" })).toBeDisabled();
+    for (let turn = 0; turn < turns; turn++) click(/Turn right/);
 
-    tapAt(x === 0 ? 1 : 7, 1);
+    tapAt([target[0] + 0.4, target[1] - 0.3]);
 
-    expect(actions.at(-1)).toEqual({ type: "lift", piece: 0 });
-    expect(
-      screen.getByRole("button", { name: `large, piece 1, turned ${first?.turn}` }),
-    ).toHaveAttribute("aria-pressed", "true");
+    expect(actions).toHaveLength(turns + 1);
+    expect(actions.at(-1)).toEqual({ type: "place", piece: 0, ...SOLUTION[0] });
+    expect(button(/^Rectangle: 1 of 7 pieces fit/)).toBeVisible();
   });
 
-  it("says when a piece does not fit", () => {
+  it("turns the selected piece with a tap, and stays in place all around", () => {
     const actions = show();
+    const middle = middleOfParked(0);
+    tapAt(middle);
 
-    // A square on its corner has no place at the edge of a rectangle.
-    click(/^square/);
-    click("Turn");
-    tapAt(0, 0);
+    for (let turn = 0; turn < 8; turn++) tapAt(middle);
 
-    expect(actions).toEqual([]);
-    expect(screen.getByRole("status")).toHaveTextContent("It does not fit there.");
+    expect(actions).toHaveLength(8);
+    expect(actions.map((action) => action.type === "place" && action.turn)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 0,
+    ]);
+    click(/Turn left/);
+    expect(actions.at(-1)).toMatchObject({ turn: 7 });
+  });
+
+  it("turns a piece where it lies after an undo", () => {
+    const actions = show();
+    tapAt(middleOfParked(0));
+    tapAt([4, -2]);
+    click("Reset");
+    click(/Turn right/);
+
+    const last = actions.at(-1);
+    const poses = parkedPoses("rectangle").map((pose, piece) =>
+      piece === 0 && last?.type === "place" ? last : pose,
+    );
+    const [x, y] = middleOf(piecesOf({ poses })[0] ?? []);
+
+    expect(Math.abs(x - middleOfParked(0)[0])).toBeLessThan(0.15);
+    expect(Math.abs(y - middleOfParked(0)[1])).toBeLessThan(0.15);
   });
 
   it("flips only the parallelogram", () => {
-    show();
-    expect(screen.getByRole("button", { name: "Flip" })).toBeDisabled();
+    const actions = show();
+    expect(button("Flip")).toBeDisabled();
 
-    click(/^parallelogram/);
-    const shape = () =>
-      screen.getByRole("button", { name: /^parallelogram/ }).querySelector("polygon")?.outerHTML;
-    const before = shape();
+    tapAt(middleOfParked(5));
+    expect(button("Flip")).toBeDisabled();
+
+    tapAt(middleOfParked(6));
     click("Flip");
-
-    expect(shape()).not.toBe(before);
+    expect(actions).toMatchObject([{ piece: 6, turn: 0, isFlipped: true }]);
   });
 
   it("is done after seven hints", () => {
@@ -94,7 +133,7 @@ describe("TangramBoard", () => {
 
     for (let hint = 0; hint < 7; hint++) click("Hint");
 
-    expect(screen.getByRole("button", { name: "Outline: Rectangle, 7 pieces laid" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Turn" })).toBeDisabled();
+    expect(button("Rectangle: 7 of 7 pieces fit")).toBeVisible();
+    expect(button(/Turn left/)).toBeDisabled();
   });
 });

@@ -1,78 +1,55 @@
 import { memo, useMemo } from "react";
 import type { BoardProps } from "@/arcade/game.types";
-import { groundOf, shapeOf, type TangramAction, type TangramState } from "./tangram.utils";
+import {
+  fittingPieces,
+  groundOf,
+  parkedPoses,
+  piecesOf,
+  type TangramAction,
+  type TangramState,
+} from "./tangram.utils";
 import { useTangramBoard } from "./tangram-board.hook";
 import { FIGURES } from "./tangram-figures.constants";
-import { cornersOf, middleOf, PIECE_NUMBERS } from "./tangram-shapes.utils";
+import { PIECES, type Point } from "./tangram-shapes.utils";
 import { pointsText, viewBox, viewOf } from "./tangram-view.utils";
 
-/** Width of the ground a piece is shown on in the tray: the longest edge and some air. */
-const TRAY_WIDTH = 6.4;
+/** The figure as one light area: every part is drawn with a line first, then all without. */
+const Ground = memo(function Ground({ ground }: { ground: readonly (readonly Point[])[] }) {
+  return ["edge", "ground"].map((layer) => (
+    <g key={layer} className={layer}>
+      {ground.map((corners) => (
+        <polygon key={pointsText(corners)} points={pointsText(corners)} />
+      ))}
+    </g>
+  ));
+});
 
-/** Props of {@link TrayPiece}. */
-interface TrayPieceProps {
-  /** Number of the piece. */
-  piece: number;
-  /** Turns by 45°. */
-  turn: number;
-  /** Lies on its back. */
-  isFlipped: boolean;
-  /** A tap on the figure lays this piece. */
-  isChosen: boolean;
-  /** Lies on the figure already. */
-  isUsed: boolean;
-  /** Chooses the piece. */
-  onChoose: (piece: number) => void;
+/** What a tap does now. */
+function Help({ hasSelected }: { hasSelected: boolean }) {
+  return (
+    <p>
+      {hasSelected
+        ? "Tap a place to move the piece there. Tap the piece to turn it."
+        : "Tap a piece to select it."}
+    </p>
+  );
 }
 
-/** A piece beside the figure, as it is held. */
-const TrayPiece = memo(
-  function TrayPiece({ piece, turn, isFlipped, isChosen, isUsed, onChoose }: TrayPieceProps) {
-    const shape = shapeOf(piece);
-    const corners = cornersOf(shape, { turn, isFlipped, at: [0, 0, 0, 0] });
-    const { x, y, width, height } = viewOf(corners);
-    const view = {
-      x: x + (width - TRAY_WIDTH) / 2,
-      y: y + (height - TRAY_WIDTH) / 2,
-      width: TRAY_WIDTH,
-      height: TRAY_WIDTH,
-    };
-
-    return (
-      <button
-        type="button"
-        aria-pressed={isChosen}
-        aria-label={`${shape}, piece ${piece + 1}${isUsed ? ", laid" : `, turned ${turn}`}`}
-        disabled={isUsed}
-        onClick={() => onChoose(piece)}
-      >
-        {!isUsed && (
-          <svg viewBox={viewBox(view)} aria-hidden="true">
-            <polygon points={pointsText(corners)} fill="currentColor" />
-          </svg>
-        )}
-      </button>
-    );
-  },
-  // The handler only sets local state, so an older one does the same.
-  (before, after) =>
-    before.turn === after.turn &&
-    before.isFlipped === after.isFlipped &&
-    before.isChosen === after.isChosen &&
-    before.isUsed === after.isUsed,
-);
-
-/** The outline with the laid pieces, the tray, and the buttons for the chosen piece. */
+/** The figure with the pieces on it and beside it, and the buttons for the selected piece. */
 export function TangramBoard({ state, over, onAction }: BoardProps<TangramAction, TangramState>) {
-  const { figure, laid } = state;
+  const { figure } = state;
   const ground = useMemo(() => groundOf(figure), [figure]);
-  const view = useMemo(() => viewOf(ground.flat()), [ground]);
-  const { chosen, holds, isMissed, canFlip, onTap, choose, turn, flip, hint } = useTangramBoard(
+  const view = useMemo(
+    () => viewOf([...ground, ...piecesOf({ poses: parkedPoses(figure) })].flat()),
+    [figure, ground],
+  );
+  const { order, selected, canFlip, onTap, turnLeft, turnRight, flip, hint } = useTangramBoard(
     state,
     view,
     onAction,
   );
-  const count = laid.filter(Boolean).length;
+  const pieces = piecesOf(state);
+  const isIdle = over || selected === null;
 
   return (
     <>
@@ -80,57 +57,34 @@ export function TangramBoard({ state, over, onAction }: BoardProps<TangramAction
       <div className="board-area tangram" role="group" aria-label="Figure board">
         <button
           type="button"
-          className="figure"
-          aria-label={`Outline: ${FIGURES[figure]?.name}, ${count} pieces laid`}
+          className="table"
+          aria-label={`${FIGURES[figure]?.name}: ${fittingPieces(state).length} of ${PIECES.length} pieces fit${selected === null ? "" : `, ${PIECES[selected]} selected`}`}
           onClick={onTap}
         >
           <svg viewBox={viewBox(view)} aria-hidden="true">
-            {ground.map((corners) => (
+            <Ground ground={ground} />
+            {order.map((piece) => (
               <polygon
-                key={middleOf(corners).join()}
-                className="ground"
-                points={pointsText(corners)}
+                key={piece}
+                className={piece === selected ? "piece selected" : "piece"}
+                points={pointsText(pieces[piece] ?? [])}
               />
             ))}
-            {PIECE_NUMBERS.map((piece) => {
-              const pose = laid[piece];
-
-              return (
-                pose && (
-                  <polygon
-                    key={piece}
-                    className="laid"
-                    points={pointsText(cornersOf(shapeOf(piece), pose))}
-                  />
-                )
-              );
-            })}
           </svg>
         </button>
       </div>
       <aside className="side tangram-side">
-        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset cannot be a grid container everywhere */}
-        <div className="tray" role="group" aria-label="Pieces">
-          {PIECE_NUMBERS.map((piece) => (
-            <TrayPiece
-              key={piece}
-              piece={piece}
-              turn={holds[piece]?.turn ?? 0}
-              isFlipped={holds[piece]?.isFlipped ?? false}
-              isChosen={piece === chosen}
-              isUsed={laid[piece] !== null}
-              onChoose={choose}
-            />
-          ))}
-        </div>
-        <p role="status">{isMissed && <b>It does not fit there.</b>}</p>
-        <button type="button" disabled={over || chosen === null} onClick={turn}>
-          Turn
+        <Help hasSelected={selected !== null} />
+        <button type="button" disabled={isIdle} onClick={turnLeft}>
+          ↺ Turn left
         </button>
-        <button type="button" disabled={over || !canFlip} onClick={flip}>
+        <button type="button" disabled={isIdle} onClick={turnRight}>
+          ↻ Turn right
+        </button>
+        <button type="button" disabled={isIdle || !canFlip} onClick={flip}>
           Flip
         </button>
-        <button type="button" disabled={over} onClick={hint}>
+        <button type="button" className="hint" disabled={over} onClick={hint}>
           Hint
         </button>
       </aside>

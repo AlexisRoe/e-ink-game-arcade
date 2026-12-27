@@ -1,10 +1,10 @@
 import type { Point } from "./tangram-shapes.utils";
 
-/** Free space around a figure, in its own units. */
-const MARGIN = 0.5;
+/** Free space around everything that is shown, in units of a figure. */
+const MARGIN = 0.4;
 
-/** The part of the plane that is shown. */
-export interface View {
+/** A rectangle on the plane. */
+export interface Bounds {
   /** Left edge. */
   readonly x: number;
   /** Upper edge. */
@@ -15,16 +15,28 @@ export interface View {
   readonly height: number;
 }
 
-/** The view that shows all points with a margin. */
-export function viewOf(points: readonly Point[]): View {
+/** The smallest rectangle around all points. */
+export function boundsOf(points: readonly Point[]): Bounds {
   const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
-  const [x, y] = [Math.min(...xs) - MARGIN, Math.min(...ys) - MARGIN];
+  const [x, y] = [Math.min(...xs), Math.min(...ys)];
 
-  return { x, y, width: Math.max(...xs) + MARGIN - x, height: Math.max(...ys) + MARGIN - y };
+  return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
+}
+
+/** The part of the plane that shows all points with a margin. */
+export function viewOf(points: readonly Point[]): Bounds {
+  const { x, y, width, height } = boundsOf(points);
+
+  return {
+    x: x - MARGIN,
+    y: y - MARGIN,
+    width: width + 2 * MARGIN,
+    height: height + 2 * MARGIN,
+  };
 }
 
 /** Text for the `viewBox` of a picture. */
-export const viewBox = ({ x, y, width, height }: View): string => `${x} ${y} ${width} ${height}`;
+export const viewBox = ({ x, y, width, height }: Bounds): string => `${x} ${y} ${width} ${height}`;
 
 /** Text for the `points` of a polygon. */
 export const pointsText = (corners: readonly Point[]): string =>
@@ -32,7 +44,7 @@ export const pointsText = (corners: readonly Point[]): string =>
 
 /** Position on the plane of a tap at `tap` on a picture that is centred in `box`. */
 export function tapToPoint(
-  view: View,
+  view: Bounds,
   box: { left: number; top: number; width: number; height: number },
   [tapX, tapY]: Point,
 ): Point {
@@ -43,3 +55,9 @@ export function tapToPoint(
     view.y + view.height / 2 + (tapY - box.top - box.height / 2) / scale,
   ];
 }
+
+/** The nearest point within the view, so that no piece gets lost beside it. */
+export const keepInView = ({ x, y, width, height }: Bounds, point: Point): Point => [
+  Math.min(Math.max(point[0], x + 1), x + width - 1),
+  Math.min(Math.max(point[1], y + 1), y + height - 1),
+];
