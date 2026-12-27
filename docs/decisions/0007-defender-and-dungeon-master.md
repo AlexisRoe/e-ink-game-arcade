@@ -1,6 +1,6 @@
 # 0007. An action game in steps, and a dungeon the player builds
 
-Date: 2026-12-27 · Status: accepted; for the raids of Dungeon Master see 0012
+Date: 2026-12-27 · Status: accepted; for the raids of Dungeon Master see 0012; Defender was removed, see 0013
 
 ## Context
 Defender (1981) is a fast side scroller with smooth movement, which e-ink cannot show. Dungeon Master is a tower defense in which the player shapes the way of the enemies, so the game cannot know in advance how a round will look.

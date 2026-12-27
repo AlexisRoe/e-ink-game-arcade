@@ -10,12 +10,6 @@ import blackout from "@/games/blackout/blackout.game";
 import { create as createBlackout, solve as solveBlackout } from "@/games/blackout/blackout.utils";
 import bridges from "@/games/bridges/bridges.game";
 import { create as createBridges } from "@/games/bridges/bridges.utils";
-import defender from "@/games/defender/defender.game";
-import {
-  create as createDefender,
-  outcome as outcomeOfDefender,
-} from "@/games/defender/defender.utils";
-import { autoPilot } from "@/games/defender/defender-pilot.utils";
 import {
   autoPlay as autoPlayDungeon,
   create as createDungeon,
@@ -56,6 +50,8 @@ import secretWord from "@/games/secret-word/secret-word.game";
 import { create as createSecretWord } from "@/games/secret-word/secret-word.utils";
 import sonar from "@/games/sonar/sonar.game";
 import { solve } from "@/games/sonar/sonar.utils";
+import tally from "@/games/tally/tally.game";
+import { create as createTally } from "@/games/tally/tally.utils";
 import target from "@/games/target/target.game";
 import { create as createTarget } from "@/games/target/target.utils";
 import ticTacToe from "@/games/tic-tac-toe/tic-tac-toe.game";
@@ -70,7 +66,7 @@ import { seededRandom } from "./random.utils";
 
 /** Every game by name. */
 export const GAMES: Readonly<Record<GameId, AnyGame>> = {
-  defender,
+  tally,
   "dungeon-master": dungeonMaster,
   watershed,
   "secret-word": secretWord,
@@ -139,24 +135,21 @@ function winAsBlack<State extends { turn: 1 | 2 | null }, Action>(
   }
 }
 
-/** The first world from `seed` on that the pilot can defend; not every one is easy enough for it. */
-function winDefender(seed: number): Win {
-  const random = seededRandom(seed);
-
-  while (true) {
-    const puzzle = createDefender("easy", false, random);
-    const { actions, end } = autoPilot(puzzle);
-
-    if (outcomeOfDefender(end) === "won") return { puzzle, actions };
-  }
-}
-
 /** First guesses in Secret Word. */
 const SECRET_WORD_OPENERS = ["crane", "moist", "bulge"];
 
 /** One won round per game. */
 export const WINS: Readonly<Record<GameId, (seed: number) => Win>> = {
-  defender: winDefender,
+  tally: (seed) => {
+    const puzzle = createTally("1", seededRandom(seed));
+
+    return {
+      puzzle,
+      actions: puzzle.tokens
+        .filter((cell) => !puzzle.given.includes(cell))
+        .map((cell) => ({ type: "token", cell })),
+    };
+  },
   "dungeon-master": (seed) => {
     const puzzle = createDungeon("easy", seededRandom(seed));
 

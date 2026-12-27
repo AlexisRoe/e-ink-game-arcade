@@ -4,6 +4,17 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-27
+
+### Added
+- **Tally:** find the tokens in a grid from the numbers at its rows and columns. Five levels from 6 × 6 to 14 × 14, marks for token, free and unsure, and always exactly one solution.
+- **Settings:** a tab for Tally sets the level that new games start with.
+- **Ideas:** four more cards: Stacker, Seven Pieces, Last Battery and Planet Patrol.
+
+### Removed
+- **Defender**, with its open round and its entries in the history. Tally takes its place.
+- The category **Action**, which had no other game.
+
 ## [0.6.0] - 2026-12-27
 
 ### Added

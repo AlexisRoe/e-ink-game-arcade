@@ -1,6 +1,6 @@
 /** Every game in display order. */
 export const GAME_IDS = [
-  "defender",
+  "tally",
   "dungeon-master",
   "watershed",
   "secret-word",
@@ -25,7 +25,6 @@ export type GameId = (typeof GAME_IDS)[number];
 
 /** Every category in display order. A game has exactly one. */
 export const CATEGORIES = {
-  action: "Action",
   strategy: "Strategy",
   logic: "Logic",
   board: "Board",
@@ -64,11 +63,11 @@ export interface CatalogEntry {
 
 /** All games. Only this small part of a game is loaded at the start (ADR 0002). */
 export const CATALOG: Readonly<Record<GameId, CatalogEntry>> = {
-  defender: {
-    name: "Defender",
-    description: "Fly over the planet, shoot the invaders and save its people.",
-    category: "action",
-    tags: ["defence"],
+  tally: {
+    name: "Tally",
+    description: "Find the tokens: every row and column tells how many it contains.",
+    category: "logic",
+    tags: ["numbers", "deduction"],
   },
   "dungeon-master": {
     name: "Dungeon Master",

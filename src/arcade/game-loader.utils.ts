@@ -6,7 +6,7 @@ import type { AnyGame } from "./game.types";
  * outside `src/games/` that may name a game file (ADR 0002).
  */
 const IMPORTS: Readonly<Record<GameId, () => Promise<{ default: AnyGame }>>> = {
-  defender: () => import("@/games/defender/defender.game"),
+  tally: () => import("@/games/tally/tally.game"),
   "dungeon-master": () => import("@/games/dungeon-master/dungeon-master.game"),
   watershed: () => import("@/games/watershed/watershed.game"),
   "secret-word": () => import("@/games/secret-word/secret-word.game"),

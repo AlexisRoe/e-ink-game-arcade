@@ -65,9 +65,21 @@ dungeonPlan["arcade_game_dungeon-master_v1"].actions = [
   { type: "build", kind: "crossbow", cell: 61 },
 ];
 
+/** Tally in the middle of a round, with every kind of mark. */
+const tally = storageOf("tally", 4, 4);
+const { puzzle: grid, actions: found } = tally.arcade_game_tally_v1;
+const free = [...Array(36).keys()].filter(
+  (cell) => !grid.tokens.includes(cell) && !grid.given.includes(cell),
+);
+tally.arcade_game_tally_v1.actions = [
+  ...found,
+  ...free.slice(0, 6).map((cell) => ({ type: "free", cell })),
+  ...free.slice(-2).map((cell) => ({ type: "unsure", cell })),
+];
+
 const scenes = [
   scene("start", { ...storageOf("sonar", 4), arcade_active_v1: null }),
-  scene("defender", storageOf("defender", 150, 3)),
+  scene("tally", tally),
   scene("dungeon-master", dungeon),
   scene("dungeon-master-plan", dungeonPlan, [
     { eval: `document.querySelectorAll('.dungeon button')[${ARENA}].click()` },
