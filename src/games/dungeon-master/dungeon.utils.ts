@@ -12,6 +12,7 @@ import {
   LIFE,
   MASTERS,
   MAX_LEVEL,
+  MOST_ACTS,
   RULES,
   SCORES,
   SHAPES,
@@ -152,16 +153,22 @@ export function start({
   };
 }
 
-/** Lost without the master or the treasure, won when every wave is beaten back. */
+/**
+ * Lost without the master or the treasure, won when every wave is beaten back. An endless round is
+ * won only when it gets too long to be stored.
+ */
 export function outcome(state: DungeonState): Outcome | null {
   if (isLost(state)) return "lost";
 
-  return state.beaten === waveCount(state) ? "won" : null;
+  const isOver =
+    state.length === "endless" ? state.acts >= MOST_ACTS : state.beaten === waveCount(state);
+
+  return isOver ? "won" : null;
 }
 
-/** Points for what is left. */
-export const score = ({ chests, life }: DungeonState): number =>
-  chests * SCORES.chest + life * SCORES.life;
+/** Points for what is left; in an endless round the waves beaten back. */
+export const score = ({ length, beaten, chests, life }: DungeonState): number =>
+  length === "endless" ? beaten : chests * SCORES.chest + life * SCORES.life;
 
 /** Why something cannot be done on a tile. */
 export type Obstacle =

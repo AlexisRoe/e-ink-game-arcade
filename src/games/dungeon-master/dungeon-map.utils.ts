@@ -116,8 +116,11 @@ export function nearestDecoy(
   return nearest;
 }
 
-/** Tiles the heroes walk on: from one gold chest to the next, then to the treasure and the throne. */
-export function heroWay(state: Places & Pick<DungeonState, "built">): number[] {
+/**
+ * Tiles the heroes walk on: from one gold chest to the next, then to the treasure and the throne.
+ * A paladin ignores the chests; `hasPaladin` adds its way.
+ */
+export function heroWay(state: Places & Pick<DungeonState, "built">, hasPaladin = false): number[] {
   const { entrance, treasure, throne } = state;
   const ways = decoyWays(state);
   const way: number[] = [];
@@ -140,6 +143,7 @@ export function heroWay(state: Places & Pick<DungeonState, "built">): number[] {
     ...new Set([
       ...way,
       ...[treasure, throne].flatMap((goal) => wayTo(distancesTo(state, goal), from)),
+      ...(hasPaladin ? wayTo(distancesTo(state, throne), entrance) : []),
     ]),
   ];
 }
