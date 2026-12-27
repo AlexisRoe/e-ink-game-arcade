@@ -318,17 +318,21 @@ describe("playing", () => {
     expect(first).toHaveAccessibleName(/Goblin, level 2/);
 
     vi.useFakeTimers();
-    fireEvent.click(screen.getByRole("button", { name: "Open the gate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open gate" }));
     act(() => vi.advanceTimersByTime(STEP_INTERVAL_MS));
     expect(state().heroes).toHaveLength(1);
-    // During a raid a building shows its effect too; only a tap on heroes is a strike.
+    // During a wave a building shows its effect too; only a tap on heroes is a strike.
     fireEvent.click(first as HTMLElement);
     expect(dungeon.getAllByRole("button", { name: /affected/ }).length).toBeGreaterThan(0);
     expect(state().bolts).toBe(2);
     fireEvent.click(dungeon.getByRole("button", { name: /Warrior/ }));
     expect(state().bolts).toBe(1);
-    fireEvent.click(screen.getByRole("button", { name: "Skip to the end" }));
-    expect(state().isRaided).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Skip wave" }));
+    expect(state().beaten).toBe(1);
+    fireEvent.click(screen.getByRole("button", { name: "Close gate" }));
+    const { clock } = state();
+    act(() => vi.advanceTimersByTime(STEP_INTERVAL_MS * 3));
+    expect(state().clock).toBe(clock);
     vi.useRealTimers();
   });
 
@@ -336,7 +340,7 @@ describe("playing", () => {
     render(<App />);
     await click("Play", tile("dungeon-master"));
     await board("dungeon-master");
-    await click("Open the gate");
+    await click("Open gate");
     await click("Help");
     const help = await screen.findByRole("dialog", { name: "Dungeon Master: rules" });
     expect(within(help).getAllByRole("img")).toHaveLength(6);

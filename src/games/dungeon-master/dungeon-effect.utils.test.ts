@@ -15,6 +15,7 @@ const empty: DungeonState = {
     entrance: ROW,
     treasure: END - 1,
     throne: END,
+    seed: 7,
   }),
   gold: 500,
 };
@@ -77,6 +78,27 @@ describe("the effect of a building", () => {
     const state = withBuilt(["kitchen", ABOVE + 1]);
 
     expect(effectOf(state, ABOVE + 1)?.tiles).toEqual([ROW + 1, ROW + 2, ROW + 3]);
+  });
+
+  it("tells what a wizard throws, what a necromancer raises, and how long a room rests", () => {
+    const state = withBuilt(
+      ["wizard", ROW + 5],
+      ["necromancer", ROW + 6],
+      ["arena", ABOVE + 5],
+      ["crypt", ABOVE + 6],
+    );
+    const resting = {
+      ...state,
+      built: state.built.map((item) => (item?.kind === "crypt" ? { ...item, readyAt: 4 } : item)),
+    };
+
+    expect(effectOf(state, ROW + 5)?.text).toContain("plasma (6 to all on a tile)");
+    expect(effectOf(state, ROW + 6)?.text).toContain("up to 3 at a time");
+    // It does not fight, so the arena is no help.
+    expect(effectOf(state, ROW + 6)?.partners).toEqual([ABOVE + 6]);
+    expect(effectOf(state, ABOVE + 5)?.partners).toEqual([ROW + 5]);
+    expect(effectOf(state, ABOVE + 6)?.text).toContain("Ready.");
+    expect(effectOf(resting, ABOVE + 6)?.text).toContain("Rests 4 more steps.");
   });
 
   it("is no tile for a mine, which says so", () => {

@@ -1,18 +1,11 @@
-import {
-  BUILDINGS,
-  type Building,
-  COSTS,
-  GOLD,
-  HEROES,
-  MAX_LEVEL,
-  RAIDS,
-} from "./dungeon.constants";
+import { BOLTS, BUILDINGS, type Building, COSTS, GOLD, MAX_LEVEL } from "./dungeon.constants";
 import type { DungeonAction, DungeonState } from "./dungeon.types";
-import { isRoom, refundOf } from "./dungeon.utils";
+import { isRoom, obstacle, refundOf } from "./dungeon.utils";
 import type { Effect } from "./dungeon-effect.utils";
 import { BUILDING_HINTS, BUILDING_NAMES, HERO_NAMES } from "./dungeon-names.constants";
 import { Picture } from "./dungeon-pictures.component";
-import { fullHealth, healthOf } from "./dungeon-raid.utils";
+import { healthOf, isRunning } from "./dungeon-raid.utils";
+import { fullHealth } from "./dungeon-rooms.utils";
 
 /** What a tap on a free tile does. */
 export type Tool = Building | "dig";
@@ -21,6 +14,8 @@ export type Tool = Building | "dig";
 interface PanelProps {
   /** Position to show. */
   state: DungeonState;
+  /** The round is finished. */
+  over: boolean;
   /** Chosen tool. */
   tool: Tool;
   /** Tile whose building is shown, or null. */
@@ -35,29 +30,38 @@ interface PanelProps {
   onAction: (action: DungeonAction) => void;
 }
 
-/** The heroes of the next raid, with their health and what they want. */
-function NextRaid({ state: { raid, level } }: Pick<PanelProps, "state">) {
+/** The wave that is inside or comes next: who comes, with how much health, and the lightning. */
+function Wave({ state }: Pick<PanelProps, "state">) {
+  const { waves, beaten, level, isWave, isGateOpen, queue, heroes, bolts, pause } = state;
+  const coming = isGateOpen ? `Next wave in ${pause + 1}` : "Next wave";
+
   return (
-    <ul className="heroes">
-      {(RAIDS[raid] ?? []).map(([kind, count]) => (
-        <li key={kind}>
-          <Picture name={kind} />
-          <span>
-            <b>
-              {count} × {HERO_NAMES[kind]}
-            </b>
-            <small>
-              health {healthOf(kind, level)}, wants{" "}
-              {HEROES[kind].goal === "treasure" ? "the treasure" : "your head"}
-            </small>
-          </span>
-        </li>
-      ))}
-    </ul>
+    <div className="wave">
+      <b>
+        {isWave ? `${heroes.length} inside, ${queue.length} to come` : coming}
+        {isWave && !isGateOpen && queue.length > 0 && " (waiting)"}
+      </b>
+      <ul className="heroes">
+        {(waves[beaten] ?? []).map(({ kind, count, strength }) => (
+          <li key={kind}>
+            <Picture name={kind} />
+            <span>
+              <b>
+                {count}× {HERO_NAMES[kind]}
+              </b>
+              <small>{healthOf({ kind, strength }, level)} health</small>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p>
+        <b>Lightning: {isWave ? bolts : BOLTS.perWave}.</b> Tap heroes to strike.
+      </p>
+    </div>
   );
 }
 
-/** Details of a building and what it affects; between the raids also the ways to change it. */
+/** Details of a building, what it affects, and the ways to change it. */
 function Details({
   state,
   selected,
@@ -70,6 +74,7 @@ function Details({
 
   const { kind, level, health } = item;
   const canImprove = !isRoom(kind) && level < MAX_LEVEL;
+  const problem = obstacle(state, { type: "improve", cell: selected });
 
   return (
     <div className="details">
@@ -79,55 +84,34 @@ function Details({
         {fullHealth(item) > 0 && `, health ${health} of ${fullHealth(item)}`}
       </b>
       <p>{effect?.text}</p>
-      {!state.isRaided && (
-        <div className="pair">
-          <button type="button" onClick={() => onAction({ type: "remove", cell: selected })}>
-            Remove<small>+{refundOf(item)} gold</small>
+      <div className="pair">
+        <button type="button" onClick={() => onAction({ type: "remove", cell: selected })}>
+          Remove<small>+{refundOf(item)} gold</small>
+        </button>
+        {canImprove && (
+          <button
+            type="button"
+            disabled={problem !== null}
+            onClick={() => onAction({ type: "improve", cell: selected })}
+          >
+            Improve<small>{COSTS[kind]} gold</small>
           </button>
-          {canImprove && (
-            <button
-              type="button"
-              disabled={COSTS[kind] > state.gold}
-              onClick={() => onAction({ type: "improve", cell: selected })}
-            >
-              Improve<small>{COSTS[kind]} gold</small>
-            </button>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
 
-/** Everything beside the dungeon: the next raid, the tools and the gate. */
+/** Everything beside the dungeon: the wave, the tools and the gate. */
 export function DungeonPanel(props: PanelProps) {
-  const { state, tool, selected, effect, note, onTool, onAction } = props;
+  const { state, over, tool, selected, effect, note, onTool, onAction } = props;
+  const { isGateOpen } = state;
 
-  if (state.isRaided) {
-    const { queue, bolts } = state;
-
+  if (over) {
     return (
       <aside className="side dungeon-side">
         <p role="status">
-          <b>Heroes are in the dungeon!</b>
-        </p>
-        <p>{queue.length} still to come</p>
-        <p>
-          <b>Lightning: {bolts} left.</b> {bolts > 0 && "Tap heroes to strike them."}
-        </p>
-        <button type="button" onClick={() => onAction({ type: "finish" })}>
-          Skip to the end
-        </button>
-        <Details state={state} selected={selected} effect={effect} onAction={onAction} />
-      </aside>
-    );
-  }
-
-  if (state.raid === RAIDS.length || state.life === 0 || state.chests === 0) {
-    return (
-      <aside className="side dungeon-side">
-        <p role="status">
-          <b>The raids are over.</b>
+          <b>The waves are over.</b>
         </p>
       </aside>
     );
@@ -135,7 +119,7 @@ export function DungeonPanel(props: PanelProps) {
 
   return (
     <aside className="side dungeon-side">
-      <NextRaid state={state} />
+      <Wave state={state} />
       <fieldset className="palette" aria-label="Tool">
         {(["dig", ...BUILDINGS] as const).map((name) => (
           <button
@@ -162,9 +146,22 @@ export function DungeonPanel(props: PanelProps) {
       ) : (
         <Details state={state} selected={selected} effect={effect} onAction={onAction} />
       )}
-      <button type="button" className="gate" onClick={() => onAction({ type: "open" })}>
-        Open the gate
-      </button>
+      <div className="pair gate">
+        <button
+          type="button"
+          disabled={!isRunning(state)}
+          onClick={() => onAction({ type: "finish" })}
+        >
+          Skip wave
+        </button>
+        <button
+          type="button"
+          className="pri"
+          onClick={() => onAction({ type: isGateOpen ? "close" : "open" })}
+        >
+          {isGateOpen ? "Close gate" : "Open gate"}
+        </button>
+      </div>
     </aside>
   );
 }

@@ -10,14 +10,14 @@ export const LIFE = 10;
 /** Chests in the treasure chamber at the start. */
 export const CHESTS = 5;
 
-/** Lightning bolts per raid, and the damage of one. */
-export const BOLTS = { perRaid: 2, damage: 6 } as const;
+/** Lightning bolts per wave, and the damage of one. */
+export const BOLTS = { perWave: 2, damage: 6 } as const;
 
 /** Damage the master does per step to the first hero next to the throne. */
 export const MASTER_DAMAGE = 2;
 
-/** Gold: at the start, after every raid, for a vein, and what digging and filling cost. */
-export const GOLD = { start: 22, raid: 8, vein: 5, dig: 1, fill: 1 } as const;
+/** Gold: at the start, after every wave, for a vein, and what digging and filling cost. */
+export const GOLD = { start: 22, wave: 8, vein: 5, dig: 1, fill: 1 } as const;
 
 /** Highest level of a trap or a minion. */
 export const MAX_LEVEL = 3;
@@ -25,10 +25,19 @@ export const MAX_LEVEL = 3;
 /** Tiles in every direction, also diagonally, in which a room helps the minions. */
 export const ROOM_REACH = 2;
 
-/** What rooms do: more damage in the arena, more gold from the mine. */
-export const ROOM_EFFECT = { arena: 1, mine: 3 } as const;
+/** More damage per level next to an arena. */
+export const ARENA_DAMAGE = 1;
 
-/** Health per level a minion wins back after a raid without a kitchen. */
+/** Least and most gold a mine brings after a wave. */
+export const MINE_GOLD = { least: 3, most: 9 } as const;
+
+/** Steps a room rests after it has healed or revived. */
+export const COOLDOWNS = { kitchen: 12, crypt: 15 } as const;
+
+/** Share of its health below which a minion calls for the kitchen during a fight. */
+export const HUNGRY = 0.5;
+
+/** Health per level a minion wins back after a wave. */
 export const REST = 2;
 
 /** Steps a hero is stuck in tar per level. */
@@ -41,7 +50,7 @@ export const SCORES = { chest: 10, life: 5 } as const;
 export const TRAPS = ["spikes", "tar", "crossbow", "decoy"] as const;
 
 /** Minions on the floor. */
-export const MINIONS = ["goblin", "imp", "orc"] as const;
+export const MINIONS = ["goblin", "imp", "orc", "wizard", "necromancer"] as const;
 
 /** Rooms in the rock. */
 export const ROOMS = ["kitchen", "arena", "crypt", "mine"] as const;
@@ -70,6 +79,8 @@ export const COSTS: Readonly<Record<Building, number>> = {
   goblin: 4,
   imp: 7,
   orc: 9,
+  wizard: 10,
+  necromancer: 12,
   kitchen: 7,
   arena: 9,
   crypt: 9,
@@ -78,17 +89,45 @@ export const COSTS: Readonly<Record<Building, number>> = {
 
 /** What fights: damage per step and level, and how far it reaches. */
 export const FIGHTERS: Readonly<
-  Record<Minion | "spikes" | "crossbow", { readonly damage: number; readonly reach: number }>
+  Record<
+    Exclude<Minion, "necromancer"> | "spikes" | "crossbow",
+    { readonly damage: number; readonly reach: number }
+  >
 > = {
   spikes: { damage: 2, reach: 0 },
   crossbow: { damage: 1, reach: 2 },
   goblin: { damage: 1, reach: 1 },
   imp: { damage: 2, reach: 2 },
   orc: { damage: 2, reach: 1 },
+  wizard: { damage: 1, reach: 2 },
 };
 
 /** Health of a minion per level. */
-export const MINION_HEALTH: Readonly<Record<Minion, number>> = { goblin: 17, imp: 6, orc: 28 };
+export const MINION_HEALTH: Readonly<Record<Minion, number>> = {
+  goblin: 17,
+  imp: 6,
+  orc: 28,
+  wizard: 12,
+  necromancer: 4,
+};
+
+/** Spells of the dark wizard. Each one is as likely as the others. */
+export const SPELLS = ["freeze", "burn", "plasma"] as const;
+
+/**
+ * What the spells do: steps a hero is frozen and then safe from it, steps it burns, and how many
+ * times the damage of the wizard plasma does to everybody on a tile.
+ */
+export const SPELL = { frozen: 1, thawed: 3, burning: 3, plasma: 3 } as const;
+
+/** Skeletons of a necromancer: their health and damage, and the steps between two of them. */
+export const SKELETON = { health: 6, damage: 1, every: 3 } as const;
+
+/** Most skeletons of a necromancer at a time, per level. */
+export const SKELETONS_MOST = [0, 3, 4, 5] as const;
+
+/** Most defeated heroes whose remains stay in the dungeon. */
+export const REMAINS_MOST = 9;
 
 /** Health of a gold chest per level. */
 export const DECOY_HEALTH = 30;
@@ -122,40 +161,17 @@ export const HEROES: Readonly<Record<HeroKind, HeroPower>> = {
 /** Health a cleric gives every other hero next to it per step. */
 export const HEALING = 1;
 
-/** Heroes per raid in the order they come. */
-export const RAIDS: readonly (readonly (readonly [HeroKind, number])[])[] = [
-  [["warrior", 3]],
-  [["warrior", 5]],
-  [
-    ["thief", 3],
-    ["warrior", 4],
-  ],
-  [
-    ["knight", 2],
-    ["warrior", 5],
-  ],
-  [
-    ["warrior", 5],
-    ["cleric", 2],
-    ["thief", 4],
-  ],
-  [
-    ["knight", 4],
-    ["cleric", 2],
-    ["warrior", 4],
-  ],
-  [
-    ["thief", 6],
-    ["knight", 4],
-    ["cleric", 3],
-  ],
-  [
-    ["knight", 3],
-    ["champion", 1],
-    ["cleric", 2],
-    ["thief", 4],
-  ],
-];
+/** Waves to beat. */
+export const WAVES = 12;
+
+/** Steps between two waves while the gate is open. */
+export const WAVE_BREAK = 6;
+
+/** Most steps that are skipped at once. */
+export const SKIP_STEPS = 300;
+
+/** Steps of a wave after which clerics are too tired to heal, so that no fight lasts forever. */
+export const HEALING_STEPS = 200;
 
 /** Factor for the health of the heroes per level of difficulty. */
 export const LEVELS = { easy: 1.6, normal: 2.2, hard: 2.8 } as const;

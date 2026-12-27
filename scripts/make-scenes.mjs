@@ -44,14 +44,14 @@ const HISTORY = [
 const watershed = WINS.watershed(4);
 const stones = watershed.actions.findIndex(({ type }) => type === "rain");
 
-/** Dungeon Master in the middle of its sixth raid. */
+/** Dungeon Master in the middle of its sixth wave: the gate opens once, then a skip per wave. */
 const dungeon = storageOf("dungeon-master", undefined, 6);
-const gates = dungeon["arcade_game_dungeon-master_v1"].actions.flatMap(({ type }, i) =>
-  type === "open" ? [i] : [],
+const skips = dungeon["arcade_game_dungeon-master_v1"].actions.flatMap(({ type }, i) =>
+  type === "finish" ? [i] : [],
 );
 dungeon["arcade_game_dungeon-master_v1"].actions = [
-  ...dungeon["arcade_game_dungeon-master_v1"].actions.slice(0, gates[5] + 1),
-  ...Array.from({ length: 11 }, () => ({ type: "step" })),
+  ...dungeon["arcade_game_dungeon-master_v1"].actions.slice(0, skips[5]),
+  ...Array.from({ length: 18 }, () => ({ type: "step" })),
 ];
 
 /** The same dungeon with two veins dug, and an arena that helps two goblins. */

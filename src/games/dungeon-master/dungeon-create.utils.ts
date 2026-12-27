@@ -12,6 +12,7 @@ import {
 import type { DungeonAction, DungeonPuzzle, DungeonState, Ground } from "./dungeon.types";
 import { apply, isInRock, obstacle, outcome, start } from "./dungeon.utils";
 import { heroWay, reachBetween } from "./dungeon-map.utils";
+import { SEEDS } from "./dungeon-waves.utils";
 
 /** Tiles of granite and gold veins in the mountain. */
 const GRANITE = 13;
@@ -53,7 +54,14 @@ function randomMountain(level: Level, randomInt: RandomInt): DungeonPuzzle {
 
   const throne = to * cols + cols - 1;
 
-  return { level, grounds, entrance: from * cols, treasure: throne - 1, throne };
+  return {
+    level,
+    grounds,
+    entrance: from * cols,
+    treasure: throne - 1,
+    throne,
+    seed: randomInt(SEEDS),
+  };
 }
 
 /** The affordable work that covers the most of the heroes' way for its gold, or null. */
@@ -94,15 +102,15 @@ function bestWork(state: DungeonState): DungeonAction | null {
   return best;
 }
 
-/** Plays a round with a simple plan that never digs: before every raid, spend all gold. */
+/** Plays a round with a simple plan that never digs: before every wave, spend all gold. */
 export function autoPlay(puzzle: DungeonPuzzle): { actions: DungeonAction[]; end: DungeonState } {
   const actions: DungeonAction[] = [];
   let state = start(puzzle);
 
   while (!outcome(state)) {
-    const next: DungeonAction = state.isRaided
-      ? { type: "finish" }
-      : (bestWork(state) ?? { type: "open" });
+    const next: DungeonAction = (state.isWave ? null : bestWork(state)) ?? {
+      type: state.isGateOpen ? "finish" : "open",
+    };
     actions.push(next);
     state = apply(state, next) as DungeonState;
   }

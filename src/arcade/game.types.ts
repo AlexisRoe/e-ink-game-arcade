@@ -71,7 +71,7 @@ export interface GameModule<Puzzle, Action, State> {
   /** True while the last action can be taken back. Games that reveal something have no undo. */
   readonly canUndo?: (state: State) => boolean;
   /** Lets a lost round be tried again: the actions of it that the next try starts with. */
-  readonly retryActions?: (actions: readonly Action[]) => readonly Action[];
+  readonly retryActions?: (actions: readonly Action[], puzzle: Puzzle) => readonly Action[];
   /** Heading of the result instead of the usual one. */
   readonly headline?: (state: State) => string | null;
   /** False for games that do not belong in the history, e.g. between two people. */
