@@ -103,13 +103,13 @@
   line-height: 1;
   text-decoration: none;
 }
-/* The mountain goes on behind the whole board, darker than the rock that can be dug. */
+/* The mountain goes on behind the whole board, a little darker than the rock that can be dug. */
 .dungeon-backdrop {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  background: var(--mid);
+  background: color-mix(in srgb, var(--soft) 75%, var(--mid));
   pointer-events: none;
 }
 .dungeon-backdrop path {
@@ -120,7 +120,7 @@
 }
 .dungeon-backdrop .cracks {
   stroke-width: 2.5;
-  stroke-opacity: 0.45;
+  stroke-opacity: 0.3;
 }
 .dungeon-backdrop .chips {
   stroke-width: 1.5;
@@ -275,4 +275,11 @@
 }
 .dungeon-frame .shaded {
   fill: var(--soft);
+}
+/* The thick line between the stones and the field. */
+.dungeon-frame .edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5px;
+  vector-effect: non-scaling-stroke;
 }
