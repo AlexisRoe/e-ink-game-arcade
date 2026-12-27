@@ -5,6 +5,7 @@ import { useStableCallback } from "@/hooks/stable-callback.hook";
 import { type Building, FINDS, type FindKind, MAP } from "./dungeon.constants";
 import type { DungeonAction, DungeonState, WorkAction } from "./dungeon.types";
 import { obstacle } from "./dungeon.utils";
+import { DungeonBackdrop } from "./dungeon-backdrop.component";
 import { effectOf } from "./dungeon-effect.utils";
 import { heroWay } from "./dungeon-map.utils";
 import { FIND_NAMES, OBSTACLE_TEXTS } from "./dungeon-names.constants";
@@ -102,6 +103,7 @@ export function DungeonBoard({
 
   return (
     <>
+      <DungeonBackdrop />
       <BoardGrid cols={MAP.cols} rows={MAP.rows} label="Dungeon" className="framed dungeon">
         {grounds.map((ground, cell) => {
           const item = built[cell];
