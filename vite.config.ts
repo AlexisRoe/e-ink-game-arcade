@@ -5,13 +5,19 @@ import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { isSha } from "./src/features/dialogs/build-info.utils";
 
 const isTest = process.env.VITEST === "true";
 const APP_TITLE = "E-ink Game Arcade";
 
 function gitCommit(): string {
-  const ciSha = process.env.WORKERS_CI_COMMIT_SHA ?? process.env.GITHUB_SHA;
+  // Workers Builds can pass a branch name such as "main" instead of a SHA.
+  const ciSha = [process.env.WORKERS_CI_COMMIT_SHA, process.env.GITHUB_SHA].find(
+    (value) => value !== undefined && isSha(value),
+  );
+
   if (ciSha) return ciSha;
+
   try {
     return execSync("git rev-parse HEAD", { stdio: ["ignore", "pipe", "ignore"] })
       .toString()
