@@ -47,7 +47,7 @@ export const BOLTS = { perWave: 2, damage: 6 } as const;
 export const MASTER_DAMAGE = 2;
 
 /** Gold: at the start, after every wave, for a vein, and what digging and filling cost. */
-export const GOLD = { start: 22, wave: 8, vein: 5, dig: 1, fill: 1 } as const;
+export const GOLD = { start: 30, wave: 8, vein: 5, dig: 1, fill: 1 } as const;
 
 /** Highest level of a trap or a minion. */
 export const MAX_LEVEL = 3;
@@ -139,6 +139,12 @@ export const COSTS: Readonly<Record<Building, number>> = {
   prison: 8,
   altar: 8,
 };
+
+/**
+ * Gold a new wizard costs on top of its price: for the first ones, by the number of wizards that
+ * are already there, and how much more for each one after them.
+ */
+export const WIZARD_EXTRA = { first: [0, 2, 6, 14], further: 12 } as const;
 
 /** What fights: damage per step and level, and how far it reaches. */
 export const FIGHTERS: Readonly<
