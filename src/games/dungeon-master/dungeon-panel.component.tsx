@@ -141,7 +141,6 @@ export function DungeonPanel(props: PanelProps) {
           <button
             key={name}
             type="button"
-            className={name}
             aria-pressed={selected === null && name === tool}
             onClick={() => onTool(name)}
           >

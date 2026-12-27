@@ -21,9 +21,9 @@ export interface TileProps {
   building: Building | undefined;
   /** Its level. */
   level: number;
-  /** Health of the minion; 0 when it has fallen. */
+  /** Health of the minion or gold chest; 0 when a minion has fallen. */
   health: number;
-  /** Full health of the minion; 0 when it is not a minion. */
+  /** Full health of it; 0 for everything without health. */
   fullHealth: number;
   /** Most important hero on it. */
   hero: HeroKind | undefined;
@@ -49,8 +49,8 @@ export interface TileProps {
 export const Tile = memo(function Tile(props: TileProps) {
   const { cell, ground, place, building, level, health, fullHealth, isOnWay, onTap } = props;
   const { hero, heroHealth, heroCount, hasChest, isSelected, isCovered, isPartner } = props;
-  const isMinion = fullHealth > 0;
-  const isFallen = isMinion && health === 0;
+  const hasHealth = fullHealth > 0;
+  const isFallen = hasHealth && health === 0;
   const isRock = ground !== "floor";
   const material: PictureName | undefined =
     ground === "vein" || ground === "granite" ? ground : undefined;
@@ -58,7 +58,7 @@ export const Tile = memo(function Tile(props: TileProps) {
   const words = [
     place,
     building && `${BUILDING_NAMES[building]}, level ${level}`,
-    isMinion && (isFallen ? "fallen" : `health ${health}`),
+    hasHealth && (isFallen ? "fallen" : `health ${health}`),
     hero && `${HERO_NAMES[hero]}, health ${heroHealth}`,
     heroCount > 1 && `${heroCount} heroes`,
     hasChest && "with a chest",
@@ -86,7 +86,7 @@ export const Tile = memo(function Tile(props: TileProps) {
       {hero ? (
         <span>{heroHealth}</span>
       ) : (
-        building && !isFallen && isMinion && <span>{health}</span>
+        building && !isFallen && hasHealth && <span>{health}</span>
       )}
       {!hero && building && !isRoom(building) && !isFallen && <em>{NUMERALS[level]}</em>}
       {isPartner && <u>+</u>}

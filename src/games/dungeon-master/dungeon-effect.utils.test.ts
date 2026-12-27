@@ -43,6 +43,16 @@ describe("the effect of a building", () => {
     expect(tiles("orc", END - 2)).toEqual([END - 3, END - 1]);
   });
 
+  it("is the way to a gold chest, if there is one", () => {
+    const state = withBuilt(["decoy", ROW + 3]);
+    const cutOff = { ...state, grounds: state.grounds.with(ROW + 2, "rock" as const) };
+
+    expect(effectOf(state, ROW + 3)?.tiles).toEqual([ROW + 1, ROW + 2, ROW + 3]);
+    expect(effectOf(state, ROW + 3)?.text).toContain("30 health");
+    expect(effectOf(cutOff, ROW + 3)).toMatchObject({ tiles: [] });
+    expect(effectOf(cutOff, ROW + 3)?.text).toContain("lures nobody");
+  });
+
   it("joins rooms and the minions they help, from both sides", () => {
     const state = withBuilt(
       ["arena", ABOVE + 3],

@@ -1,6 +1,6 @@
 import "./dungeon-guide.css";
 import type { CSSProperties, ReactNode } from "react";
-import { BOLTS, CHESTS, LIFE, MAX_LEVEL, RAIDS, ROOM_EFFECT } from "./dungeon.constants";
+import { BOLTS, CHESTS, LIFE, RAIDS, ROOM_EFFECT } from "./dungeon.constants";
 import { Picture, type PictureName } from "./dungeon-pictures.component";
 
 /** Signs with which the small dungeons are written: `#` is rock, `.` the way, a space free floor. */
@@ -13,6 +13,7 @@ const SIGNS: Readonly<Record<string, PictureName>> = {
   k: "knight",
   s: "spikes",
   a: "tar",
+  c: "decoy",
   g: "goblin",
   o: "orc",
   b: "bolt",
@@ -104,14 +105,14 @@ export function DungeonGuide() {
       </section>
       <section>
         <Piece
-          label="A crossbow in the rock reaches two tiles far, spikes and tar are on the floor"
-          rows={["###X##", "E.s.a.", "######"]}
+          label="A crossbow in the rock reaches two tiles far, spikes and tar are on the floor, and a gold chest stands on a side path"
+          rows={["###X##", "E.s.a.", "#c####"]}
           reached={[7, 8, 9, 10, 11]}
         />
         <h3>3. Set traps</h3>
         <p>
-          Spikes hurt, tar holds heroes, a crossbow shoots from the rock. Tap anything you built to
-          see the tiles it affects, or to improve it up to level {MAX_LEVEL}.
+          Spikes hurt, tar holds, a crossbow shoots. A <b>gold chest</b> lures heroes off their way
+          until it is empty. Tap anything you built to see its effect or improve it.
         </p>
       </section>
       <section>

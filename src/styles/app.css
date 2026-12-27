@@ -268,6 +268,100 @@ button.sm {
 .start header button {
   width: 130px;
 }
+/* Search and filters in a drawer over the top of the screen; the games stay in view below. */
+.drawer {
+  position: fixed;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 12px 24px 16px;
+  border-bottom: 4px solid var(--ink);
+  background: var(--paper);
+}
+.drawer:focus {
+  outline: none;
+}
+.drawer .top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drawer h2 {
+  margin: 0;
+  font-size: 26px;
+}
+.drawer p {
+  flex: 1;
+  margin: 0 8px;
+}
+.drawer .top button {
+  width: 130px;
+}
+.filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+/* A control with a small title above it. */
+.filters .field {
+  flex: none;
+  width: 160px;
+}
+.filters label.field {
+  flex: 1;
+}
+.filters .field > span {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+}
+.filters .dropdown {
+  width: 100%;
+}
+.filters .dropdown button {
+  gap: 6px;
+  padding: 6px 12px;
+}
+.filters input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  /* The body switches this off, which would block typing in WebKit. */
+  user-select: text;
+  -webkit-user-select: text;
+}
+.filters [aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.filters .marked,
+.mode .star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.filters .marked {
+  width: 160px;
+  min-height: 48px;
+}
+.marked svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.start .empty button {
+  width: 240px;
+  margin-top: 16px;
+}
 /* Two rows with four columns in view; the others are reached by scrolling sideways. The row
    runs to the edges of the screen, so the next column shows that there is more. */
 .modes {
@@ -302,7 +396,25 @@ button.sm {
   min-height: 70px;
   width: 100%;
 }
+.mode .title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mode .star {
+  flex: none;
+  width: 44px;
+  min-height: 40px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  border: 0;
+}
+.star svg {
+  width: 28px;
+  height: 28px;
+}
 .mode h2 {
+  flex: 1;
   margin: 0;
   font-size: 22px;
 }
@@ -318,7 +430,19 @@ button.sm {
   display: flex;
   gap: 8px;
 }
+/* The longest name stays on one line beside the star. */
+@media (max-width: 1100px) {
+  .mode h2 {
+    font-size: 19px;
+  }
+}
 @media (max-width: 900px) {
+  .filters {
+    flex-wrap: wrap;
+  }
+  .filters label.field {
+    flex-basis: 100%;
+  }
   .modes {
     flex: none;
     grid-auto-flow: row;

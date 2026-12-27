@@ -27,7 +27,7 @@ Use `npm ci` to install, then `npm run prepare` once for the git hooks. Node ver
 
 ## Adding a game
 1. `src/games/<id>/`: `<id>.utils.ts` (pure rules and generator, with tests), `<id>-board.component.tsx`, `<id>.css`, `<id>.game.tsx` (default export made with `defineGame`).
-2. Add it to `catalog.constants.ts`, `game-loader.utils.ts` and `game-art.component.tsx`.
+2. Add it to `catalog.constants.ts` (with its category and tags, ADR 0008), `game-loader.utils.ts` and `game-art.component.tsx`.
 3. Add a won round to `src/test/games.utils.ts`; the contract and store tests then cover it.
 
 ## UI rules
