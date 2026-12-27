@@ -17,14 +17,19 @@ const ART: Readonly<Record<GameId, ReactNode>> = {
   ),
   "dungeon-master": (
     <>
-      <path d="M6,8h188v84h-188z" fill={INK} />
-      <path d="M6,20h70v44h52v-44h54v62h-22v-40h-12v44h-94v-44h-48z" fill={PAPER} />
-      <path d="M66,86l6,-18l6,18l6,-18l6,18l6,-18l6,18" />
-      <path d="M160,82v-22a9,8 0 0 1 9,-8h4a9,8 0 0 1 9,8v22z" fill={INK} />
-      <path d="M160,66h22M171,63v8" stroke={PAPER} />
-      <circle cx="28" cy="27" r="4" fill={INK} />
-      <path d="M21,41c0,-7 3,-10 7,-10s7,3 7,10zM41,24v16" fill={INK} />
-      <path d="M136,38l-3,-10l7,5h6l7,-5l-3,10q0,8 -7,12q-7,-4 -7,-12z" />
+      <path
+        d="M78,34C58,34 46,24 48,4C54,16 66,20 84,18Q100,10 116,18C134,20 146,16 152,4C154,24 142,34 122,34L126,54L116,74L100,94L84,74L74,54Z"
+        fill={INK}
+      />
+      <path
+        d="M80,40L96,50Q84,56 80,40ZM120,40L104,50Q116,56 120,40ZM82,62Q100,70 118,62Q113,80 100,80Q87,80 82,62Z"
+        fill={PAPER}
+        stroke="none"
+      />
+      <path d="M87,62l5,12l5,-10zM113,62l-5,12l-5,-10z" fill={INK} stroke="none" />
+      <path d="M14,50h24l-6,12h-12zM162,50h24l-6,12h-12z" fill={INK} />
+      <path d="M26,62v30M174,62v30" strokeWidth="6" />
+      <path d="M26,10c2,10 12,14 12,24a12,10 0 0 1 -24,0c0,-6 4,-8 5,-13c3,2 4,4 5,6c3,-5 3,-11 2,-17zM174,10c2,10 12,14 12,24a12,10 0 0 1 -24,0c0,-6 4,-8 5,-13c3,2 4,4 5,6c3,-5 3,-11 2,-17z" />
     </>
   ),
   watershed: (
