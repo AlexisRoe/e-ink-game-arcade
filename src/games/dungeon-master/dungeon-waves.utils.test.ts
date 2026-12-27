@@ -84,11 +84,11 @@ describe("the last wave", () => {
     expect(new Set(bosses)).toEqual(new Set(BOSSES));
   });
 
-  it("has about 190 health in a round of 12 waves", () => {
+  it("has about 270 health in a round of 12 waves", () => {
     const healths = SEEDS.map((seed) => healthOfWave(wavesOf("12", seed).at(-1) ?? []));
 
-    expect(Math.min(...healths)).toBeGreaterThanOrEqual(185);
-    expect(Math.max(...healths)).toBeLessThan(225);
+    expect(Math.min(...healths)).toBeGreaterThanOrEqual(265);
+    expect(Math.max(...healths)).toBeLessThan(285);
   });
 });
 

@@ -21,5 +21,5 @@ export const MASTER_RULES: Readonly<Record<Master, MasterRules>> = {
     prices: { necromancer: 8, crypt: 6 },
     hasLightning: false,
   },
-  warlord: { minionHealth: 1.3, trapPrice: 1.25, prices: {}, hasLightning: true },
+  warlord: { minionHealth: 1.2, trapPrice: 1.25, prices: {}, hasLightning: true },
 };

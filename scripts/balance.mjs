@@ -3,8 +3,13 @@
 //          [--plan simple+wizard] [--from 2] [--rounds 100] [--waves 40] [--workers 4]
 // --level   easy, normal, hard, or several with commas (all three without it)
 // --plan    "simple" is the plan of the game; else building kinds with commas ("wizard", "spikes,orc").
+//           "mixed" weighs all buildings against each other like a good player; "mixed-wizard" does
+//           without wizards. "simple" only uses spikes, crossbows and orcs.
 //           "+kind" adds one building of a kind, bought first ("simple+mine+mine"). Several plans: spaces.
 // --from    waves to beat before the first "+kind" is bought
+// --gate    closes the gate behind every hero, where the level allows it
+// --seed    first number of the rounds, to measure with other ones than those used for tuning
+// Every plan uses lightning, prisoners and altars, and closes a branch in a fork.
 // --waves   where a round without end stops
 import { availableParallelism } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -47,16 +52,18 @@ else {
 }
 
 /** Reads a plan such as "simple+mine". */
-function planOf(text, extrasFrom, buildings) {
-  const [first, ...extras] = text.split("+");
-  const kinds = first === "simple" ? first : first.split(",");
-  const unknown = [...(first === "simple" ? [] : kinds), ...extras].filter(
+function planOf(text, extrasFrom, isCareful, buildings) {
+  const [head, ...extras] = text.split("+");
+  const [first, ...without] = head.split("-");
+  const isNamed = first === "simple" || first === "mixed";
+  const kinds = isNamed ? first : first.split(",");
+  const unknown = [...(isNamed ? [] : kinds), ...without, ...extras].filter(
     (kind) => !buildings.includes(kind),
   );
 
   if (unknown.length > 0) throw new Error(`Unknown building: ${unknown.join(", ")}`);
 
-  return { kinds, extras, extrasFrom };
+  return { kinds, without, extras, extrasFrom, isCareful };
 }
 
 /** Checks a choice against the ones the game knows. */
@@ -80,8 +87,20 @@ function print({ title, reports }) {
   console.log(`\n${title}`);
   console.log(
     `  ${reports.length} rounds: won ${won} (${percent(won)}), without any loss ${clean} (${percent(clean)}), ` +
-      `waves beaten: median ${beaten[Math.floor(beaten.length / 2)]}, stalled skips: ${stalls}`,
+      `waves beaten: median ${beaten[Math.floor(beaten.length / 2)]}, stalled waves: ${stalls}`,
   );
+  const spent = {};
+
+  for (const report of reports) {
+    for (const [kind, gold] of Object.entries(report.spent))
+      spent[kind] = (spent[kind] ?? 0) + gold;
+  }
+
+  const all = Object.values(spent).reduce((sum, gold) => sum + gold, 0);
+  const shares = Object.entries(spent)
+    .toSorted(([, a], [, b]) => b - a)
+    .map(([kind, gold]) => `${kind} ${percent(gold, all)}`);
+  console.log(`  gold in buildings at the end: ${shares.join(", ")}`);
   console.log("  wave  played  lost something  defeated  steps: mean  most");
 
   for (let wave = 0; wave < count; wave++) {
@@ -115,6 +134,8 @@ async function main() {
       from: { type: "string", default: "0" },
       rounds: { type: "string", default: "100" },
       waves: { type: "string", default: "40" },
+      gate: { type: "boolean", default: false },
+      seed: { type: "string", default: "0" },
       workers: { type: "string", default: `${MOST_WORKERS}` },
     },
   });
@@ -138,7 +159,7 @@ async function main() {
     values.level.split(",").map((level) => ({
       title: [plan, level, ...Object.values(choice)].join(" · "),
       setup: { level: oneOf("level", level, Object.keys(known.LEVELS)), ...choice },
-      plan: planOf(plan, number("from"), known.BUILDINGS),
+      plan: planOf(plan, number("from"), values.gate, known.BUILDINGS),
       waves,
       reports: [],
     })),
@@ -153,8 +174,8 @@ async function main() {
         setup,
         plan,
         waves,
-        from: cut(worker),
-        to: cut(worker + 1),
+        from: number("seed") + cut(worker),
+        to: number("seed") + cut(worker + 1),
       }));
 
       return new Promise((resolve, reject) => {

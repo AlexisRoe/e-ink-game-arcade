@@ -28,22 +28,22 @@ export function drawAt(limit: number, ...keys: readonly number[]): number {
 const THEMES = ["crowd", "elite", "thieves", "mixed"] as const;
 
 /**
- * Health of all heroes of a wave: of the first two, and how it grows from there, faster in a short
- * round. Waves after the twelfth also grow by a factor, so that every endless round ends.
+ * Health of all heroes of a wave: of the first two, and how it grows from there, more slowly in a
+ * short round, which has less time to build. Waves after the twelfth also grow by a factor, so that every endless round ends.
  */
 const HEALTH = {
   first: [18, 28],
   base: 34,
   growth: 15,
-  shortGrowth: 20,
+  shortGrowth: 12,
   lateFactor: 1.1,
 } as const;
 
-/** Health of a wave with a boss: its share of the usual one, and at least of the strongest before. */
-const FINALE = { share: 1.12, overStrongest: 1.05 } as const;
-
-/** Share of the health of such a wave that the boss has. */
-const BOSS_SHARE = 0.3;
+/**
+ * A wave with a boss: its share of the usual health of a wave, also in a short round, how much more it has at least than
+ * the strongest wave before it, and the share of its health that the boss has.
+ */
+const FINALE = { share: 1.6, shortShare: 1.2, overStrongest: 1.05, boss: 0.3 } as const;
 
 /** Most heroes of a kind in a wave. If there would be more, they are stronger instead. */
 const MOST_OF_A_KIND = 50;
@@ -131,7 +131,7 @@ export const healthOfWave = (groups: readonly Group[]): number =>
 /** A boss and its escort. Warriors fill up what rounding leaves open, so it never is too weak. */
 function finaleOf(health: number, randomInt: RandomInt): Group[] {
   const kind = BOSSES[randomInt(BOSSES.length)] ?? "golem";
-  const strength = Math.round(((health * BOSS_SHARE) / HEROES[kind].health) * 10) / 10;
+  const strength = Math.round(((health * FINALE.boss) / HEROES[kind].health) * 10) / 10;
   const boss: Group = { kind, count: 1, strength };
   const escort = heroesOf("mixed", health - healthOfWave([boss]), randomInt).slice(0, -1);
   const rest = health - healthOfWave([boss, ...escort]);
@@ -169,7 +169,10 @@ function nextWave(chain: Chain): readonly Group[] {
     chain.wasHard = true;
 
     return finaleOf(
-      Math.max(health * FINALE.share, chain.strongest * FINALE.overStrongest),
+      Math.max(
+        health * (puzzle.length === "8" ? FINALE.shortShare : FINALE.share),
+        chain.strongest * FINALE.overStrongest,
+      ),
       randomInt,
     );
   }

@@ -50,7 +50,7 @@ export const BOLTS = { perWave: 2, damage: 6 } as const;
 export const MASTER_DAMAGE = 2;
 
 /** Gold: at the start, after every wave, for a vein, and what digging and filling cost. */
-export const GOLD = { start: 30, wave: 8, vein: 5, dig: 1, fill: 1 } as const;
+export const GOLD = { start: 38, wave: 5, vein: 5, dig: 1, fill: 1 } as const;
 
 /** Highest level of a trap or a minion. */
 export const MAX_LEVEL = 3;
@@ -126,7 +126,7 @@ export const COSTS: Readonly<Record<Building, number>> = {
   decoy: 4,
   ballista: 9,
   vent: 8,
-  trapdoor: 8,
+  trapdoor: 6,
   door: 4,
   goblin: 4,
   imp: 7,
@@ -138,8 +138,8 @@ export const COSTS: Readonly<Record<Building, number>> = {
   arena: 9,
   crypt: 9,
   mine: 8,
-  workshop: 8,
-  prison: 8,
+  workshop: 18,
+  prison: 14,
   altar: 8,
 };
 
@@ -147,7 +147,7 @@ export const COSTS: Readonly<Record<Building, number>> = {
  * Gold a new wizard costs on top of its price: for the first ones, by the number of wizards that
  * are already there, and how much more for each one after them.
  */
-export const WIZARD_EXTRA = { first: [0, 2, 6, 14], further: 12 } as const;
+export const WIZARD_EXTRA = { first: [0, 3, 9, 20], further: 20 } as const;
 
 /** What fights: damage per step and level, and how far it reaches. */
 export const FIGHTERS: Readonly<
@@ -168,25 +168,25 @@ export const FIGHTERS: Readonly<
 export const BALLISTA = { damage: 2, every: 2 } as const;
 
 /** Fire of a flame vent: damage per level, how far it reaches, how long it burns, and its rest. */
-export const VENT = { damage: 1, reach: 1, burning: 3, rest: 6 } as const;
+export const VENT = { damage: 2, reach: 1, burning: 3, rest: 6 } as const;
 
 /** Steps a trapdoor rests per level after somebody fell. */
-export const TRAPDOOR_REST = [0, 12, 9, 6] as const;
+export const TRAPDOOR_REST = [0, 8, 6, 4] as const;
 
 /** Health of a door per level. */
 export const DOOR_HEALTH = 30;
 
 /** Blast of a falling bomber: damage per level, and how far it reaches. */
-export const BLAST = { damage: 8, reach: 1 } as const;
+export const BLAST = { damage: 12, reach: 1 } as const;
 
 /** More damage per level of a trap next to a workshop. */
 export const WORKSHOP_DAMAGE = 1;
 
 /** Heroes a prison holds, gold for each, and the prisoners that are traded for lives. */
-export const PRISON = { most: 2, ransom: 3, trade: 2, life: 1 } as const;
+export const PRISON = { most: 2, ransom: 1, trade: 2, life: 1 } as const;
 
 /** Lightning per level of a sacrificed minion, the health share it needs, and the altar's rest. */
-export const ALTAR = { bolts: 1, health: 0.5, rest: 10 } as const;
+export const ALTAR = { bolts: 3, health: 0.5, rest: 6 } as const;
 
 /** Health of a minion per level. */
 export const MINION_HEALTH: Readonly<Record<Minion, number>> = {

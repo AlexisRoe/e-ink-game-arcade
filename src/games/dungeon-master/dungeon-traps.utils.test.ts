@@ -181,7 +181,7 @@ describe("a trapdoor", () => {
     const next = playStep(state);
 
     expect(next.heroes.map(({ at }) => at)).toEqual([puzzle.entrance, door]);
-    expect(next.built[door]?.readyAt).toBe(next.clock + 6);
+    expect(next.built[door]?.readyAt).toBe(next.clock + (TRAPDOOR_REST[3] ?? 0));
   });
 
   it.each<[string, Partial<Hero>]>([

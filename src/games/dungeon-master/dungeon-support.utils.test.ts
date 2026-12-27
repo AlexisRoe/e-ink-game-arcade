@@ -247,7 +247,9 @@ describe("an altar", () => {
   it("marks the minions in reach, but is no help for them", () => {
     expect(effectOf(state, ROOM)?.partners).toEqual([HERE, HERE + 1]);
     expect(effectOf(state, ROOM)?.text).toContain("Ready.");
-    expect(effectOf(play(state, SACRIFICE), ROOM)?.text).toContain("Rests 10 more steps.");
+    expect(effectOf(play(state, SACRIFICE), ROOM)?.text).toContain(
+      `Rests ${ALTAR.rest} more steps.`,
+    );
     expect(effectOf(state, HERE)?.partners).toEqual([]);
   });
 });

@@ -53,16 +53,16 @@ describe("the price of wizards", () => {
   it("grows with every further one", () => {
     const prices = range(6).map((count) => priceOf(play(rich(), ...wizards(count)), "wizard"));
 
-    expect(prices).toEqual([10, 12, 16, 24, 36, 48]);
-    expect(play(rich(), ...wizards(5)).gold).toBe(500 - 98);
+    expect(prices).toEqual([10, 13, 19, 30, 50, 70]);
+    expect(play(rich(), ...wizards(5)).gold).toBe(500 - 122);
   });
 
   it("counts the fallen, falls when one is removed, and does not change improving", () => {
     const state = play(rich(), ...wizards(3));
     const fallen = state.built.map((item) => (item ? { ...item, health: 0 } : item));
 
-    expect(priceOf({ ...state, built: fallen }, "wizard")).toBe(24);
-    expect(priceOf(play(state, { type: "remove", cell: ROW + 1 }), "wizard")).toBe(16);
+    expect(priceOf({ ...state, built: fallen }, "wizard")).toBe(30);
+    expect(priceOf(play(state, { type: "remove", cell: ROW + 1 }), "wizard")).toBe(19);
     expect(play(state, { type: "improve", cell: ROW + 1 }).gold).toBe(state.gold - COSTS.wizard);
     expect(priceOf(state, "orc")).toBe(COSTS.orc);
   });
@@ -110,7 +110,7 @@ it("pays for the next building with a voucher, only once", () => {
   const state = play(rich({ hasVoucher: true }), build("wizard", ROW + 1));
 
   expect(state).toMatchObject({ gold: 500, hasVoucher: false });
-  expect(priceOf(state, "wizard")).toBe(12);
+  expect(priceOf(state, "wizard")).toBe(13);
   expect(play(state, { type: "remove", cell: ROW + 1 }).gold).toBe(500 + COSTS.wizard / 2);
 });
 

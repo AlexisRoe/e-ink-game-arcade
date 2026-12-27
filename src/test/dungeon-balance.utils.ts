@@ -1,24 +1,45 @@
-import { type Building, MAX_LEVEL, TILES } from "@/games/dungeon-master/dungeon.constants";
-import type { DungeonPuzzle, DungeonState, WorkAction } from "@/games/dungeon-master/dungeon.types";
+import {
+  type Building,
+  LIFE,
+  MAX_LEVEL,
+  SKIP_STEPS,
+  TILES,
+} from "@/games/dungeon-master/dungeon.constants";
+import type {
+  DungeonAction,
+  DungeonPuzzle,
+  DungeonState,
+  WorkAction,
+} from "@/games/dungeon-master/dungeon.types";
 import { apply, obstacle, outcome, start } from "@/games/dungeon-master/dungeon.utils";
 import { bestWork, create, type Setup } from "@/games/dungeon-master/dungeon-create.utils";
 import { damageOf } from "@/games/dungeon-master/dungeon-damage.utils";
-import { basePriceOf, priceOf } from "@/games/dungeon-master/dungeon-economy.utils";
+import { basePriceOf, canClose, priceOf } from "@/games/dungeon-master/dungeon-economy.utils";
 import { effectOf } from "@/games/dungeon-master/dungeon-effect.utils";
-import { heroWay } from "@/games/dungeon-master/dungeon-map.utils";
+import { distancesTo, heroWay } from "@/games/dungeon-master/dungeon-map.utils";
+import { isRunning } from "@/games/dungeon-master/dungeon-raid.utils";
 import { isInRock } from "@/games/dungeon-master/dungeon-rooms.utils";
+import { canRansom, canTrade, sacrificeOf } from "@/games/dungeon-master/dungeon-support.utils";
 import { SEEDS } from "@/games/dungeon-master/dungeon-waves.utils";
 import { range, withItem } from "@/utils/grid.utils";
+import { mixedWork } from "./dungeon-mixed-plan.utils";
 import { seededRandom } from "./random.utils";
 
 /** How a simulated player spends its gold. */
 export interface Plan {
-  /** `simple` is the plan of the game itself; else only these kinds are built and improved. */
-  readonly kinds: "simple" | readonly Building[];
+  /**
+   * `simple` is the plan of the game itself, `mixed` weighs everything against each other; else only
+   * these kinds are built and improved.
+   */
+  readonly kinds: "simple" | "mixed" | readonly Building[];
+  /** Kinds a mixed plan does without. */
+  readonly without: readonly Building[];
   /** Built once each, before anything else is bought. */
   readonly extras: readonly Building[];
   /** Waves to beat before the first extra is bought. */
   readonly extrasFrom: number;
+  /** Lets heroes in one by one, as far as the gate allows it. */
+  readonly isCareful: boolean;
 }
 
 /** What happened in one simulated round. */
@@ -29,8 +50,10 @@ export interface RoundReport {
   readonly beaten: number;
   /** Per started wave: its steps, and the chests and lives that were lost in it. */
   readonly waves: readonly { readonly steps: number; readonly losses: number }[];
-  /** Skips that reached their limit: heroes were held up for very long. */
+  /** Waves that took longer than one skip: heroes were held up for very long. */
   readonly stalls: number;
+  /** Gold in the buildings at the end, by kind. */
+  readonly spent: Readonly<Partial<Record<Building, number>>>;
 }
 
 /** Part of the way at which an extra stands that affects no tile of the way. */
@@ -117,8 +140,22 @@ function extraWork(state: DungeonState, kind: Building): WorkAction | null {
   return best;
 }
 
+/** What the kinds of a plan do next. */
+function workOf(state: DungeonState, { kinds, without }: Plan): WorkAction | null {
+  if (kinds === "simple") return bestWork(state);
+
+  return kinds === "mixed" ? mixedWork(state, without) : greedyWork(state, kinds);
+}
+
 /** What a plan does next, or null when it is done until the next wave. */
 function nextWork(state: DungeonState, plan: Plan, bought: number): [WorkAction | null, number] {
+  // In a fork every plan closes a branch first, like the plan of the game.
+  if (state.shape === "fork" && state.works === 0) {
+    const fill = bestWork(state);
+
+    if (fill?.type === "fill") return [fill, bought];
+  }
+
   const extra = state.beaten >= plan.extrasFrom ? plan.extras[bought] : undefined;
 
   if (extra) {
@@ -130,37 +167,118 @@ function nextWork(state: DungeonState, plan: Plan, bought: number): [WorkAction 
     if (work) return [work, bought + 1];
   }
 
-  return [plan.kinds === "simple" ? bestWork(state) : greedyWork(state, plan.kinds), bought];
+  return [workOf(state, plan), bought];
 }
 
-/** Plays one round. Everything is bought between waves, and lightning is not used. */
+/** Steps to a goal from which a hero is worth a bolt. */
+const CLOSE = 3;
+
+/** Heroes on a tile that are always worth a bolt. */
+const CROWD = 3;
+
+/** The tile worth a bolt now: a chest on its way out, a hero close to a goal, or a crowd. */
+function boltTarget(state: DungeonState): number | null {
+  const [toTreasure, toThrone] = [state.treasure, state.throne].map((goal) =>
+    distancesTo(state, goal),
+  );
+  const worth = (at: number) => {
+    const here = state.heroes.filter((hero) => hero.at === at);
+    const isUrgent =
+      here.some(({ hasChest }) => hasChest) ||
+      Math.min(toTreasure?.[at] ?? CLOSE, toThrone?.[at] ?? CLOSE) < CLOSE;
+
+    return isUrgent || here.length >= CROWD ? here.length + (isUrgent ? CROWD : 0) : 0;
+  };
+  const [best] = [...new Set(state.heroes.map(({ at }) => at))].sort((a, b) => worth(b) - worth(a));
+
+  return best !== undefined && worth(best) > 0 ? best : null;
+}
+
+/** What a player does between two steps besides building: prisoners, an altar and lightning. */
+function reaction(state: DungeonState): DungeonAction | null {
+  const prison = range(TILES).find((cell) => canRansom(state, cell));
+
+  if (prison !== undefined) {
+    if (canTrade(state, prison)) return { type: "trade", cell: prison };
+
+    // With a life missing it waits for a second prisoner.
+    if (state.life === LIFE) return { type: "ransom", cell: prison };
+  }
+
+  if (!state.isWave || state.heroes.length === 0) return null;
+
+  const cell = boltTarget(state);
+
+  if (cell === null) return null;
+
+  if (state.bolts > 0) return { type: "bolt", cell };
+
+  const [victim] = range(TILES)
+    .filter((at) => sacrificeOf(state, at) > 0)
+    .sort((a, b) => basePrice(state, a) - basePrice(state, b));
+
+  return victim === undefined ? null : { type: "sacrifice", cell: victim };
+}
+
+/** Price of what stands on a tile. */
+const basePrice = ({ built, master }: DungeonState, cell: number): number => {
+  const item = built[cell];
+
+  return item ? basePriceOf(master, item.kind) * item.level : 0;
+};
+
+/** Moves the gate for a careful player: open while nobody is inside, closed behind each hero. */
+function gateMove(state: DungeonState): DungeonAction | null {
+  if (state.heroes.length === 0) return state.isGateOpen ? null : { type: "open" };
+
+  return state.isGateOpen && canClose(state) ? { type: "close" } : null;
+}
+
+/** Most steps of a wave before it counts as stalled. */
+const MOST_STEPS = SKIP_STEPS;
+
+/** Plays one round. Everything is bought between waves; prisoners, altars and lightning are used. */
 export function playRound(puzzle: DungeonPuzzle, plan: Plan, mostWaves: number): RoundReport {
   const waves: { steps: number; losses: number }[] = [];
   let state = start(puzzle);
   let bought = 0;
   let stalls = 0;
+  let worst = 0;
   let before = state.chests + state.life;
 
   while (!outcome(state) && state.beaten < mostWaves) {
     const [work, count] = state.isWave ? [null, bought] : nextWork(state, plan, bought);
-    const next = apply(state, work ?? { type: state.isGateOpen ? "finish" : "open" });
+    const action: DungeonAction = work ??
+      reaction(state) ??
+      (plan.isCareful ? gateMove(state) : null) ?? { type: isRunning(state) ? "step" : "open" };
+    const next = apply(state, action);
 
-    if (!next) throw new Error("The plan did something illegal");
+    if (!next) throw new Error(`The plan did something illegal: ${JSON.stringify(action)}`);
 
     bought = count;
+    // Traded lives do not hide what a wave took.
+    if (action.type === "trade") before += next.life - state.life;
 
-    if (!work && state.isGateOpen) {
-      if (next.beaten > state.beaten || outcome(next)) {
-        const left = next.chests + next.life;
-        waves.push({ steps: next.step, losses: before - left });
-        before = left;
-      } else stalls++;
+    if (state.isWave) worst = Math.max(worst, state.step);
+
+    if (next.beaten > state.beaten || outcome(next)) {
+      const left = next.chests + next.life;
+      waves.push({ steps: next.step, losses: before - left });
+      before = left;
+      stalls += Number(worst > MOST_STEPS);
+      worst = 0;
     }
 
     state = next;
   }
 
-  return { isWon: outcome(state) !== "lost", beaten: state.beaten, waves, stalls };
+  const spent: Partial<Record<Building, number>> = {};
+
+  for (const [cell, item] of state.built.entries()) {
+    if (item) spent[item.kind] = (spent[item.kind] ?? 0) + basePrice(state, cell);
+  }
+
+  return { isWon: outcome(state) !== "lost", beaten: state.beaten, waves, stalls, spent };
 }
 
 /** Added to the number of a round to draw its waves independently of its mountain. */

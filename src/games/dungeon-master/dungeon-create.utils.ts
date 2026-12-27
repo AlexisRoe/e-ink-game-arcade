@@ -75,25 +75,27 @@ function randomMountain(
 }
 
 /** Tiles that treasure hunters and those who want the throne walk on alike. */
-function sharedWay(state: Pick<DungeonState, "grounds" | "throne" | "treasure" | "entrance">) {
+function sharedWay(
+  state: Pick<DungeonState, "grounds" | "throne" | "treasure" | "entrance">,
+): number[] {
   const [toTreasure, toThrone] = [state.treasure, state.throne].map((goal) =>
     wayTo(distancesTo(state, goal), state.entrance),
   );
 
-  return toTreasure?.filter((cell) => toThrone?.includes(cell)).length ?? 0;
+  return toTreasure?.filter((cell) => toThrone?.includes(cell)) ?? [];
 }
 
 /** The tile to fill that sends all heroes the same way for as long as possible, or null. */
 function closedBranch(state: DungeonState): WorkAction | null {
   let best: WorkAction | null = null;
-  let longest = sharedWay(state);
+  let longest = sharedWay(state).length;
 
   for (const cell of heroWay(state)) {
     const action: WorkAction = { type: "fill", cell };
 
     if (obstacle(state, action)) continue;
 
-    const shared = sharedWay({ ...state, grounds: withGround(state.grounds, cell, "rock") });
+    const shared = sharedWay({ ...state, grounds: withGround(state.grounds, cell, "rock") }).length;
 
     if (shared > longest) {
       best = action;
@@ -106,7 +108,8 @@ function closedBranch(state: DungeonState): WorkAction | null {
 
 /**
  * The affordable work that covers the most of the heroes' way for its gold, or null. In a fork it
- * closes a branch first, because there is not enough gold to defend both.
+ * closes a branch first, because there is not enough gold to defend both, and then only defends the
+ * part of the way that all heroes share.
  */
 export function bestWork(state: DungeonState): WorkAction | null {
   if (state.shape === "fork" && state.works === 0) {
@@ -115,7 +118,7 @@ export function bestWork(state: DungeonState): WorkAction | null {
     if (fill) return fill;
   }
 
-  const way = heroWay(state);
+  const way = state.shape === "fork" ? sharedWay(state) : heroWay(state);
   const orcs = state.built.filter((item) => item?.kind === "orc").length;
   let best: WorkAction | null = null;
   let bestValue = 0;

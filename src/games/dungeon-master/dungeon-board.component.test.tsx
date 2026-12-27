@@ -142,7 +142,7 @@ describe("the details", () => {
     expect(screen.getByText("Prison, 1 of 2 prisoners")).toBeVisible();
     expect(button(/^Trade 2/)).toBeDisabled();
 
-    tap(/^Ransom\+3 gold/);
+    tap(/^Ransom\+1 gold/);
 
     expect(onAction).toHaveBeenCalledWith({ type: "ransom", cell: 16 });
   });
