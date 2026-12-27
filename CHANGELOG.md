@@ -4,6 +4,11 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+### Added
+- **Ideas:** eleven more cards: Deep Halls, Next Move, Nonograms, Pocket Crypt, Word Desk, Tile Runner, Street Prices, Pocket LCD, The Old Cave, Three Castles and Shadow Keep.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added
