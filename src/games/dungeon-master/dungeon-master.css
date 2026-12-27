@@ -59,8 +59,16 @@
   width: calc(var(--cell) * 0.28);
   height: calc(var(--cell) * 0.28);
 }
+/* Something to dig out: on a white patch, without the double frame of what is built. */
+.dungeon .find svg {
+  width: 74%;
+  height: 74%;
+  padding: 6%;
+  border-radius: 8px;
+  background: var(--paper);
+}
 /* Granite and diamonds fill the whole tile. */
-.dungeon .rock:not(.set) svg {
+.dungeon .rock:not(.set, .find) svg {
   width: 100%;
   height: 100%;
   color: var(--mid);
@@ -118,6 +126,38 @@
   align-items: center;
   gap: 5px;
   font-size: 14px;
+  line-height: 1.15;
+}
+.dungeon-side .tool-choice {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.dungeon-side .tabs {
+  margin-top: 6px;
+}
+.dungeon-side .tabs button {
+  min-height: 38px;
+  padding: 2px;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  font-size: 15px;
+}
+.dungeon-side .tabs [aria-selected="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+/* All families share one cell, so the panel keeps its height when the tab changes. */
+.dungeon-side .tab-panels {
+  display: grid;
+}
+.dungeon-side .tab-panels > * {
+  overflow: visible;
+  padding: 4px 0 0;
+}
+.dungeon-side .palette p {
+  align-self: center;
+  font-size: 13px;
   line-height: 1.15;
 }
 .dungeon-side .palette {

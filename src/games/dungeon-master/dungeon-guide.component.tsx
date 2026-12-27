@@ -1,6 +1,26 @@
 import "./dungeon-guide.css";
 import type { CSSProperties, ReactNode } from "react";
-import { ARENA_DAMAGE, BOLTS, CHESTS, LIFE, MINE_GOLD, WAVES } from "./dungeon.constants";
+import {
+  ARENA_DAMAGE,
+  BLAST,
+  BOLTS,
+  type Building,
+  CHESTS,
+  COSTS,
+  FIGHTERS,
+  FINDS,
+  GOLD,
+  GOLEM_ARMOUR,
+  LIFE,
+  type Master,
+  MINE_GOLD,
+  PRISON,
+  ROOM_REACH,
+  SCORES,
+  VENT,
+  WORKSHOP_DAMAGE,
+} from "./dungeon.constants";
+import { MASTER_RULES } from "./dungeon-masters.constants";
 import { Picture, type PictureName } from "./dungeon-pictures.component";
 
 /** Signs with which the small dungeons are written: `#` is rock, `.` the way, a space free floor. */
@@ -21,10 +41,13 @@ const SIGNS: Readonly<Record<string, PictureName>> = {
   K: "kitchen",
   A: "arena",
   C: "crypt",
+  B: "ballista",
+  W: "workshop",
+  P: "prison",
 };
 
 /** Signs of what is set into the rock. */
-const IN_ROCK = "#XKAC";
+const IN_ROCK = "#XKACBWP";
 
 /** Props of {@link Piece}. */
 interface PieceProps {
@@ -76,6 +99,13 @@ function Legend({ items }: { items: readonly (readonly [PictureName, ReactNode])
   );
 }
 
+/** Difference between a factor and 1 in per cent. */
+const percent = (factor: number): number => Math.round(Math.abs(factor - 1) * 100);
+
+/** Price of a building for one of the masters. */
+const priceFor = (master: Master, kind: Building): number =>
+  MASTER_RULES[master].prices[kind] ?? COSTS[kind];
+
 /** Rules of Dungeon Master, mostly in pictures. */
 export function DungeonGuide() {
   return (
@@ -87,8 +117,9 @@ export function DungeonGuide() {
         />
         <h3>1. You are the master</h3>
         <p>
-          <b>Goal:</b> survive {WAVES} waves. Do not lose all {CHESTS} chests, nor your {LIFE} life
-          on the throne.
+          <b>Goal:</b> survive all waves. Do not lose all {CHESTS} chests, nor your {LIFE} life on
+          the throne. Score: {SCORES.chest} per chest and {SCORES.life} per life left. An endless
+          round counts the waves you beat.
         </p>
       </section>
       <section>
@@ -100,8 +131,16 @@ export function DungeonGuide() {
         <h3>2. Dig and fill</h3>
         <p>
           Tap rock to dig, tap free floor to fill it. Heroes take the <b>shortest way</b> (dots):
-          make it long! One way must always stay open.
+          make it long! One way must always stay open. Dig out what you see in the rock:
         </p>
+        <Legend
+          items={[
+            ["vein", `Diamonds: ${GOLD.vein} gold`],
+            ["trap", `Old trap: spikes, level ${FINDS.trapLevel}`],
+            ["scroll", "Scroll: 1 more lightning per wave"],
+            ["voucher", "Voucher: next building free"],
+          ]}
+        />
       </section>
       <section>
         <Piece
@@ -109,11 +148,36 @@ export function DungeonGuide() {
           rows={["###X##", "E.s.a.", "#c####"]}
           reached={[7, 8, 9, 10, 11]}
         />
-        <h3>3. Set traps</h3>
+        <h3>3. Traps on the floor</h3>
         <p>
-          Spikes hurt, tar holds, a crossbow shoots. A <b>gold chest</b> lures heroes off their way
-          until it is empty. Tap anything you built to see its effect or improve it.
+          Tap anything you built to see its effect or improve it. A trapdoor spares bosses and
+          heroes with a chest.
         </p>
+        <Legend
+          items={[
+            ["spikes", "Spikes: hurt all on them"],
+            ["tar", "Tar: holds"],
+            ["decoy", "Gold chest: lures heroes off their way until empty"],
+            ["door", "Door: must be broken down"],
+            ["trapdoor", "Trapdoor: back to the entrance, once per hero; rests"],
+          ]}
+        />
+      </section>
+      <section>
+        <Piece
+          label="A ballista at the end of a straight way hits everybody in its line"
+          rows={["######", "E.w.wB", "####.#"]}
+          reached={[6, 7, 8, 9, 10]}
+        />
+        <h3>4. Traps in the rock</h3>
+        <p>Build them beside the way.</p>
+        <Legend
+          items={[
+            ["crossbow", `Crossbow: one hero, ${FIGHTERS.crossbow.reach} tiles far`],
+            ["ballista", "Ballista: all in a straight line, up to the rock"],
+            ["vent", `Flame vent: burns all beside it, rests ${VENT.rest} steps`],
+          ]}
+        />
       </section>
       <section>
         <Piece
@@ -121,16 +185,39 @@ export function DungeonGuide() {
           rows={["###K##", "Ewg.o.", "######"]}
           reached={[8, 10]}
         />
-        <h3>4. Minions and rooms</h3>
-        <p>Minions block the way and fight. Rooms in the rock help all up to two tiles away:</p>
+        <h3>5. Minions</h3>
+        <p>They block the way and fight. Every further wizard costs more.</p>
         <Legend
           items={[
+            ["goblin", "Goblin: cheap"],
+            ["orc", "Orc: tough, hits hard"],
+            ["imp", `Imp: ${FIGHTERS.imp.reach} tiles far, weak`],
             ["wizard", "Wizard: ice, fire, plasma"],
             ["necromancer", "Necromancer: raises skeletons"],
+            ["bomber", `Bomber: ${BLAST.damage} damage to all beside it when it falls`],
+          ]}
+        />
+      </section>
+      <section>
+        <Piece
+          label="A workshop in the rock helps spikes, a prison waits for a hero"
+          rows={["##W#P#", "E.s.wT", "######"]}
+          reached={[8]}
+        />
+        <h3>6. Rooms in the rock</h3>
+        <p>They work up to {ROOM_REACH} tiles away.</p>
+        <Legend
+          items={[
             ["kitchen", "Kitchen: heals, rests"],
-            ["arena", `Arena: +${ARENA_DAMAGE} damage`],
             ["crypt", "Crypt: revives, rests"],
+            ["arena", `Arena: +${ARENA_DAMAGE} damage for minions`],
+            ["workshop", `Workshop: +${WORKSHOP_DAMAGE} damage for traps`],
             ["mine", `Mine: ${MINE_GOLD.least} to ${MINE_GOLD.most} gold per wave`],
+            [
+              "prison",
+              `Prison: holds ${PRISON.most} defeated heroes, for ${PRISON.ransom} gold each or ${PRISON.trade} for ${PRISON.life} life`,
+            ],
+            ["altar", "Altar: tap a minion beside it to turn it into lightning"],
           ]}
         />
       </section>
@@ -139,8 +226,8 @@ export function DungeonGuide() {
           label="A thief carries a chest back to the entrance"
           rows={["######", "E.tT.M", "######"]}
         />
-        <h3>5. Know your enemy</h3>
-        <p>Most steal a chest and carry it out. Defeat them before the exit and it returns.</p>
+        <h3>7. Know your enemy</h3>
+        <p>Many steal a chest and carry it out. Defeat them before the exit and it returns.</p>
         <Legend
           items={[
             ["warrior", "Warrior: steals"],
@@ -148,6 +235,9 @@ export function DungeonGuide() {
             ["cleric", "Cleric: steals, heals others"],
             ["knight", "Knight: attacks you"],
             ["champion", "Champion: attacks, strong"],
+            ["paladin", "Paladin: attacks, ignores ice and gold chests"],
+            ["golem", `Golem, boss: every hit does ${GOLEM_ARMOUR} less`],
+            ["king", "King, boss: heroes beside him take his damage"],
           ]}
         />
       </section>
@@ -157,13 +247,32 @@ export function DungeonGuide() {
           rows={["##b###", "E.w.TM", "######"]}
           reached={[8]}
         />
-        <h3>6. Open the gate</h3>
+        <h3>8. Open the gate</h3>
         <p>
-          Waves follow each other, and you can build all the time. <b>Close the gate</b> to keep new
-          heroes out. Tap heroes for lightning: {BOLTS.damage} damage, {BOLTS.perWave} times per
-          wave. A lost wave can be tried again.
+          Waves follow each other, and a boss leads the last one. You can build all the time.{" "}
+          <b>Close the gate</b> to keep new heroes out; on Hard only between two waves. Tap heroes
+          for lightning: {BOLTS.damage} damage, {BOLTS.perWave} times per wave. A lost wave can be
+          tried again, but not in an endless round.
         </p>
-        <p>Score: 10 per chest and 5 per life left.</p>
+      </section>
+      <section>
+        <Piece
+          label="A fork: one branch leads to the treasure, the other one to the throne"
+          rows={["#...T#", "E.##.M", "#....#"]}
+        />
+        <h3>9. Your choice</h3>
+        <p>
+          <b>Dungeon:</b> a corridor, a fork with two branches, or a cavern that you fill. The
+          settings also offer 8 waves, 12 or no end.
+        </p>
+        <p>
+          <b>Necromancer:</b> Necro {priceFor("necromancer", "necromancer")} and Crypt{" "}
+          {priceFor("necromancer", "crypt")} gold, but lightning only from an altar.
+        </p>
+        <p>
+          <b>Warlord:</b> minions have {percent(MASTER_RULES.warlord.minionHealth)} % more health,
+          traps cost {percent(MASTER_RULES.warlord.trapPrice)} % more.
+        </p>
       </section>
     </div>
   );
