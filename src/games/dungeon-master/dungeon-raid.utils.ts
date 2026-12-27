@@ -64,7 +64,8 @@ interface Ways {
 function wayOf({ chests, built }: DungeonState, { hasChest, kind, at }: Hero, ways: Ways) {
   if (hasChest) return ways.entrance;
 
-  const decoy = nearestDecoy(ways.decoys, built, at);
+  // Gold does not tempt a paladin.
+  const decoy = kind === "paladin" ? null : nearestDecoy(ways.decoys, built, at);
 
   if (decoy !== null) return ways.decoys.get(decoy) ?? [];
 
@@ -163,7 +164,7 @@ function castSpell(state: DungeonState, cell: number, target: Hero, damage: numb
     return hurt(state, targets, damage * SPELL.plasma);
   }
 
-  if (spell === "freeze" && target.thawedAt <= state.clock) {
+  if (spell === "freeze" && target.kind !== "paladin" && target.thawedAt <= state.clock) {
     const frozen = {
       ...target,
       stuck: target.stuck + SPELL.frozen,
@@ -174,7 +175,7 @@ function castSpell(state: DungeonState, cell: number, target: Hero, damage: numb
     return hurt(withHero(state, frozen), [target], damage);
   }
 
-  // Also instead of ice, as long as the hero is safe from it.
+  // Also instead of ice: for a while after thawing, and always for a paladin.
   return withHero(state, ignited(target, damage, SPELL.burning));
 }
 

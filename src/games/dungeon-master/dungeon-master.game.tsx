@@ -1,5 +1,5 @@
 import "./dungeon-master.css";
-import { defineGame } from "@/arcade/game.types";
+import { defineGame, type Figure, type GameOptions } from "@/arcade/game.types";
 import {
   CHESTS,
   type Length,
@@ -16,12 +16,19 @@ import { DungeonGuide } from "./dungeon-guide.component";
 import { OFFERED_FIELDS } from "./dungeon-offers.constants";
 import { waveCount } from "./dungeon-waves.utils";
 
-/** The wave the player is in, and how many there are. */
-function waveText(state: DungeonState): string {
-  const count = waveCount(state);
-  const wave = Math.min(state.beaten + 1, count);
+/** The wave the player is in, and how many there are; the points of a finished endless round. */
+function waveFigure(state: DungeonState): Figure {
+  const { length, beaten } = state;
 
-  return Number.isFinite(count) ? `${wave} of ${count}` : `${wave}`;
+  if (length === "endless") {
+    return outcome(state)
+      ? { label: "Waves beaten", value: beaten }
+      : { label: "Wave", value: `${beaten + 1}` };
+  }
+
+  const count = waveCount(state);
+
+  return { label: "Wave", value: `${Math.min(beaten + 1, count)} of ${count}` };
 }
 
 /** Says how the waves ended. */
@@ -30,10 +37,15 @@ function headline(state: DungeonState): string | null {
 
   if (!result) return null;
 
-  if (result === "won") return "Your dungeon stands!";
+  if (result === "won") {
+    return state.length === "endless" ? "Nobody dares to come any more" : "Your dungeon stands!";
+  }
 
   return state.life === 0 ? "The dungeon master has fallen" : "Your treasure is gone";
 }
+
+/** True for rounds without a last wave. */
+const isEndless = ({ length }: GameOptions): boolean => length === "endless";
 
 export default defineGame({
   options: OFFERED_FIELDS,
@@ -57,9 +69,12 @@ export default defineGame({
   score,
   canUndo: ({ newWorks }) => newWorks > 0,
   retryActions: beforeLastWave,
+  isEndless,
+  // Otherwise its last wave could be repeated until it is beaten.
+  canRetry: (options) => !isEndless(options),
   moves: ({ works }) => works,
   figures: (state) => [
-    { label: "Wave", value: waveText(state) },
+    waveFigure(state),
     { label: "Gold", value: state.gold },
     { label: "Chests", value: `${state.chests} of ${CHESTS}` },
     { label: "Life", value: `${state.life} of ${LIFE}` },

@@ -1,7 +1,6 @@
-import { range } from "@/utils/grid.utils";
 import type { RandomInt } from "@/utils/random.utils";
-import { HEROES, type HeroKind, WAVE_COUNTS } from "./dungeon.constants";
-import type { DungeonPuzzle, Group } from "./dungeon.types";
+import { BOSSES, HEROES, type HeroKind, WAVE_COUNTS, WAVES } from "./dungeon.constants";
+import type { DungeonPuzzle, DungeonState, Group } from "./dungeon.types";
 
 /** Number of different seeds. */
 export const SEEDS = 2 ** 31;
@@ -28,8 +27,26 @@ export function drawAt(limit: number, ...keys: readonly number[]): number {
 /** What waves are like. */
 const THEMES = ["crowd", "elite", "thieves", "mixed"] as const;
 
-/** Health of all heroes of a wave: of the first two, and how it grows from there. */
-const HEALTH = { first: [18, 28], base: 34, growth: 15 } as const;
+/**
+ * Health of all heroes of a wave: of the first two, and how it grows from there, faster in a short
+ * round. Waves after the twelfth also grow by a factor, so that every endless round ends.
+ */
+const HEALTH = {
+  first: [18, 28],
+  base: 34,
+  growth: 15,
+  shortGrowth: 20,
+  lateFactor: 1.1,
+} as const;
+
+/** Health of a wave with a boss: its share of the usual one, and at least of the strongest before. */
+const FINALE = { share: 1.12, overStrongest: 1.05 } as const;
+
+/** Share of the health of such a wave that the boss has. */
+const BOSS_SHARE = 0.3;
+
+/** Most heroes of a kind in a wave. If there would be more, they are stronger instead. */
+const MOST_OF_A_KIND = 50;
 
 /** Lowest and highest share of it in per cent, in a calm wave and in a hard one. */
 const SWINGS = { calm: [55, 80], hard: [90, 125] } as const;
@@ -47,11 +64,17 @@ const CHAMPION_HEALTH = 60;
 const THIEVES_SHARE = 0.75;
 
 /** As many heroes of a kind as have this health together, but at least one. */
-const group = (kind: HeroKind, health: number, strength = 1): Group => ({
-  kind,
-  count: Math.max(1, Math.round(health / (HEROES[kind].health * strength))),
-  strength,
-});
+function group(kind: HeroKind, health: number, strength = 1, round = Math.round): Group {
+  const count = Math.max(1, round(health / (HEROES[kind].health * strength)));
+
+  if (count <= MOST_OF_A_KIND) return { kind, count, strength };
+
+  return {
+    kind,
+    count: MOST_OF_A_KIND,
+    strength: Math.ceil((health / (HEROES[kind].health * MOST_OF_A_KIND)) * 10) / 10,
+  };
+}
 
 /** Heroes of a wave with this health together. */
 function heroesOf(theme: (typeof THEMES)[number], health: number, randomInt: RandomInt): Group[] {
@@ -72,7 +95,8 @@ function heroesOf(theme: (typeof THEMES)[number], health: number, randomInt: Ran
       ];
     case "mixed":
       return [
-        group("knight", health * 0.4),
+        // Half of the time, paladins come instead of knights.
+        group(randomInt(2) === 0 ? "knight" : "paladin", health * 0.4),
         group("cleric", health * 0.2),
         group("warrior", health * 0.4),
       ];
@@ -82,48 +106,123 @@ function heroesOf(theme: (typeof THEMES)[number], health: number, randomInt: Ran
 /** Waves to beat in a round; without end in an endless one. */
 export const waveCount = ({ length }: Pick<DungeonPuzzle, "length">): number => WAVE_COUNTS[length];
 
+/** What waves follow from. */
+type WavePuzzle = Pick<DungeonPuzzle, "seed" | "length">;
+
+/** True for a wave that is led by a boss: the last one, and every twelfth of an endless round. */
+const isFinale = ({ length }: WavePuzzle, wave: number): boolean =>
+  (wave + 1) % (length === "endless" ? WAVES : WAVE_COUNTS[length]) === 0;
+
+/** Health a wave has before its share is drawn. */
+function healthAt({ length }: WavePuzzle, wave: number): number {
+  const growth = length === "8" ? HEALTH.shortGrowth : HEALTH.growth;
+  const late = HEALTH.lateFactor ** Math.max(0, wave - WAVES + 1);
+
+  return (HEALTH.base + growth * (wave - HEALTH.first.length)) * late;
+}
+
+/** Health of all heroes of a wave together, before the level of difficulty is applied. */
+export const healthOfWave = (groups: readonly Group[]): number =>
+  groups.reduce(
+    (sum, { kind, count, strength }) => sum + count * HEROES[kind].health * strength,
+    0,
+  );
+
+/** A boss and its escort. Warriors fill up what rounding leaves open, so it never is too weak. */
+function finaleOf(health: number, randomInt: RandomInt): Group[] {
+  const kind = BOSSES[randomInt(BOSSES.length)] ?? "golem";
+  const strength = Math.round(((health * BOSS_SHARE) / HEROES[kind].health) * 10) / 10;
+  const boss: Group = { kind, count: 1, strength };
+  const escort = heroesOf("mixed", health - healthOfWave([boss]), randomInt).slice(0, -1);
+  const rest = health - healthOfWave([boss, ...escort]);
+
+  return [boss, ...escort, group("warrior", rest, 1, Math.ceil)];
+}
+
+/** The waves of a round that were asked for so far, and what the next one depends on. */
+interface Chain {
+  /** Seed and length they were drawn for. */
+  readonly puzzle: WavePuzzle;
+  /** The waves, from the first one on. */
+  readonly waves: (readonly Group[])[];
+  /** What the last one was like. */
+  theme: (typeof THEMES)[number];
+  /** The last one was a hard one. */
+  wasHard: boolean;
+  /** Health of the strongest one. */
+  strongest: number;
+}
+
+/** Draws the next wave. */
+function nextWave(chain: Chain): readonly Group[] {
+  const { puzzle, waves, theme, wasHard } = chain;
+  const wave = waves.length;
+  let draws = 0;
+  const randomInt: RandomInt = (limit) => drawAt(limit, puzzle.seed, wave, draws++);
+  const first = HEALTH.first[wave];
+
+  if (first !== undefined) return [group("warrior", first)];
+
+  const health = healthAt(puzzle, wave);
+
+  if (isFinale(puzzle, wave)) {
+    chain.wasHard = true;
+
+    return finaleOf(
+      Math.max(health * FINALE.share, chain.strongest * FINALE.overStrongest),
+      randomInt,
+    );
+  }
+
+  // A hard wave is always followed by a calm one.
+  const isHard = !wasHard && randomInt(3) > 0;
+  const [least, most] = isHard ? SWINGS.hard : SWINGS.calm;
+  const share = (least + randomInt(most - least + 1)) / 100;
+  const others = THEMES.filter((other) => other !== theme);
+  chain.theme = others[randomInt(others.length)] ?? "mixed";
+  chain.wasHard = isHard;
+
+  return heroesOf(chain.theme, health * share, randomInt);
+}
+
+/** Starts the waves of a round. */
+const chainFor = ({ seed, length }: WavePuzzle): Chain => ({
+  puzzle: { seed, length },
+  waves: [],
+  theme: "crowd",
+  wasHard: false,
+  strongest: 0,
+});
+
+/**
+ * The waves of the round that was asked for last. The panel asks at every drawing, and every wave
+ * depends on all before it. They follow from the seed and the length alone, so keeping them never
+ * changes a result.
+ */
+let latest = chainFor({ seed: 0, length: "12" });
+
 /**
  * A wave of a round, counted from 0; empty after the last one. Waves get stronger over time, but
  * calm and hard ones take turns at random, and no two in a row are alike. The last one is led by a
- * champion. The result only depends on the puzzle, so waves can be asked for in any order.
+ * boss and is the strongest. The result only depends on the puzzle, so waves can be asked for in
+ * any order.
  */
-export function waveOf(puzzle: DungeonPuzzle, index: number): readonly Group[] {
-  const { seed } = puzzle;
-  const last = waveCount(puzzle) - 1;
+export function waveOf(puzzle: WavePuzzle, index: number): readonly Group[] {
+  if (index >= waveCount(puzzle)) return [];
 
-  if (index > last) return [];
-
-  let groups: Group[] = [];
-  let theme: (typeof THEMES)[number] = "crowd";
-  let wasHard = false;
-
-  // What a wave is like depends on the ones before it.
-  for (const wave of range(index + 1)) {
-    const randomInt: RandomInt = (limit) => drawAt(limit, seed, wave, draws++);
-    let draws = 0;
-    const first = HEALTH.first[wave];
-
-    if (first !== undefined) {
-      groups = [group("warrior", first)];
-      continue;
-    }
-
-    const health = HEALTH.base + HEALTH.growth * (wave - HEALTH.first.length);
-
-    if (wave === last) {
-      groups = [group("champion", 0), ...heroesOf("mixed", health / 2, randomInt)];
-      continue;
-    }
-
-    // A hard wave is always followed by a calm one.
-    const isHard: boolean = !wasHard && randomInt(3) > 0;
-    const [least, most] = isHard ? SWINGS.hard : SWINGS.calm;
-    const share = (least + randomInt(most - least + 1)) / 100;
-    const others = THEMES.filter((other) => other !== theme);
-    theme = others[randomInt(others.length)] ?? "mixed";
-    wasHard = isHard;
-    groups = heroesOf(theme, health * share, randomInt);
+  if (latest.puzzle.seed !== puzzle.seed || latest.puzzle.length !== puzzle.length) {
+    latest = chainFor(puzzle);
   }
 
-  return groups;
+  while (latest.waves.length <= index) {
+    const groups = nextWave(latest);
+    latest.waves.push(groups);
+    latest.strongest = Math.max(latest.strongest, healthOfWave(groups));
+  }
+
+  return latest.waves[index] ?? [];
 }
+
+/** True when a paladin is in the wave that is inside or comes next. It ignores gold chests. */
+export const hasPaladin = (state: WavePuzzle & Pick<DungeonState, "beaten">): boolean =>
+  waveOf(state, state.beaten).some(({ kind }) => kind === "paladin");

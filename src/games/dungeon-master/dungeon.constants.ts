@@ -262,6 +262,12 @@ export const WAVE_COUNTS: Readonly<Record<Length, number>> = {
   endless: Number.POSITIVE_INFINITY,
 };
 
+/**
+ * Actions after which an endless round ends by itself. A stored round can have 20,000 at most, or
+ * it would be lost.
+ */
+export const MOST_ACTS = 19_000;
+
 /** Steps between two waves while the gate is open. */
 export const WAVE_BREAK = 6;
 

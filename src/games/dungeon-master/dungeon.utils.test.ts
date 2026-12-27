@@ -3,6 +3,7 @@ import { seededRandom } from "@/test/random.utils";
 import { range } from "@/utils/grid.utils";
 import {
   BOLTS,
+  BOSSES,
   type Building,
   CHESTS,
   COOLDOWNS,
@@ -481,7 +482,7 @@ describe("the waves", () => {
     expect(wavesOf(5)).not.toEqual(wavesOf(6));
   });
 
-  it("are sometimes weaker than the one before, and end with a champion", () => {
+  it("are sometimes weaker than the one before, and end with a boss", () => {
     for (const waves of rounds) {
       const healths = waves.map(healthIn);
 
@@ -489,7 +490,7 @@ describe("the waves", () => {
       expect(healths.filter((health, i) => health < (healths[i - 1] ?? 0)).length).toBeGreaterThan(
         1,
       );
-      expect(waves.at(-1)?.[0]?.kind).toBe("champion");
+      expect(BOSSES).toContain(waves.at(-1)?.[0]?.kind);
     }
   });
 
