@@ -107,18 +107,18 @@ function strengthOf(
 
     switch (kind) {
       case "spikes":
-        strength += (FIGHTERS.spikes.damage + tools) * level * within(cell, 0) * HIT_AT_ONCE;
+        strength += (FIGHTERS.spikes.damage * level + tools) * within(cell, 0) * HIT_AT_ONCE;
         break;
       case "ballista": {
         const line = new Set(lines(cell));
         const steps = way.reduce((sum, at, i) => sum + (line.has(at) ? (time[i] ?? 0) : 0), 0);
-        strength += (((BALLISTA.damage + tools) * level) / BALLISTA.every) * steps * HIT_AT_ONCE;
+        strength += ((BALLISTA.damage * level + tools) / BALLISTA.every) * steps * HIT_AT_ONCE;
         break;
       }
       case "vent":
         // Its fire goes on while it rests.
         strength +=
-          (((VENT.damage + tools) * level * VENT.burning) / VENT.rest) *
+          (((VENT.damage * level + tools) * VENT.burning) / VENT.rest) *
           within(cell, VENT.reach) *
           HIT_AT_ONCE;
         break;
@@ -134,7 +134,7 @@ function strengthOf(
       default:
         if (kind in FIGHTERS) {
           const { damage, reach } = FIGHTERS[kind as keyof typeof FIGHTERS];
-          strength += (damage + training) * level * within(cell, reach);
+          strength += ((damage + training) * level + tools) * within(cell, reach);
         }
     }
   }

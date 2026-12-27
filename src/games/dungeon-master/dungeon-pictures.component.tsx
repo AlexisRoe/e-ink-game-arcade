@@ -238,6 +238,14 @@ const PICTURES: Readonly<Record<PictureName, ReactNode>> = {
       <path d="M17,16h0.1M23,16h0.1" strokeWidth="3.5" strokeLinecap="round" />
     </>
   ),
+  archer: (
+    <>
+      <circle cx="12" cy="12" r="6" fill="currentColor" />
+      <path d="M2,9L13,1l9,7z" fill="currentColor" />
+      <path d="M3,37c0,-11 3,-16 9,-16s9,5 9,16z" fill="currentColor" />
+      <path d="M26,5q14,15 0,30zM17,20h20M32,15l5,5l-5,5" fill="none" />
+    </>
+  ),
   cleric: (
     <>
       <circle cx="20" cy="9" r="6" fill="currentColor" />

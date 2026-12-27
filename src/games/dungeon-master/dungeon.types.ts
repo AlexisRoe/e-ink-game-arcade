@@ -55,6 +55,8 @@ export interface Group {
   readonly count: number;
   /** Factor for their health and gold; 1 for ordinary heroes. */
   readonly strength: number;
+  /** Another factor for their health only; 1 when it is missing. */
+  readonly toughness?: number;
 }
 
 /** Something built on a tile. */

@@ -29,10 +29,9 @@ export function damageOf(state: Pick<DungeonState, "built">, cell: number): numb
 
   if (!item || !damage) return 0;
 
-  const arena = () => (hasRoom(state, cell, "arena") ? ARENA_DAMAGE : 0);
-  const training = isMinion(item.kind) ? arena() : workshopBonus(state, cell);
+  if (!isMinion(item.kind)) return damage * item.level + workshopBonus(state, cell);
 
-  return (damage + training) * item.level;
+  return (damage + (hasRoom(state, cell, "arena") ? ARENA_DAMAGE : 0)) * item.level;
 }
 
 /** Changes one hero. */

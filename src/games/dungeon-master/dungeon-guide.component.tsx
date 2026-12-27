@@ -216,7 +216,7 @@ export function DungeonGuide() {
             ["mine", `Mine: ${MINE_GOLD.least} to ${MINE_GOLD.most} gold per wave`],
             [
               "prison",
-              `Prison: holds ${PRISON.most} defeated heroes, for ${PRISON.ransom} gold each or ${PRISON.trade} for ${PRISON.life} life`,
+              `Prison: holds ${PRISON.most} defeated heroes, between waves ${PRISON.ransom} gold each or ${PRISON.trade} for ${PRISON.life} life`,
             ],
             ["altar", "Altar: tap a minion beside it to turn it into lightning"],
           ]}
@@ -233,6 +233,7 @@ export function DungeonGuide() {
           items={[
             ["warrior", "Warrior: steals"],
             ["thief", "Thief: steals, is fast"],
+            ["archer", "Archer: steals, shoots minions, also beside the way"],
             ["cleric", "Cleric: steals, heals others"],
             ["knight", "Knight: attacks you"],
             ["champion", "Champion: attacks, strong"],

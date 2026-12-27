@@ -76,14 +76,14 @@ const withHealth = (state: DungeonState, cell: number, health: number): DungeonS
 });
 
 describe("a workshop", () => {
-  it("makes traps close to it stronger per level, and several do not add up", () => {
+  it("makes traps close to it stronger, whatever their level, and several do not add up", () => {
     const one = withBuilt(["spikes", HERE], ["workshop", ROOM]);
     const two = play(one, { type: "build", kind: "workshop", cell: ROOM + 1 });
     const improved = play(two, { type: "improve", cell: HERE });
 
     expect(damageOf(one, HERE)).toBe(FIGHTERS.spikes.damage + WORKSHOP_DAMAGE);
     expect(damageOf(two, HERE)).toBe(damageOf(one, HERE));
-    expect(damageOf(improved, HERE)).toBe(2 * damageOf(one, HERE));
+    expect(damageOf(improved, HERE)).toBe(2 * FIGHTERS.spikes.damage + WORKSHOP_DAMAGE);
   });
 
   it("does nothing for minions, tar, and traps too far away", () => {
@@ -173,6 +173,17 @@ describe("a prison", () => {
     expect(apply(one, { type: "trade", cell: ROOM })).toBeNull();
     expect(canTrade({ ...two, life: LIFE }, ROOM)).toBe(false);
     expect(apply({ ...two, life: LIFE }, { type: "trade", cell: ROOM })).toBeNull();
+  });
+
+  it("releases nobody during a wave, and says so", () => {
+    const held = { ...afterFall(prison, hero(), hero({ id: 2 })), life: LIFE - 1 };
+    const state = inWave(held);
+
+    expect(canRansom(held, ROOM) && canTrade(held, ROOM)).toBe(true);
+    expect(canRansom(state, ROOM) || canTrade(state, ROOM)).toBe(false);
+    expect(apply(state, { type: "ransom", cell: ROOM })).toBeNull();
+    expect(apply(state, { type: "trade", cell: ROOM })).toBeNull();
+    expect(effectOf(state, ROOM)?.text).toContain("Nobody is released during a wave.");
   });
 
   it("loses its prisoners when it is removed", () => {

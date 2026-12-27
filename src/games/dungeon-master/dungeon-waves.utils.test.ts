@@ -5,6 +5,7 @@ import {
   BOSSES,
   type HeroKind,
   type Length,
+  type Level,
   MAP,
   MASTER_DAMAGE,
   MOST_ACTS,
@@ -34,8 +35,12 @@ const puzzle: DungeonPuzzle = {
   seed: 7,
 };
 const SEEDS = range(300).map((i) => i * 7919);
-const wavesOf = (length: Length, seed: number, count = WAVE_COUNTS[length]) =>
-  range(count).map((index) => waveOf({ length, seed }, index));
+const wavesOf = (
+  length: Length,
+  seed: number,
+  count = WAVE_COUNTS[length],
+  level: Level = "easy",
+) => range(count).map((index) => waveOf({ level, length, seed }, index));
 
 const hero = (kind: HeroKind, id: number, at: number, change: Partial<Hero> = {}): Hero => ({
   id,
@@ -69,9 +74,13 @@ const item = (kind: Built["kind"], health = 0): Built => ({
 });
 
 describe("the last wave", () => {
-  it.each(["8", "12"] as const)("of %s is led by a boss and beats every wave before", (length) => {
+  it.each([
+    ["8", "easy"],
+    ["12", "easy"],
+    ["12", "hard"],
+  ] as const)("of %s on %s is led by a boss and beats every wave before", (length, level) => {
     const bosses = SEEDS.map((seed) => {
-      const waves = wavesOf(length, seed);
+      const waves = wavesOf(length, seed, WAVE_COUNTS[length], level);
       const healths = waves.map(healthOfWave);
       const last = healths.pop() ?? 0;
 
@@ -100,8 +109,8 @@ describe("the waves", () => {
     expect(forward.slice(0, 8)).not.toEqual(other);
 
     for (const index of range(30).toReversed()) {
-      expect(waveOf({ length: "endless", seed: 5 }, index)).toEqual(forward[index]);
-      expect(waveOf({ length: "8", seed: 5 }, index % 8)).toEqual(other[index % 8]);
+      expect(waveOf({ level: "easy", length: "endless", seed: 5 }, index)).toEqual(forward[index]);
+      expect(waveOf({ level: "easy", length: "8", seed: 5 }, index % 8)).toEqual(other[index % 8]);
     }
   });
 
@@ -124,6 +133,31 @@ describe("the waves", () => {
 
     expect(kinds.every((groups) => groups.length === 1)).toBe(true);
     expect(new Set(kinds.map(([group]) => group?.kind))).toEqual(new Set(["knight", "paladin"]));
+  });
+});
+
+describe("the hard level", () => {
+  /** Mean health of the first `count` waves, counted from `from`. */
+  const mean = (level: Level, from: number, count: number) =>
+    SEEDS.reduce(
+      (sum, seed) =>
+        sum +
+        range(count).reduce(
+          (all, i) => all + healthOfWave(waveOf({ level, length: "12", seed }, from + i)),
+          0,
+        ),
+      0,
+    ) /
+    (SEEDS.length * count);
+
+  it("has stronger waves from the eighth to the eleventh, and the same ones before", () => {
+    expect(mean("hard", 0, 7)).toBe(mean("normal", 0, 7));
+    expect(mean("hard", 7, 4)).toBeGreaterThan(mean("normal", 7, 4) * 1.1);
+    expect(mean("normal", 7, 4)).toBe(mean("easy", 7, 4));
+  });
+
+  it("starts an endless round like one of twelve waves", () => {
+    expect(wavesOf("endless", 7, 12, "hard")).toEqual(wavesOf("12", 7, 12, "hard"));
   });
 });
 
@@ -202,11 +236,11 @@ describe("a paladin", () => {
 
   it("is announced with its wave", () => {
     const seed = SEEDS.find((each) =>
-      waveOf({ length: "12", seed: each }, 4).some(({ kind }) => kind === "paladin"),
+      waveOf({ level: "easy", length: "12", seed: each }, 4).some(({ kind }) => kind === "paladin"),
     ) as number;
 
-    expect(hasPaladin({ length: "12", seed, beaten: 4 })).toBe(true);
-    expect(hasPaladin({ length: "12", seed, beaten: 0 })).toBe(false);
+    expect(hasPaladin({ level: "easy", length: "12", seed, beaten: 4 })).toBe(true);
+    expect(hasPaladin({ level: "easy", length: "12", seed, beaten: 0 })).toBe(false);
   });
 });
 

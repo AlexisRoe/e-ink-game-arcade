@@ -4,7 +4,7 @@ import type { DungeonState, Hero } from "./dungeon.types";
 import { hasRoom, reachBetween } from "./dungeon-map.utils";
 import { fullHealth, isMinion, restOf } from "./dungeon-rooms.utils";
 
-/** More damage per level for the trap on `cell` from a workshop close to it. Several do not add up. */
+/** More damage for the trap on `cell`, whatever its level, from a workshop close to it. Several do not add up. */
 export const workshopBonus = (state: Pick<DungeonState, "built">, cell: number): number =>
   hasRoom(state, cell, "workshop") ? WORKSHOP_DAMAGE : 0;
 
@@ -65,13 +65,18 @@ function release(state: DungeonState, cell: number, count: number): DungeonState
 export const ransomOf = (state: Pick<DungeonState, "built">, cell: number): number =>
   heldOn(state, cell) * PRISON.ransom;
 
-/** True when the prison on `cell` holds somebody to sell. */
-export const canRansom = (state: Pick<DungeonState, "built">, cell: number): boolean =>
-  heldOn(state, cell) > 0;
+/** True when the prison on `cell` holds somebody to sell. Nobody is released during a wave. */
+export const canRansom = (state: Pick<DungeonState, "built" | "isWave">, cell: number): boolean =>
+  !state.isWave && heldOn(state, cell) > 0;
 
-/** True when the prison on `cell` holds enough heroes for a life, and the master lacks one. */
-export const canTrade = (state: Pick<DungeonState, "built" | "life">, cell: number): boolean =>
-  heldOn(state, cell) >= PRISON.trade && state.life < LIFE;
+/**
+ * True when the prison on `cell` holds enough heroes for a life, and the master lacks one. Nobody is
+ * released during a wave.
+ */
+export const canTrade = (
+  state: Pick<DungeonState, "built" | "life" | "isWave">,
+  cell: number,
+): boolean => !state.isWave && heldOn(state, cell) >= PRISON.trade && state.life < LIFE;
 
 /** Sells all prisoners of the prison on `cell` for gold; null when it is not possible. */
 export const ransom = (state: DungeonState, cell: number): DungeonState | null =>

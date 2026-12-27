@@ -20,6 +20,8 @@ import { createServer } from "vite";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 /** At most half of the processors, so that the computer stays usable. */
 const MOST_WORKERS = Math.max(1, Math.min(4, Math.floor(availableParallelism() / 2)));
+/** The waves before the last one, in which a round of twelve can get flat (ADR 0015). */
+const LATE = { from: 7, to: 11 };
 
 /** Loads game code through Vite. */
 async function withModules(use) {
@@ -101,6 +103,17 @@ function print({ title, reports }) {
     .toSorted(([, a], [, b]) => b - a)
     .map(([kind, gold]) => `${kind} ${percent(gold, all)}`);
   console.log(`  gold in buildings at the end: ${shares.join(", ")}`);
+  const late = reports.filter(({ waves }) => waves.length > LATE.from);
+  const lateHurt = late.filter(({ waves }) =>
+    waves.slice(LATE.from, LATE.to).some(({ losses }) => losses > 0),
+  ).length;
+
+  if (late.length > 0) {
+    console.log(
+      `  waves ${LATE.from + 1} to ${LATE.to}: ${percent(lateHurt, late.length)} of ${late.length} rounds lost something`,
+    );
+  }
+
   console.log("  wave  played  lost something  defeated  steps: mean  most");
 
   for (let wave = 0; wave < count; wave++) {

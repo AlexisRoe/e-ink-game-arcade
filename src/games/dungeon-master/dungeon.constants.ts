@@ -138,8 +138,8 @@ export const COSTS: Readonly<Record<Building, number>> = {
   arena: 9,
   crypt: 9,
   mine: 8,
-  workshop: 18,
-  prison: 14,
+  workshop: 12,
+  prison: 10,
   altar: 8,
 };
 
@@ -179,11 +179,11 @@ export const DOOR_HEALTH = 30;
 /** Blast of a falling bomber: damage per level, and how far it reaches. */
 export const BLAST = { damage: 12, reach: 1 } as const;
 
-/** More damage per level of a trap next to a workshop. */
+/** More damage of a trap next to a workshop, whatever its level is. */
 export const WORKSHOP_DAMAGE = 1;
 
 /** Heroes a prison holds, gold for each, and the prisoners that are traded for lives. */
-export const PRISON = { most: 2, ransom: 1, trade: 2, life: 1 } as const;
+export const PRISON = { most: 2, ransom: 3, trade: 2, life: 1 } as const;
 
 /** Lightning per level of a sacrificed minion, the health share it needs, and the altar's rest. */
 export const ALTAR = { bolts: 3, health: 0.5, rest: 6 } as const;
@@ -221,7 +221,7 @@ export const DECOY_HEALTH = 30;
 
 /** Kinds of heroes. */
 export type HeroKind =
-  "warrior" | "thief" | "cleric" | "knight" | "champion" | "paladin" | "golem" | "king";
+  "warrior" | "thief" | "cleric" | "knight" | "champion" | "paladin" | "golem" | "king" | "archer";
 
 /** Heroes that lead a last wave. They cannot be captured or dropped by a trapdoor. */
 export const BOSSES = ["golem", "king"] as const satisfies readonly HeroKind[];
@@ -244,6 +244,7 @@ interface HeroPower {
 export const HEROES: Readonly<Record<HeroKind, HeroPower>> = {
   warrior: { health: 6, damage: 1, speed: 1, gold: 1, goal: "treasure" },
   thief: { health: 4, damage: 1, speed: 2, gold: 2, goal: "treasure" },
+  archer: { health: 5, damage: 1, speed: 1, gold: 2, goal: "treasure" },
   cleric: { health: 7, damage: 1, speed: 1, gold: 2, goal: "treasure" },
   knight: { health: 14, damage: 2, speed: 1, gold: 3, goal: "throne" },
   champion: { health: 45, damage: 4, speed: 1, gold: 10, goal: "throne" },
@@ -257,6 +258,9 @@ export const GOLEM_ARMOUR = 2;
 
 /** Tiles within which the king's guards take his damage. */
 export const GUARD_REACH = 1;
+
+/** Arrows of an archer: damage per step to a minion, and how far they fly, also over rock. */
+export const ARROWS = { damage: 2, reach: 2 } as const;
 
 /** Health a cleric gives every other hero next to it per step. */
 export const HEALING = 1;

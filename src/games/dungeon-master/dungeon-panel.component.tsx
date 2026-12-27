@@ -89,12 +89,16 @@ function Wave({ state }: Pick<PanelProps, "state">) {
         {isWave && !isGateOpen && queue.length > 0 && " (waiting)"}
       </b>
       <ul className="heroes">
-        {waveOf(state, beaten).map(({ kind, count, strength }) => (
-          <li key={kind}>
-            <Picture name={kind} />
+        {waveOf(state, beaten).map(({ count, ...each }) => (
+          <li key={each.kind}>
+            <Picture name={each.kind} />
             <span>
-              <b>{isBoss(kind) ? `${HERO_NAMES[kind]}, boss` : `${count}× ${HERO_NAMES[kind]}`}</b>
-              <small>{healthOf({ kind, strength }, level)} health</small>
+              <b>
+                {isBoss(each.kind)
+                  ? `${HERO_NAMES[each.kind]}, boss`
+                  : `${count}× ${HERO_NAMES[each.kind]}`}
+              </b>
+              <small>{healthOf(each, level)} health</small>
             </span>
           </li>
         ))}

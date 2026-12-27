@@ -15,6 +15,7 @@ import {
   WAVE_BREAK,
 } from "./dungeon.constants";
 import type { DungeonState, Group, Hero } from "./dungeon.types";
+import { shootMinions } from "./dungeon-archers.utils";
 import { byUrgency, damageOf, hurt, ignited, withHero } from "./dungeon-damage.utils";
 import { boltsPerWave } from "./dungeon-economy.utils";
 import { onBroken, onEnter } from "./dungeon-floor.utils";
@@ -32,8 +33,10 @@ import { fireWalls } from "./dungeon-walls.utils";
 import { drawAt, waveOf } from "./dungeon-waves.utils";
 
 /** Health of a new hero. */
-export const healthOf = ({ kind, strength }: Omit<Group, "count">, level: Level): number =>
-  Math.round(HEROES[kind].health * strength * LEVELS[level]);
+export const healthOf = (
+  { kind, strength, toughness = 1 }: Omit<Group, "count">,
+  level: Level,
+): number => Math.round(HEROES[kind].health * strength * toughness * LEVELS[level]);
 
 /** Gold for defeating a hero; a strong one is worth more. */
 const goldOf = ({ kind, strength }: Omit<Group, "count">): number =>
@@ -277,8 +280,8 @@ const beginWave = (state: DungeonState): DungeonState => ({
   isWave: true,
   step: 0,
   bolts: boltsPerWave(state),
-  queue: waveOf(state, state.beaten).flatMap(({ kind, count, strength }) =>
-    new Array<Omit<Group, "count">>(count).fill({ kind, strength }),
+  queue: waveOf(state, state.beaten).flatMap(({ count, ...each }) =>
+    new Array<Omit<Group, "count">>(count).fill(each),
   ),
 });
 
@@ -328,7 +331,7 @@ export function playStep(state: DungeonState): DungeonState {
   }
 
   const wave = state.isWave ? state : beginWave(state);
-  const entered = enter(moveHeroes({ ...wave, clock, step: wave.step + 1 }));
+  const entered = enter(moveHeroes(shootMinions({ ...wave, clock, step: wave.step + 1 })));
   const fought = defend(moveSkeletons(raiseSkeletons(burn(entered)), strikeHero));
 
   return settle(runRooms(heal(fought)));

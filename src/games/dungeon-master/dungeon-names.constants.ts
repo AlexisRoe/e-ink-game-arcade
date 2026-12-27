@@ -49,8 +49,9 @@ export const BUILDING_HINTS: Readonly<Record<Building, string>> = {
   arena: "In the rock. Minions up to two tiles away do 1 more damage per level.",
   crypt: "In the rock. Revives a fallen minion up to two tiles away, then has to rest.",
   mine: "In the rock. Brings 3 to 9 gold after every wave.",
-  workshop: "In the rock. Traps that hurt, up to two tiles away, do 1 more damage per level.",
-  prison: "In the rock. Holds two heroes that fall up to two tiles away, for gold or for life.",
+  workshop: "In the rock. Traps that hurt, up to two tiles away, do 1 more damage.",
+  prison:
+    "In the rock. Holds two heroes that fall up to two tiles away. Between waves they bring gold or life.",
   altar: "In the rock. Takes a minion up to two tiles away for lightning, then has to rest.",
 };
 
@@ -58,6 +59,7 @@ export const BUILDING_HINTS: Readonly<Record<Building, string>> = {
 export const HERO_NAMES: Readonly<Record<HeroKind, string>> = {
   warrior: "Warrior",
   thief: "Thief",
+  archer: "Archer",
   cleric: "Cleric",
   knight: "Knight",
   champion: "Champion",

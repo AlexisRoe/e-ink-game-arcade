@@ -29,7 +29,8 @@ const THEMES = ["crowd", "elite", "thieves", "mixed"] as const;
 
 /**
  * Health of all heroes of a wave: of the first two, and how it grows from there, more slowly in a
- * short round, which has less time to build. Waves after the twelfth also grow by a factor, so that every endless round ends.
+ * short round, which has less time to build. Waves after the twelfth also grow by a factor, so that
+ * every endless round ends.
  */
 const HEALTH = {
   first: [18, 28],
@@ -40,10 +41,17 @@ const HEALTH = {
 } as const;
 
 /**
- * A wave with a boss: its share of the usual health of a wave, also in a short round, how much more it has at least than
- * the strongest wave before it, and the share of its health that the boss has.
+ * A wave with a boss: its share of the usual health of a wave, also in a short round and on the hard
+ * level, how much more it has at least than the strongest wave before it, and the share of its
+ * health that the boss has.
  */
-const FINALE = { share: 1.6, shortShare: 1.2, overStrongest: 1.05, boss: 0.3 } as const;
+const FINALE = {
+  share: 1.6,
+  shortShare: 1.2,
+  hardShare: 1.3,
+  overStrongest: 1.02,
+  boss: 0.3,
+} as const;
 
 /** Most heroes of a kind in a wave. If there would be more, they are stronger instead. */
 const MOST_OF_A_KIND = 50;
@@ -107,7 +115,29 @@ function heroesOf(theme: (typeof THEMES)[number], health: number, randomInt: Ran
 export const waveCount = ({ length }: Pick<DungeonPuzzle, "length">): number => WAVE_COUNTS[length];
 
 /** What waves follow from. */
-type WavePuzzle = Pick<DungeonPuzzle, "seed" | "length">;
+type WavePuzzle = Pick<DungeonPuzzle, "seed" | "length" | "level">;
+
+/**
+ * Hard level: the first wave with tougher heroes, counted from 0, and the factor for their health.
+ * It is the last wave of a short round, and waves with a boss stay as they are.
+ */
+const TOUGH = { from: 7, factor: 1.45 } as const;
+
+/** Archers: the first wave they can join, and the share of the health of the warriors they get. */
+const ARCHERS = { from: 3, share: 0.5 } as const;
+
+/** Turns a part of the warriors of a wave into archers. */
+const withArchers = (groups: readonly Group[]): Group[] =>
+  groups.flatMap((each) => {
+    if (each.kind !== "warrior") return [each];
+
+    const health = healthOfWave([each]);
+
+    return [
+      group("warrior", health * (1 - ARCHERS.share), each.strength),
+      group("archer", health * ARCHERS.share, each.strength),
+    ];
+  });
 
 /** True for a wave that is led by a boss: the last one, and every twelfth of an endless round. */
 const isFinale = ({ length }: WavePuzzle, wave: number): boolean =>
@@ -121,12 +151,27 @@ function healthAt({ length }: WavePuzzle, wave: number): number {
   return (HEALTH.base + growth * (wave - HEALTH.first.length)) * late;
 }
 
+/**
+ * How much tougher every hero of a wave is on the hard level. They bring no more gold for it: a wave
+ * with more heroes would pay for its own defence.
+ */
+const toughnessAt = ({ level }: WavePuzzle, wave: number): number =>
+  level === "hard" && wave >= TOUGH.from ? TOUGH.factor : 1;
+
 /** Health of all heroes of a wave together, before the level of difficulty is applied. */
 export const healthOfWave = (groups: readonly Group[]): number =>
   groups.reduce(
-    (sum, { kind, count, strength }) => sum + count * HEROES[kind].health * strength,
+    (sum, { kind, count, strength, toughness = 1 }) =>
+      sum + count * HEROES[kind].health * strength * toughness,
     0,
   );
+
+/** Share of the usual health of a wave that one with a boss has. */
+function finaleShare({ length, level }: WavePuzzle): number {
+  if (length === "8") return FINALE.shortShare;
+
+  return level === "hard" ? FINALE.hardShare : FINALE.share;
+}
 
 /** A boss and its escort. Warriors fill up what rounding leaves open, so it never is too weak. */
 function finaleOf(health: number, randomInt: RandomInt): Group[] {
@@ -141,7 +186,7 @@ function finaleOf(health: number, randomInt: RandomInt): Group[] {
 
 /** The waves of a round that were asked for so far, and what the next one depends on. */
 interface Chain {
-  /** Seed and length they were drawn for. */
+  /** Seed, length and level they were drawn for. */
   readonly puzzle: WavePuzzle;
   /** The waves, from the first one on. */
   readonly waves: (readonly Group[])[];
@@ -169,10 +214,7 @@ function nextWave(chain: Chain): readonly Group[] {
     chain.wasHard = true;
 
     return finaleOf(
-      Math.max(
-        health * (puzzle.length === "8" ? FINALE.shortShare : FINALE.share),
-        chain.strongest * FINALE.overStrongest,
-      ),
+      Math.max(health * finaleShare(puzzle), chain.strongest * FINALE.overStrongest),
       randomInt,
     );
   }
@@ -185,12 +227,17 @@ function nextWave(chain: Chain): readonly Group[] {
   chain.theme = others[randomInt(others.length)] ?? "mixed";
   chain.wasHard = isHard;
 
-  return heroesOf(chain.theme, health * share, randomInt);
+  const drawn = heroesOf(chain.theme, health * share, randomInt);
+  // Drawn last, so that everything else in the wave does not depend on it.
+  const groups = wave >= ARCHERS.from && randomInt(2) === 0 ? withArchers(drawn) : drawn;
+  const toughness = toughnessAt(puzzle, wave);
+
+  return toughness === 1 ? groups : groups.map((each) => ({ ...each, toughness }));
 }
 
 /** Starts the waves of a round. */
-const chainFor = ({ seed, length }: WavePuzzle): Chain => ({
-  puzzle: { seed, length },
+const chainFor = ({ seed, length, level }: WavePuzzle): Chain => ({
+  puzzle: { seed, length, level },
   waves: [],
   theme: "crowd",
   wasHard: false,
@@ -199,10 +246,10 @@ const chainFor = ({ seed, length }: WavePuzzle): Chain => ({
 
 /**
  * The waves of the round that was asked for last. The panel asks at every drawing, and every wave
- * depends on all before it. They follow from the seed and the length alone, so keeping them never
- * changes a result.
+ * depends on all before it. They follow from the seed, the length and the level alone, so keeping
+ * them never changes a result.
  */
-let latest = chainFor({ seed: 0, length: "12" });
+let latest = chainFor({ seed: 0, length: "12", level: "easy" });
 
 /**
  * A wave of a round, counted from 0; empty after the last one. Waves get stronger over time, but
@@ -213,7 +260,9 @@ let latest = chainFor({ seed: 0, length: "12" });
 export function waveOf(puzzle: WavePuzzle, index: number): readonly Group[] {
   if (index >= waveCount(puzzle)) return [];
 
-  if (latest.puzzle.seed !== puzzle.seed || latest.puzzle.length !== puzzle.length) {
+  const { seed, length, level } = latest.puzzle;
+
+  if (seed !== puzzle.seed || length !== puzzle.length || level !== puzzle.level) {
     latest = chainFor(puzzle);
   }
 

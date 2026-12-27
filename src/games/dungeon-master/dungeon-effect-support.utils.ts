@@ -19,14 +19,14 @@ export const SUPPORT_EFFECTS: Readonly<Record<"workshop" | "prison" | "altar", E
     return {
       tiles: buildable(state, cell),
       partners,
-      text: `+${WORKSHOP_DAMAGE} damage per level for spikes and weapons in the rock, up to ${ROOM_REACH} tiles away. Helping ${partners.length} now.`,
+      text: `+${WORKSHOP_DAMAGE} damage for spikes and weapons in the rock, up to ${ROOM_REACH} tiles away. Helping ${partners.length} now.`,
     };
   },
   prison: (state, cell) => ({
     // Heroes can also fall on the entrance and the treasure.
     tiles: floorWithin(state, cell, ROOM_REACH),
     partners: [],
-    text: `Holds ${state.built[cell]?.held ?? 0} of ${PRISON.most} heroes. Takes those that fall on the marked tiles, but no golem or king.`,
+    text: `Holds ${state.built[cell]?.held ?? 0} of ${PRISON.most} heroes. Takes those that fall on the marked tiles, but no golem or king. ${state.isWave ? "Nobody is released during a wave." : "Ransom or trade them before the next wave."}`,
   }),
   altar: (state, cell) => ({
     tiles: buildable(state, cell),
