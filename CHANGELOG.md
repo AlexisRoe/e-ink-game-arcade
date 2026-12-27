@@ -4,6 +4,11 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-27
+
+### Fixed
+- The commit in the settings showed the branch name instead of the commit hash.
+
 ## [0.4.0] - 2026-12-27
 
 ### Added
