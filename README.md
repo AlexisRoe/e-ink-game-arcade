@@ -89,7 +89,7 @@ A round is stored as its puzzle and its list of actions; the state is always the
 
 ## Development
 
-Requirements: Node.js as in `.nvmrc` (24.17.0), npm and [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`).
+Requirements: Node.js as in `.nvmrc` (26.15.1), npm and [gitleaks](https://github.com/gitleaks/gitleaks) (`brew install gitleaks`).
 
 ```sh
 nvm use
