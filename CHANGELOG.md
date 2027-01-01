@@ -4,6 +4,11 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [1.0.1] - 2027-01-01
+
+### Changed
+- Maintenance: updated libraries and build tools. The games are unchanged.
+
 ## [1.0.0] - 2026-12-27
 
 ### Added
